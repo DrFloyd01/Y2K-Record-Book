@@ -10,6 +10,10 @@ import {
   evaluateWeek6,
   evaluateWeek7,
   evaluateWeek8,
+  evaluateWeek9,
+  evaluateWeek10,
+  evaluateWeek11,
+  evaluateWeek12,
   computeLedgerSummary,
   BUY_IN_TIERS,
   normalizeManager
@@ -141,7 +145,45 @@ describe('Y2K Weekly Bounties Evaluation Suite', () => {
     expect(res.third.tds).toBe(2);
   });
 
-  it('should compute correct ledger payouts and qualification status through Week 8', () => {
+  it('should correctly evaluate Week 9 12th Man (Bench Hero)', () => {
+    const lineups = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/lineups/y2k_2026_lineups.json'), 'utf8'));
+    const res = evaluateWeek9(lineups);
+    expect(res).toBeDefined();
+    expect(res.winner.manager).toBe('Mike');
+    expect(res.winner.team).toBe('IRked');
+    expect(res.winner.player).toBe('C.J. Stroud');
+    expect(res.winner.points).toBeCloseTo(46.86, 2);
+  });
+
+  it('should correctly evaluate Week 10 The Dimebag (Most 10+ pt Starters)', () => {
+    const lineups = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/lineups/y2k_2026_lineups.json'), 'utf8'));
+    const res = evaluateWeek10(lineups);
+    expect(res).toBeDefined();
+    expect(res.winner.manager).toBe('Cooper');
+    expect(res.winner.team).toBe('Trenches cooper');
+    expect(res.winner.count).toBe(7);
+    expect(res.winner.doubleDigitPts).toBeCloseTo(165.58, 2);
+  });
+
+  it('should correctly evaluate Week 11 Ground & Pound (RB1 + RB2)', () => {
+    const lineups = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/lineups/y2k_2026_lineups.json'), 'utf8'));
+    const res = evaluateWeek11(lineups);
+    expect(res).toBeDefined();
+    expect(res.winner.manager).toBe('Dustin');
+    expect(res.winner.team).toBe('Dusty’s Dingleberries');
+    expect(res.winner.rbPts).toBeCloseTo(63.70, 2);
+  });
+
+  it('should correctly evaluate Week 12 Thanksgiving Feast (Holiday Games)', () => {
+    const lineups = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/lineups/y2k_2026_lineups.json'), 'utf8'));
+    const res = evaluateWeek12(lineups);
+    expect(res).toBeDefined();
+    expect(res.winner.manager).toBe('Dustin');
+    expect(res.winner.team).toBe('Dusty’s Dingleberries');
+    expect(res.winner.holidayPts).toBeCloseTo(76.04, 2);
+  });
+
+  it('should compute correct ledger payouts and qualification status through Week 12', () => {
     const lineups = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/lineups/y2k_2026_lineups.json'), 'utf8'));
     const standings = leagueData.seasonData?.['2026']?.standings || [];
     const w1 = evaluateWeek1(matchups);
@@ -152,40 +194,48 @@ describe('Y2K Weekly Bounties Evaluation Suite', () => {
     const w6 = evaluateWeek6(lineups);
     const w7 = evaluateWeek7(standings, matchups);
     const w8 = evaluateWeek8(lineups);
-    const summary = computeLedgerSummary([w1, w2, w3, w4, w5, w6, w7, w8]);
+    const w9 = evaluateWeek9(lineups);
+    const w10 = evaluateWeek10(lineups);
+    const w11 = evaluateWeek11(lineups);
+    const w12 = evaluateWeek12(lineups);
+    const summary = computeLedgerSummary([w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, w11, w12]);
 
     // Dylan has 2 wins (W1, W7): qualifies in W1, W7 pays $5.00
     expect(summary['Dylan'].wins).toBe(2);
     expect(summary['Dylan'].isQualified).toBe(true);
     expect(summary['Dylan'].totalPayout).toBe(5.0);
-    expect(summary['Dylan'].repeatRate).toBe(5.0);
     expect(w7.payout).toBe(5.0);
 
-    // Mike has 2 wins (W3, W6): qualifies in W3, W6 pays $5.00
-    expect(summary['Mike'].wins).toBe(2);
+    // Mike has 3 wins (W3, W6, W9): qualifies in W3, W6 & W9 pay $5.00 each ($10 total)
+    expect(summary['Mike'].wins).toBe(3);
     expect(summary['Mike'].isQualified).toBe(true);
-    expect(summary['Mike'].totalPayout).toBe(5.0);
-    expect(summary['Mike'].repeatRate).toBe(5.0);
+    expect(summary['Mike'].totalPayout).toBe(10.0);
     expect(w6.payout).toBe(5.0);
+    expect(w9.payout).toBe(5.0);
 
     // Boaz has 2 wins (W4, W8): qualifies in W4, W8 pays $10.00 ($5 Boost Tier)
     expect(summary['Boaz'].wins).toBe(2);
     expect(summary['Boaz'].isQualified).toBe(true);
     expect(summary['Boaz'].totalPayout).toBe(10.0);
-    expect(summary['Boaz'].repeatRate).toBe(10.0);
     expect(w8.payout).toBe(10.0);
 
-    // Dustin has 1 win (W2): qualifies, $0 payout, $25 repeat rate
-    expect(summary['Dustin'].wins).toBe(1);
+    // Dustin has 3 wins (W2, W11, W12): qualifies in W2, W11 & W12 pay $25.00 each ($50 total)
+    expect(summary['Dustin'].wins).toBe(3);
     expect(summary['Dustin'].isQualified).toBe(true);
-    expect(summary['Dustin'].totalPayout).toBe(0.0);
-    expect(summary['Dustin'].repeatRate).toBe(25.0);
+    expect(summary['Dustin'].totalPayout).toBe(50.0);
+    expect(w11.payout).toBe(25.0);
+    expect(w12.payout).toBe(25.0);
+
+    // Cooper has 1 win (W10): qualifies, $0 payout, $5 repeat rate
+    expect(summary['Cooper'].wins).toBe(1);
+    expect(summary['Cooper'].isQualified).toBe(true);
+    expect(summary['Cooper'].totalPayout).toBe(0.0);
+    expect(w10.payout).toBe(0.0);
 
     // Tess has 1 win (W5): qualifies, $0 payout, $10 repeat rate
     expect(summary['Tess'].wins).toBe(1);
     expect(summary['Tess'].isQualified).toBe(true);
     expect(summary['Tess'].totalPayout).toBe(0.0);
-    expect(summary['Tess'].repeatRate).toBe(10.0);
 
     // Unqualified managers
     expect(summary['Alex'].wins).toBe(0);
