@@ -489,14 +489,14 @@ export function evaluateWeek11(lineups) {
 
 /**
  * Evaluate Week 12: Thanksgiving Feast
- * Most combined points from players in the Thanksgiving & Black Friday holiday games
- * 2026 Holiday Games: CHI @ DET, PHI @ DAL, KC @ BUF (Thu Nov 26) & DEN @ PIT (Fri Nov 27)
+ * Most combined points from players in the Thanksgiving Eve, Thanksgiving & Black Friday holiday games
+ * 2026 Holiday Games: GB @ LAR (Wed Nov 25), CHI @ DET, PHI @ DAL, KC @ BUF (Thu Nov 26), DEN @ PIT (Fri Nov 27)
  */
 export function evaluateWeek12(lineups) {
   const wkMatchups = (lineups || []).filter(m => Number(m.week) === 12);
   if (wkMatchups.length === 0) return null;
 
-  const holidayTeams = new Set(['CHI', 'DET', 'PHI', 'DAL', 'KC', 'BUF', 'DEN', 'PIT']);
+  const holidayTeams = new Set(['GB', 'LAR', 'CHI', 'DET', 'PHI', 'DAL', 'KC', 'BUF', 'DEN', 'PIT']);
   const candidates = [];
 
   wkMatchups.forEach(m => {

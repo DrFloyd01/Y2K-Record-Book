@@ -102,8 +102,8 @@
 - **Week 12**: Thanksgiving Feast — Most combined points from players in the Thanksgiving & Black Friday holiday games  
   - 👑 **Winner**: **Dustin** (`Dusty’s Dingleberries`) — **76.04 pts** (5 starters)  
   - 💵 **Payout**: **$25.00** (Win #3 pays $25.00)  
-  - 🥈 **Runner-Up**: Phillip (`Ho Chi Win City`) — 49.00 pts (5 starters)  
-  - 🥉 **3rd Place**: Jasper (`Blue's Balls`) — 48.22 pts (3 starters)
+  - 🥈 **Runner-Up**: Boaz (`Aaron codger`) — 65.20 pts (2 starters)  
+  - 🥉 **3rd Place**: Dylan (`Globo Gym`) — 58.20 pts (3 starters)
 - **Week 13**: The Cardiac Arrest — Closest margin of victory across the league (narrowest win)
 - **Week 14**: Regular Season Scoring Title — Overall Total Points For (PF) champion heading into the playoffs
 
