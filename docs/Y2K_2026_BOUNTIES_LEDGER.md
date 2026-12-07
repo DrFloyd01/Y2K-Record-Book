@@ -84,29 +84,45 @@
   - 💵 **Payout**: **$10.00** (Win #2 pays $10.00)  
   - 🥈 **Runner-Up**: Boaz (`Aaron codger`) — D'Andre Swift (79 yds, 3 TDs, 28.40 pts)  
   - 🥉 **3rd Place**: Cooper (`Trenches cooper`) — Brock Bowers (92 yds, 2 TDs, 26.20 pts)
-- **Week 09**: 12th Man (Bench Hero) — Highest individual scoring player left on a manager's bench
-- **Week 10**: The Dimebag — Team with the most individual starters scoring double digits (10.0+ pts)
-- **Week 11**: Ground & Pound — Highest combined points from starting Running Backs (RB1 + RB2)
-- **Week 12**: Thanksgiving Feast — Most combined points from players in the Thanksgiving & Black Friday holiday games
+- **Week 09**: 12th Man (Bench Hero) — Highest individual scoring player left on a manager's bench  
+  - 👑 **Winner**: **Mike** (`IRked`) — **C.J. Stroud (46.86 pts)**  
+  - 💵 **Payout**: **$5.00** (Win #3 pays $5.00)  
+  - 🥈 **Runner-Up**: Dylan (`Globo Gym`) — Bills (20.00 pts)  
+  - 🥉 **3rd Place**: Casey (`AARPFL`) — Bo Nix (18.68 pts)
+- **Week 10**: The Dimebag — Team with the most individual starters scoring double digits (10.0+ pts)  
+  - 👑 **Winner**: **Cooper** (`Trenches cooper`) — **7 starters** (165.58 pts)  
+  - 💵 **Payout**: **$0.00** (Win #1 Qualifies franchise; future wins pay $5.00/win)  
+  - 🥈 **Runner-Up**: Dustin (`Dusty’s Dingleberries`) — 6 starters (157.72 pts)  
+  - 🥉 **3rd Place**: Mike (`IRked`) — 6 starters (122.76 pts)
+- **Week 11**: Ground & Pound — Highest combined points from starting Running Backs (RB1 + RB2)  
+  - 👑 **Winner**: **Dustin** (`Dusty’s Dingleberries`) — **63.70 pts** (Jonah Coleman (36.40) + Emmett Johnson (27.30))  
+  - 💵 **Payout**: **$25.00** (Win #2 pays $25.00)  
+  - 🥈 **Runner-Up**: Dylan (`Globo Gym`) — 45.10 pts (Javonte Williams (24.10) + Bucky Irving (21.00))  
+  - 🥉 **3rd Place**: Boaz (`Aaron codger`) — 41.40 pts (Chuba Hubbard (30.00) + D'Andre Swift (11.40))
+- **Week 12**: Thanksgiving Feast — Most combined points from players in the Thanksgiving & Black Friday holiday games  
+  - 👑 **Winner**: **Cooper** (`Trenches cooper`) — **92.30 pts** (5 starters)  
+  - 💵 **Payout**: **$5.00** (Win #2 pays $5.00)  
+  - 🥈 **Runner-Up**: Dustin (`Dusty’s Dingleberries`) — 76.04 pts (5 starters)  
+  - 🥉 **3rd Place**: Boaz (`Aaron codger`) — 65.20 pts (2 starters)
 - **Week 13**: The Cardiac Arrest — Closest margin of victory across the league (narrowest win)
 - **Week 14**: Regular Season Scoring Title — Overall Total Points For (PF) champion heading into the playoffs
 
 ---
 
-## 🏆 2026 WIN COUNT & PAYOUT SUMMARY (Through Week 8)
+## 🏆 2026 WIN COUNT & PAYOUT SUMMARY (Through Week 12)
 
 | Manager | Wins | Total Payout | Status |
 | :--- | :---: | :---: | :--- |
+| **Mike** | 3 | $10.00 | **Qualified** (Next win pays $5.00) |
+| **Dusty (Dustin)** | 2 | $25.00 | **Qualified** (Next win pays $25.00) |
 | **Bo (Boaz)** | 2 | $10.00 | **Qualified** (Next win pays $10.00) |
 | **Dylan** | 2 | $5.00 | **Qualified** (Next win pays $5.00) |
-| **Mike** | 2 | $5.00 | **Qualified** (Next win pays $5.00) |
-| **Dusty (Dustin)** | 1 | $0.00 | **Qualified** (Next win pays $25.00) |
+| **Cooper** | 2 | $5.00 | **Qualified** (Next win pays $5.00) |
 | **Tess** | 1 | $0.00 | **Qualified** (Next win pays $10.00) |
 | **Trace** | 0 | $0.00 | Needs Win #1 to qualify ($10.00 repeat rate) |
 | **Phillip** | 0 | $0.00 | Needs Win #1 to qualify ($5.00 repeat rate) |
 | **Jasper** | 0 | $0.00 | Needs Win #1 to qualify ($5.00 repeat rate) |
 | **Casey** | 0 | $0.00 | Needs Win #1 to qualify ($5.00 repeat rate) |
 | **Ryan** | 0 | $0.00 | Needs Win #1 to qualify ($5.00 repeat rate) |
-| **Cooper** | 0 | $0.00 | Needs Win #1 to qualify ($5.00 repeat rate) |
 | **Alex** | 0 | $0.00 | Needs Win #1 to qualify ($5.00 repeat rate) |
 

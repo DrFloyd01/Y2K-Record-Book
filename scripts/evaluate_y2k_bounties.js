@@ -378,6 +378,165 @@ export function evaluateWeek8(lineups) {
 }
 
 /**
+ * Evaluate Week 9: 12th Man (Bench Hero)
+ * Highest individual scoring player left on a manager's bench
+ */
+export function evaluateWeek9(lineups) {
+  const wkMatchups = (lineups || []).filter(m => Number(m.week) === 9);
+  if (wkMatchups.length === 0) return null;
+
+  const candidates = [];
+  wkMatchups.forEach(m => {
+    [m.homeTeam, m.awayTeam].forEach(t => {
+      if (!t || !Array.isArray(t.bench)) return;
+      t.bench.forEach(p => {
+        candidates.push({
+          manager: normalizeManager(t.ownerName),
+          team: t.teamName,
+          player: p.playerName || p.player || p.name,
+          position: p.position || '',
+          points: Number(p.points || 0)
+        });
+      });
+    });
+  });
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => b.points - a.points);
+
+  return {
+    week: 9,
+    challenge: '12th Man (Bench Hero)',
+    description: "Highest individual scoring player left on a manager's bench",
+    winner: candidates[0],
+    runnerUp: candidates[1] || null,
+    third: candidates[2] || null
+  };
+}
+
+/**
+ * Evaluate Week 10: The Dimebag
+ * Team with the most individual starters scoring double digits (10.0+ pts)
+ * Tiebreaker: Highest combined points scored by those 10.0+ point starters
+ */
+export function evaluateWeek10(lineups) {
+  const wkMatchups = (lineups || []).filter(m => Number(m.week) === 10);
+  if (wkMatchups.length === 0) return null;
+
+  const candidates = [];
+  wkMatchups.forEach(m => {
+    [m.homeTeam, m.awayTeam].forEach(t => {
+      if (!t || !Array.isArray(t.starters)) return;
+      const doubleDigit = t.starters.filter(p => Number(p.points || 0) >= 10.0);
+      const doubleDigitPts = Math.round(doubleDigit.reduce((s, p) => s + Number(p.points || 0), 0) * 100) / 100;
+      candidates.push({
+        manager: normalizeManager(t.ownerName),
+        team: t.teamName,
+        count: doubleDigit.length,
+        doubleDigitPts
+      });
+    });
+  });
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => b.count - a.count || b.doubleDigitPts - a.doubleDigitPts);
+
+  return {
+    week: 10,
+    challenge: 'The Dimebag',
+    description: 'Team with the most individual starters scoring double digits (10.0+ pts)',
+    winner: candidates[0],
+    runnerUp: candidates[1] || null,
+    third: candidates[2] || null
+  };
+}
+
+/**
+ * Evaluate Week 11: Ground & Pound
+ * Highest combined points from starting Running Backs (RB1 + RB2)
+ */
+export function evaluateWeek11(lineups) {
+  const wkMatchups = (lineups || []).filter(m => Number(m.week) === 11);
+  if (wkMatchups.length === 0) return null;
+
+  const candidates = [];
+  wkMatchups.forEach(m => {
+    [m.homeTeam, m.awayTeam].forEach(t => {
+      if (!t || !Array.isArray(t.starters)) return;
+      const rbs = t.starters.filter(p => p.slot === 'RB');
+      const rbPts = Math.round(rbs.reduce((s, p) => s + Number(p.points || 0), 0) * 100) / 100;
+      candidates.push({
+        manager: normalizeManager(t.ownerName),
+        team: t.teamName,
+        rbPts,
+        rbs: rbs.map(p => `${p.playerName || p.player || p.name} (${Number(p.points || 0).toFixed(2)})`)
+      });
+    });
+  });
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => b.rbPts - a.rbPts);
+
+  return {
+    week: 11,
+    challenge: 'Ground & Pound',
+    description: 'Highest combined points from starting Running Backs (RB1 + RB2)',
+    winner: candidates[0],
+    runnerUp: candidates[1] || null,
+    third: candidates[2] || null
+  };
+}
+
+/**
+ * Evaluate Week 12: Thanksgiving Feast
+ * Most combined points from players in the Thanksgiving Eve, Thanksgiving & Black Friday holiday games
+ * 2026 Holiday Games: GB @ LAR (Wed Nov 25), CHI @ DET, PHI @ DAL, KC @ BUF (Thu Nov 26), DEN @ PIT (Fri Nov 27)
+ */
+export function evaluateWeek12(lineups) {
+  const wkMatchups = (lineups || []).filter(m => Number(m.week) === 12);
+  if (wkMatchups.length === 0) return null;
+
+  const holidayTeams = new Set(['GB', 'LAR', 'CHI', 'DET', 'PHI', 'DAL', 'KC', 'BUF', 'DEN', 'PIT']);
+  // Fallback for players whose nflTeam tag was omitted by the Yahoo HTML scraper
+  const missingTeamFallback = {
+    'jahmyr gibbs': 'DET',
+    'caleb williams': 'CHI',
+    'a.j. brown': 'PHI'
+  };
+  const candidates = [];
+
+  wkMatchups.forEach(m => {
+    [m.homeTeam, m.awayTeam].forEach(t => {
+      if (!t || !Array.isArray(t.starters)) return;
+      const hPlayers = t.starters.filter(p => {
+        const rawName = String(p.playerName || p.player || p.name || '').toLowerCase();
+        const team = String(p.nflTeam || missingTeamFallback[rawName] || '').toUpperCase();
+        return holidayTeams.has(team);
+      });
+      const holidayPts = Math.round(hPlayers.reduce((s, p) => s + Number(p.points || 0), 0) * 100) / 100;
+      candidates.push({
+        manager: normalizeManager(t.ownerName),
+        team: t.teamName,
+        holidayPts,
+        playerCount: hPlayers.length
+      });
+    });
+  });
+
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => b.holidayPts - a.holidayPts);
+
+  return {
+    week: 12,
+    challenge: 'Thanksgiving Feast',
+    description: 'Most combined points from players in the Thanksgiving & Black Friday holiday games',
+    winner: candidates[0],
+    runnerUp: candidates[1] || null,
+    third: candidates[2] || null
+  };
+}
+
+/**
  * Calculate ledger win summary across all evaluated weeks
  */
 export function computeLedgerSummary(bountyResults) {
@@ -552,10 +711,69 @@ export function generateLedgerMarkdown(bountyResults, summary) {
   } else {
     text += `- **Week 08**: The Vulture Award — Starting player with the lowest total yards who still scored 2+ Touchdowns\n`;
   }
-  text += `- **Week 09**: 12th Man (Bench Hero) — Highest individual scoring player left on a manager's bench\n`;
-  text += `- **Week 10**: The Dimebag — Team with the most individual starters scoring double digits (10.0+ pts)\n`;
-  text += `- **Week 11**: Ground & Pound — Highest combined points from starting Running Backs (RB1 + RB2)\n`;
-  text += `- **Week 12**: Thanksgiving Feast — Most combined points from players in the Thanksgiving & Black Friday holiday games\n`;
+  // Week 9
+  const w9 = bountyResults.find(r => r && r.week === 9);
+  if (w9) {
+    text += `- **Week 09**: 12th Man (Bench Hero) — Highest individual scoring player left on a manager's bench  \n`;
+    text += `  - 👑 **Winner**: **${w9.winner.manager}** (\`${w9.winner.team}\`) — **${w9.winner.player} (${w9.winner.points.toFixed(2)} pts)**  \n`;
+    text += `  - 💵 **Payout**: **$${(w9.payout || 0).toFixed(2)}** (${w9.payoutNote})  \n`;
+    if (w9.runnerUp) {
+      text += `  - 🥈 **Runner-Up**: ${w9.runnerUp.manager} (\`${w9.runnerUp.team}\`) — ${w9.runnerUp.player} (${w9.runnerUp.points.toFixed(2)} pts)  \n`;
+    }
+    if (w9.third) {
+      text += `  - 🥉 **3rd Place**: ${w9.third.manager} (\`${w9.third.team}\`) — ${w9.third.player} (${w9.third.points.toFixed(2)} pts)\n`;
+    }
+  } else {
+    text += `- **Week 09**: 12th Man (Bench Hero) — Highest individual scoring player left on a manager's bench\n`;
+  }
+
+  // Week 10
+  const w10 = bountyResults.find(r => r && r.week === 10);
+  if (w10) {
+    text += `- **Week 10**: The Dimebag — Team with the most individual starters scoring double digits (10.0+ pts)  \n`;
+    text += `  - 👑 **Winner**: **${w10.winner.manager}** (\`${w10.winner.team}\`) — **${w10.winner.count} starters** (${w10.winner.doubleDigitPts.toFixed(2)} pts)  \n`;
+    text += `  - 💵 **Payout**: **$${(w10.payout || 0).toFixed(2)}** (${w10.payoutNote})  \n`;
+    if (w10.runnerUp) {
+      text += `  - 🥈 **Runner-Up**: ${w10.runnerUp.manager} (\`${w10.runnerUp.team}\`) — ${w10.runnerUp.count} starters (${w10.runnerUp.doubleDigitPts.toFixed(2)} pts)  \n`;
+    }
+    if (w10.third) {
+      text += `  - 🥉 **3rd Place**: ${w10.third.manager} (\`${w10.third.team}\`) — ${w10.third.count} starters (${w10.third.doubleDigitPts.toFixed(2)} pts)\n`;
+    }
+  } else {
+    text += `- **Week 10**: The Dimebag — Team with the most individual starters scoring double digits (10.0+ pts)\n`;
+  }
+
+  // Week 11
+  const w11 = bountyResults.find(r => r && r.week === 11);
+  if (w11) {
+    text += `- **Week 11**: Ground & Pound — Highest combined points from starting Running Backs (RB1 + RB2)  \n`;
+    text += `  - 👑 **Winner**: **${w11.winner.manager}** (\`${w11.winner.team}\`) — **${w11.winner.rbPts.toFixed(2)} pts** (${w11.winner.rbs.join(' + ')})  \n`;
+    text += `  - 💵 **Payout**: **$${(w11.payout || 0).toFixed(2)}** (${w11.payoutNote})  \n`;
+    if (w11.runnerUp) {
+      text += `  - 🥈 **Runner-Up**: ${w11.runnerUp.manager} (\`${w11.runnerUp.team}\`) — ${w11.runnerUp.rbPts.toFixed(2)} pts (${w11.runnerUp.rbs.join(' + ')})  \n`;
+    }
+    if (w11.third) {
+      text += `  - 🥉 **3rd Place**: ${w11.third.manager} (\`${w11.third.team}\`) — ${w11.third.rbPts.toFixed(2)} pts (${w11.third.rbs.join(' + ')})\n`;
+    }
+  } else {
+    text += `- **Week 11**: Ground & Pound — Highest combined points from starting Running Backs (RB1 + RB2)\n`;
+  }
+
+  // Week 12
+  const w12 = bountyResults.find(r => r && r.week === 12);
+  if (w12) {
+    text += `- **Week 12**: Thanksgiving Feast — Most combined points from players in the Thanksgiving & Black Friday holiday games  \n`;
+    text += `  - 👑 **Winner**: **${w12.winner.manager}** (\`${w12.winner.team}\`) — **${w12.winner.holidayPts.toFixed(2)} pts** (${w12.winner.playerCount} starters)  \n`;
+    text += `  - 💵 **Payout**: **$${(w12.payout || 0).toFixed(2)}** (${w12.payoutNote})  \n`;
+    if (w12.runnerUp) {
+      text += `  - 🥈 **Runner-Up**: ${w12.runnerUp.manager} (\`${w12.runnerUp.team}\`) — ${w12.runnerUp.holidayPts.toFixed(2)} pts (${w12.runnerUp.playerCount} starters)  \n`;
+    }
+    if (w12.third) {
+      text += `  - 🥉 **3rd Place**: ${w12.third.manager} (\`${w12.third.team}\`) — ${w12.third.holidayPts.toFixed(2)} pts (${w12.third.playerCount} starters)\n`;
+    }
+  } else {
+    text += `- **Week 12**: Thanksgiving Feast — Most combined points from players in the Thanksgiving & Black Friday holiday games\n`;
+  }
   text += `- **Week 13**: The Cardiac Arrest — Closest margin of victory across the league (narrowest win)\n`;
   text += `- **Week 14**: Regular Season Scoring Title — Overall Total Points For (PF) champion heading into the playoffs\n\n`;
   text += `---\n\n`;
@@ -650,6 +868,26 @@ export function updateIndexHtmlWeek8Bounty(winnerName, teamName, player, yards, 
   return updateIndexHtmlCard(8, winnerName, teamName, resultHtml);
 }
 
+export function updateIndexHtmlWeek9Bounty(winnerName, teamName, player, points, payoutNote) {
+  const resultHtml = `${player} (${points} pts) <span class="text-emerald-400 text-[10px]">(${payoutNote})</span>`;
+  return updateIndexHtmlCard(9, winnerName, teamName, resultHtml);
+}
+
+export function updateIndexHtmlWeek10Bounty(winnerName, teamName, count, doubleDigitPts, payoutNote) {
+  const resultHtml = `${count} starters (${doubleDigitPts} pts) <span class="text-emerald-400 text-[10px]">(${payoutNote})</span>`;
+  return updateIndexHtmlCard(10, winnerName, teamName, resultHtml);
+}
+
+export function updateIndexHtmlWeek11Bounty(winnerName, teamName, rbPts, payoutNote) {
+  const resultHtml = `${rbPts} RB pts <span class="text-emerald-400 text-[10px]">(${payoutNote})</span>`;
+  return updateIndexHtmlCard(11, winnerName, teamName, resultHtml);
+}
+
+export function updateIndexHtmlWeek12Bounty(winnerName, teamName, holidayPts, payoutNote) {
+  const resultHtml = `${holidayPts} holiday pts <span class="text-emerald-400 text-[10px]">(${payoutNote})</span>`;
+  return updateIndexHtmlCard(12, winnerName, teamName, resultHtml);
+}
+
 /**
  * Main Runner
  */
@@ -671,6 +909,10 @@ export function runBountyEvaluation() {
   let w5Result = null;
   let w6Result = null;
   let w8Result = null;
+  let w9Result = null;
+  let w10Result = null;
+  let w11Result = null;
+  let w12Result = null;
   const lineupsPath = resolve(process.cwd(), 'public/data/lineups/y2k_2026_lineups.json');
   if (existsSync(lineupsPath)) {
     const lineups = JSON.parse(readFileSync(lineupsPath, 'utf8'));
@@ -678,13 +920,20 @@ export function runBountyEvaluation() {
     w5Result = evaluateWeek5(lineups);
     w6Result = evaluateWeek6(lineups);
     w8Result = evaluateWeek8(lineups);
+    w9Result = evaluateWeek9(lineups);
+    w10Result = evaluateWeek10(lineups);
+    w11Result = evaluateWeek11(lineups);
+    w12Result = evaluateWeek12(lineups);
   }
 
   const w4Result = evaluateWeek4(allMatchups);
   const standings = leagueData.seasonData?.['2026']?.standings || [];
   const w7Result = evaluateWeek7(standings, allMatchups);
 
-  const bountyResults = [w1Result, w2Result, w3Result, w4Result, w5Result, w6Result, w7Result, w8Result].filter(Boolean);
+  const bountyResults = [
+    w1Result, w2Result, w3Result, w4Result, w5Result, w6Result,
+    w7Result, w8Result, w9Result, w10Result, w11Result, w12Result
+  ].filter(Boolean);
   const summary = computeLedgerSummary(bountyResults);
 
   console.log(`✅ Week 1 Winner: ${w1Result.winner.manager} (${w1Result.winner.score} pts) -> ${w1Result.payoutNote}`);
@@ -818,6 +1067,60 @@ export function runBountyEvaluation() {
     );
     if (updatedW8) {
       console.log('🌐 Updated Week 08 Bounty Card in index.html');
+    }
+  }
+
+  if (w9Result) {
+    const badgeText = w9Result.payout > 0 ? `$${w9Result.payout.toFixed(2)}` : 'Qualifies';
+    const updatedW9 = updateIndexHtmlWeek9Bounty(
+      w9Result.winner.manager,
+      w9Result.winner.team,
+      w9Result.winner.player,
+      w9Result.winner.points.toFixed(2),
+      badgeText
+    );
+    if (updatedW9) {
+      console.log('🌐 Updated Week 09 Bounty Card in index.html');
+    }
+  }
+
+  if (w10Result) {
+    const badgeText = w10Result.payout > 0 ? `$${w10Result.payout.toFixed(2)}` : 'Qualifies';
+    const updatedW10 = updateIndexHtmlWeek10Bounty(
+      w10Result.winner.manager,
+      w10Result.winner.team,
+      w10Result.winner.count,
+      w10Result.winner.doubleDigitPts.toFixed(2),
+      badgeText
+    );
+    if (updatedW10) {
+      console.log('🌐 Updated Week 10 Bounty Card in index.html');
+    }
+  }
+
+  if (w11Result) {
+    const badgeText = w11Result.payout > 0 ? `$${w11Result.payout.toFixed(2)}` : 'Qualifies';
+    const updatedW11 = updateIndexHtmlWeek11Bounty(
+      w11Result.winner.manager,
+      w11Result.winner.team,
+      w11Result.winner.rbPts.toFixed(2),
+      badgeText
+    );
+    if (updatedW11) {
+      console.log('🌐 Updated Week 11 Bounty Card in index.html');
+    }
+  }
+
+  if (w12Result) {
+    const badgeText = w12Result.payout > 0 ? `$${w12Result.payout.toFixed(2)}` : 'Qualifies';
+    const updatedW12 = updateIndexHtmlWeek12Bounty(
+      w12Result.winner.manager,
+      w12Result.winner.team,
+      w12Result.winner.holidayPts.toFixed(2),
+      badgeText
+    );
+    if (updatedW12) {
+      console.log('🌐 Updated Week 12 Bounty Card in index.html');
     }
   }
 
