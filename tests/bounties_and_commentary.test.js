@@ -178,9 +178,9 @@ describe('Y2K Weekly Bounties Evaluation Suite', () => {
     const lineups = JSON.parse(readFileSync(resolve(process.cwd(), 'public/data/lineups/y2k_2026_lineups.json'), 'utf8'));
     const res = evaluateWeek12(lineups);
     expect(res).toBeDefined();
-    expect(res.winner.manager).toBe('Dustin');
-    expect(res.winner.team).toBe('Dusty’s Dingleberries');
-    expect(res.winner.holidayPts).toBeCloseTo(76.04, 2);
+    expect(res.winner.manager).toBe('Cooper');
+    expect(res.winner.team).toBe('Trenches cooper');
+    expect(res.winner.holidayPts).toBeCloseTo(92.30, 2);
   });
 
   it('should compute correct ledger payouts and qualification status through Week 12', () => {
@@ -219,18 +219,18 @@ describe('Y2K Weekly Bounties Evaluation Suite', () => {
     expect(summary['Boaz'].totalPayout).toBe(10.0);
     expect(w8.payout).toBe(10.0);
 
-    // Dustin has 3 wins (W2, W11, W12): qualifies in W2, W11 & W12 pay $25.00 each ($50 total)
-    expect(summary['Dustin'].wins).toBe(3);
+    // Dustin has 2 wins (W2, W11): qualifies in W2, W11 pays $25.00
+    expect(summary['Dustin'].wins).toBe(2);
     expect(summary['Dustin'].isQualified).toBe(true);
-    expect(summary['Dustin'].totalPayout).toBe(50.0);
+    expect(summary['Dustin'].totalPayout).toBe(25.0);
     expect(w11.payout).toBe(25.0);
-    expect(w12.payout).toBe(25.0);
 
-    // Cooper has 1 win (W10): qualifies, $0 payout, $5 repeat rate
-    expect(summary['Cooper'].wins).toBe(1);
+    // Cooper has 2 wins (W10, W12): qualifies in W10, W12 pays $5.00
+    expect(summary['Cooper'].wins).toBe(2);
     expect(summary['Cooper'].isQualified).toBe(true);
-    expect(summary['Cooper'].totalPayout).toBe(0.0);
+    expect(summary['Cooper'].totalPayout).toBe(5.0);
     expect(w10.payout).toBe(0.0);
+    expect(w12.payout).toBe(5.0);
 
     // Tess has 1 win (W5): qualifies, $0 payout, $10 repeat rate
     expect(summary['Tess'].wins).toBe(1);

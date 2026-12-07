@@ -100,10 +100,10 @@
   - 🥈 **Runner-Up**: Dylan (`Globo Gym`) — 45.10 pts (Javonte Williams (24.10) + Bucky Irving (21.00))  
   - 🥉 **3rd Place**: Boaz (`Aaron codger`) — 41.40 pts (Chuba Hubbard (30.00) + D'Andre Swift (11.40))
 - **Week 12**: Thanksgiving Feast — Most combined points from players in the Thanksgiving & Black Friday holiday games  
-  - 👑 **Winner**: **Dustin** (`Dusty’s Dingleberries`) — **76.04 pts** (5 starters)  
-  - 💵 **Payout**: **$25.00** (Win #3 pays $25.00)  
-  - 🥈 **Runner-Up**: Boaz (`Aaron codger`) — 65.20 pts (2 starters)  
-  - 🥉 **3rd Place**: Dylan (`Globo Gym`) — 58.20 pts (3 starters)
+  - 👑 **Winner**: **Cooper** (`Trenches cooper`) — **92.30 pts** (5 starters)  
+  - 💵 **Payout**: **$5.00** (Win #2 pays $5.00)  
+  - 🥈 **Runner-Up**: Dustin (`Dusty’s Dingleberries`) — 76.04 pts (5 starters)  
+  - 🥉 **3rd Place**: Boaz (`Aaron codger`) — 65.20 pts (2 starters)
 - **Week 13**: The Cardiac Arrest — Closest margin of victory across the league (narrowest win)
 - **Week 14**: Regular Season Scoring Title — Overall Total Points For (PF) champion heading into the playoffs
 
@@ -113,12 +113,12 @@
 
 | Manager | Wins | Total Payout | Status |
 | :--- | :---: | :---: | :--- |
-| **Dusty (Dustin)** | 3 | $50.00 | **Qualified** (Next win pays $25.00) |
 | **Mike** | 3 | $10.00 | **Qualified** (Next win pays $5.00) |
+| **Dusty (Dustin)** | 2 | $25.00 | **Qualified** (Next win pays $25.00) |
 | **Bo (Boaz)** | 2 | $10.00 | **Qualified** (Next win pays $10.00) |
 | **Dylan** | 2 | $5.00 | **Qualified** (Next win pays $5.00) |
+| **Cooper** | 2 | $5.00 | **Qualified** (Next win pays $5.00) |
 | **Tess** | 1 | $0.00 | **Qualified** (Next win pays $10.00) |
-| **Cooper** | 1 | $0.00 | **Qualified** (Next win pays $5.00) |
 | **Trace** | 0 | $0.00 | Needs Win #1 to qualify ($10.00 repeat rate) |
 | **Phillip** | 0 | $0.00 | Needs Win #1 to qualify ($5.00 repeat rate) |
 | **Jasper** | 0 | $0.00 | Needs Win #1 to qualify ($5.00 repeat rate) |

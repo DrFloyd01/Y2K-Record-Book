@@ -497,12 +497,22 @@ export function evaluateWeek12(lineups) {
   if (wkMatchups.length === 0) return null;
 
   const holidayTeams = new Set(['GB', 'LAR', 'CHI', 'DET', 'PHI', 'DAL', 'KC', 'BUF', 'DEN', 'PIT']);
+  // Fallback for players whose nflTeam tag was omitted by the Yahoo HTML scraper
+  const missingTeamFallback = {
+    'jahmyr gibbs': 'DET',
+    'caleb williams': 'CHI',
+    'a.j. brown': 'PHI'
+  };
   const candidates = [];
 
   wkMatchups.forEach(m => {
     [m.homeTeam, m.awayTeam].forEach(t => {
       if (!t || !Array.isArray(t.starters)) return;
-      const hPlayers = t.starters.filter(p => holidayTeams.has(String(p.nflTeam || '').toUpperCase()));
+      const hPlayers = t.starters.filter(p => {
+        const rawName = String(p.playerName || p.player || p.name || '').toLowerCase();
+        const team = String(p.nflTeam || missingTeamFallback[rawName] || '').toUpperCase();
+        return holidayTeams.has(team);
+      });
       const holidayPts = Math.round(hPlayers.reduce((s, p) => s + Number(p.points || 0), 0) * 100) / 100;
       candidates.push({
         manager: normalizeManager(t.ownerName),
