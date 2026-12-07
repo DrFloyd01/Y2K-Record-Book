@@ -889,6 +889,106 @@ export function updateIndexHtmlWeek12Bounty(winnerName, teamName, holidayPts, pa
 }
 
 /**
+ * Render and update the 2026 Bounty Standings & Payouts summary table in index.html
+ */
+export function updateIndexHtmlSummaryTable(bountyResults, summary) {
+  const indexPath = resolve(process.cwd(), 'index.html');
+  if (!existsSync(indexPath)) return false;
+
+  let html = readFileSync(indexPath, 'utf8');
+  const startMarker = '<!-- BOUNTY_STANDINGS_TABLE_START -->';
+  const endMarker = '<!-- BOUNTY_STANDINGS_TABLE_END -->';
+  if (!html.includes(startMarker) || !html.includes(endMarker)) return false;
+
+  // Map each manager to the list of weeks & challenge names won
+  const winsByManager = {};
+  Object.keys(BUY_IN_TIERS).forEach(mgr => {
+    winsByManager[mgr] = [];
+  });
+  (bountyResults || []).forEach(r => {
+    if (!r || !r.winner) return;
+    const mgr = normalizeManager(r.winner.manager);
+    if (winsByManager[mgr]) {
+      winsByManager[mgr].push({ week: r.week, challenge: r.challenge, payout: r.payout || 0 });
+    }
+  });
+
+  const completedWeeks = (bountyResults || []).filter(Boolean).length;
+  const totalPaidOut = Object.values(summary || {}).reduce((acc, s) => acc + (s.totalPayout || 0), 0);
+
+  const sortedRows = Object.values(summary || {}).sort((a, b) => {
+    if ((b.totalPayout || 0) !== (a.totalPayout || 0)) return (b.totalPayout || 0) - (a.totalPayout || 0);
+    if ((b.wins || 0) !== (a.wins || 0)) return (b.wins || 0) - (a.wins || 0);
+    return (BUY_IN_TIERS[b.manager]?.buyIn || 0) - (BUY_IN_TIERS[a.manager]?.buyIn || 0);
+  });
+
+  const rowsHtml = sortedRows.map(s => {
+    const tierInfo = BUY_IN_TIERS[s.manager] || { buyIn: 0, tier: 'Base Free Tier', repeatRate: 5 };
+    const netProfit = (s.totalPayout || 0) - (tierInfo.buyIn || 0);
+    const netStr = netProfit > 0
+      ? `+$${netProfit.toFixed(2)}`
+      : (netProfit < 0 ? `-$${Math.abs(netProfit).toFixed(2)}` : '$0.00');
+    const netClass = netProfit > 0
+      ? 'text-emerald-300 font-bold'
+      : (netProfit < 0 ? 'text-red-400 font-semibold' : 'text-emerald-500');
+
+    const wonList = winsByManager[s.manager] || [];
+    const badgesHtml = wonList.length > 0
+      ? wonList.map(w => `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300 text-[10px] font-mono mr-1 mb-0.5" title="${w.challenge}">W${String(w.week).padStart(2, '0')}</span>`).join('')
+      : '<span class="text-emerald-700 text-[11px]">—</span>';
+
+    const statusBadge = s.isQualified
+      ? `<span class="px-2 py-0.5 rounded bg-emerald-950/80 border border-emerald-600 text-emerald-300 text-[10px] font-bold">Qualified ($${s.repeatRate.toFixed(0)}/win)</span>`
+      : `<span class="text-emerald-600 text-[10px]">Needs Win #1</span>`;
+
+    return `
+                <tr class="hover:bg-emerald-950/40">
+                  <td class="p-2 font-bold text-emerald-300">${s.displayName}</td>
+                  <td class="p-2 text-center text-emerald-400">${tierInfo.buyIn > 0 ? `$${tierInfo.buyIn.toFixed(0)} Boost` : 'Free ($0)'}</td>
+                  <td class="p-2 text-center font-bold ${s.wins > 0 ? 'text-amber-400' : 'text-emerald-600'}">${s.wins}</td>
+                  <td class="p-2">${badgesHtml}</td>
+                  <td class="p-2 text-right font-bold ${s.totalPayout > 0 ? 'text-emerald-300' : 'text-emerald-600'}">$${s.totalPayout.toFixed(2)}</td>
+                  <td class="p-2 text-right ${netClass}">${netStr}</td>
+                  <td class="p-2 text-right">${statusBadge}</td>
+                </tr>`;
+  }).join('');
+
+  const blockHtml = `${startMarker}
+      <div class="crt-box rounded p-4 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-700 pb-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-emerald-400">&gt;_ 2026_BOUNTY_STANDINGS_&_PAYOUTS</span>
+            <span class="px-2 py-0.5 bg-emerald-950 border border-emerald-500 text-emerald-300 font-mono text-[10px] font-bold rounded">THROUGH WEEK ${completedWeeks}</span>
+          </div>
+          <span class="text-xs text-amber-400 font-mono font-bold">TOTAL PAID OUT: $${totalPaidOut.toFixed(2)}</span>
+        </div>
+        <div class="table-scroll-container">
+          <table class="w-full text-xs font-mono text-left">
+            <thead class="bg-emerald-950 text-emerald-300 border-b border-emerald-700">
+              <tr>
+                <th class="p-2">Manager</th>
+                <th class="p-2 text-center">Tier</th>
+                <th class="p-2 text-center">Wins</th>
+                <th class="p-2">Bounties Collected</th>
+                <th class="p-2 text-right">Gross Payout</th>
+                <th class="p-2 text-right">Net Profit</th>
+                <th class="p-2 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-emerald-900/60">${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      ${endMarker}`;
+
+  const replaceRegex = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`);
+  html = html.replace(replaceRegex, blockHtml);
+  writeFileSync(indexPath, html, 'utf8');
+  return true;
+}
+
+/**
  * Main Runner
  */
 export function runBountyEvaluation() {
@@ -1122,6 +1222,11 @@ export function runBountyEvaluation() {
     if (updatedW12) {
       console.log('🌐 Updated Week 12 Bounty Card in index.html');
     }
+  }
+
+  const updatedTable = updateIndexHtmlSummaryTable(bountyResults, summary);
+  if (updatedTable) {
+    console.log('📊 Updated Bounty Standings & Payouts table in index.html');
   }
 
   return { bountyResults, summary };
