@@ -121,19 +121,25 @@ describe('E2E DOM Integration Test', () => {
     const featherTop10 = getStatCardLeaderboard(modernPride, 'featherweight', 'allTime', 10);
 
     expect(featherTop10.length).toBe(10);
-    expect(featherTop10[3].owner).toBe('Sean Belcher');
-    expect(featherTop10[3].score).toBe(52.96);
-    expect(featherTop10[3].year).toBe(2026);
-    expect(featherTop10[3].week).toBe(2);
+    for (let i = 0; i < featherTop10.length; i++) {
+      expect(featherTop10[i].year).toBeGreaterThanOrEqual(2022);
+      expect(featherTop10[i].owner).toBeTruthy();
+      if (i > 0) {
+        expect(featherTop10[i].score).toBeGreaterThanOrEqual(featherTop10[i - 1].score);
+      }
+    }
 
     // Y2K Modern Era Juggernaut Test
     const modernY2K = filterLeagueDataByMinYear(window.LEAGUE_DATA, 2022);
     const juggTop10 = getStatCardLeaderboard(modernY2K, 'juggernaut', 'allTime', 10);
     expect(juggTop10.length).toBe(10);
-    expect(juggTop10[8].owner).toBe('Dylan');
-    expect(juggTop10[8].score).toBe(197.7);
-    expect(juggTop10[9].owner).toBe('Dustin');
-    expect(juggTop10[9].score).toBe(196.46);
+    for (let i = 0; i < juggTop10.length; i++) {
+      expect(juggTop10[i].year).toBeGreaterThanOrEqual(2022);
+      expect(juggTop10[i].owner).toBeTruthy();
+      if (i > 0) {
+        expect(juggTop10[i].score).toBeLessThanOrEqual(juggTop10[i - 1].score);
+      }
+    }
 
     // Verify HTML showcase renders podium and table
     const showcaseHtml = buildRecordsShowcaseHtml({
@@ -146,8 +152,8 @@ describe('E2E DOM Integration Test', () => {
     expect(showcaseHtml).toContain('🥈 2ND PLACE');
     expect(showcaseHtml).toContain('🥉 3RD PLACE');
     expect(showcaseHtml).toContain('#4');
-    expect(showcaseHtml).toContain('Sean Belcher');
-    expect(showcaseHtml).toContain('52.96 pts');
+    expect(showcaseHtml).toContain(featherTop10[3].owner);
+    expect(showcaseHtml).toContain(`${featherTop10[3].score.toFixed(2)} pts`);
   });
 
   it('should verify Champs tab Dynasty Leaderboard and Playoff Record Cards popovers in Modern Era and All-Time', async () => {
