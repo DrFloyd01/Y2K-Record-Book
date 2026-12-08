@@ -104,18 +104,22 @@
   - 💵 **Payout**: **$5.00** (Win #2 pays $5.00)  
   - 🥈 **Runner-Up**: Dustin (`Dusty’s Dingleberries`) — 76.04 pts (5 starters)  
   - 🥉 **3rd Place**: Boaz (`Aaron codger`) — 65.20 pts (2 starters)
-- **Week 13**: The Cardiac Arrest — Closest margin of victory across the league (narrowest win)
+- **Week 13**: The Cardiac Arrest — Closest margin of victory across the league (narrowest win)  
+  - 👑 **Winner**: **Boaz** (`Aaron codger`) — **+18.60 pt nailbiter** (116.50 ➔ 97.90 over Tess Finesse)  
+  - 💵 **Payout**: **$10.00** (Win #3 pays $10.00)  
+  - 🥈 **Runner-Up**: Mike (`IRked`) — +32.76 pt margin (124.66 ➔ 91.90 over AARPFL)  
+  - 🥉 **3rd Place**: Phillip (`Ho Chi Win City`) — +40.22 pt margin (125.28 ➔ 85.06 over Darnold Schwarzenegger)
 - **Week 14**: Regular Season Scoring Title — Overall Total Points For (PF) champion heading into the playoffs
 
 ---
 
-## 🏆 2026 WIN COUNT & PAYOUT SUMMARY (Through Week 12)
+## 🏆 2026 WIN COUNT & PAYOUT SUMMARY (Through Week 13)
 
 | Manager | Wins | Total Payout | Status |
 | :--- | :---: | :---: | :--- |
+| **Bo (Boaz)** | 3 | $20.00 | **Qualified** (Next win pays $10.00) |
 | **Mike** | 3 | $10.00 | **Qualified** (Next win pays $5.00) |
 | **Dusty (Dustin)** | 2 | $25.00 | **Qualified** (Next win pays $25.00) |
-| **Bo (Boaz)** | 2 | $10.00 | **Qualified** (Next win pays $10.00) |
 | **Dylan** | 2 | $5.00 | **Qualified** (Next win pays $5.00) |
 | **Cooper** | 2 | $5.00 | **Qualified** (Next win pays $5.00) |
 | **Tess** | 1 | $0.00 | **Qualified** (Next win pays $10.00) |

@@ -704,7 +704,7 @@
           }
         ]
       },
-      "coachingEfficiency": 87.2,
+      "coachingEfficiency": 87.1,
       "dOhs": 9,
       "dOhDetails": [
         {
@@ -852,9 +852,9 @@
           "projectedNewScore": 123.66
         }
       ],
-      "optPfg": 123.1,
-      "optimalPF": 8369.2,
-      "optimalPointsFor": 8369.2,
+      "optPfg": 123,
+      "optimalPF": 8485.1,
+      "optimalPointsFor": 8485.1,
       "dOhCount": 9
     },
     {
@@ -1528,9 +1528,9 @@
           "projectedNewScore": 74
         }
       ],
-      "optPfg": 111.4,
-      "optimalPF": 7575.2,
-      "optimalPointsFor": 7575.2,
+      "optPfg": 111.1,
+      "optimalPF": 7666.1,
+      "optimalPointsFor": 7666.1,
       "dOhCount": 6
     },
     {
@@ -2116,7 +2116,7 @@
           }
         ]
       },
-      "coachingEfficiency": 88.3,
+      "coachingEfficiency": 88.2,
       "dOhs": 11,
       "dOhDetails": [
         {
@@ -2296,9 +2296,9 @@
           "projectedNewScore": 93.3
         }
       ],
-      "optPfg": 126.5,
-      "optimalPF": 8603.3,
-      "optimalPointsFor": 8603.3,
+      "optPfg": 125.9,
+      "optimalPF": 8687.6,
+      "optimalPointsFor": 8687.6,
       "dOhCount": 11
     },
     {
@@ -2991,7 +2991,7 @@
           }
         ]
       },
-      "coachingEfficiency": 89.2,
+      "coachingEfficiency": 89.1,
       "dOhs": 5,
       "dOhDetails": [
         {
@@ -3075,9 +3075,9 @@
           "projectedNewScore": 130.26
         }
       ],
-      "optPfg": 122.5,
-      "optimalPF": 8328.1,
-      "optimalPointsFor": 8328.1,
+      "optPfg": 122.6,
+      "optimalPF": 8459.4,
+      "optimalPointsFor": 8459.4,
       "dOhCount": 5
     },
     {
@@ -3417,7 +3417,7 @@
         ]
       },
       "coachingEfficiency": 86.4,
-      "dOhs": 9,
+      "dOhs": 10,
       "dOhDetails": [
         {
           "year": 2022,
@@ -3562,12 +3562,28 @@
           "deficitNeeded": 6.52,
           "winMargin": 8.28,
           "projectedNewScore": 115.5
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "team": "Human Eros TDs",
+          "starter": "Kyren Williams",
+          "starterPosition": "RB",
+          "starterSlot": "RB",
+          "starterPoints": 2,
+          "benchPlayer": "Dalton Kincaid",
+          "benchPosition": "TE",
+          "benchPoints": 12.1,
+          "netGain": 10.1,
+          "deficitNeeded": 8.88,
+          "winMargin": 1.22,
+          "projectedNewScore": 80.98
         }
       ],
-      "optPfg": 119.7,
-      "optimalPF": 8136.8,
-      "optimalPointsFor": 8136.8,
-      "dOhCount": 9
+      "optPfg": 119.2,
+      "optimalPF": 8222,
+      "optimalPointsFor": 8222,
+      "dOhCount": 10
     },
     {
       "ownerName": "Trace Bakulich",
@@ -4157,7 +4173,7 @@
           }
         ]
       },
-      "coachingEfficiency": 89.6,
+      "coachingEfficiency": 89.7,
       "dOhs": 7,
       "dOhDetails": [
         {
@@ -4273,9 +4289,9 @@
           "projectedNewScore": 131.26
         }
       ],
-      "optPfg": 119.6,
-      "optimalPF": 8132.5,
-      "optimalPointsFor": 8132.5,
+      "optPfg": 119.3,
+      "optimalPF": 8229.6,
+      "optimalPointsFor": 8229.6,
       "dOhCount": 7
     },
     {
@@ -4991,7 +5007,7 @@
           }
         ]
       },
-      "coachingEfficiency": 87.9,
+      "coachingEfficiency": 88,
       "dOhs": 9,
       "dOhDetails": [
         {
@@ -5139,9 +5155,9 @@
           "projectedNewScore": 134.98
         }
       ],
-      "optPfg": 121.1,
-      "optimalPF": 8231.5,
-      "optimalPointsFor": 8231.5,
+      "optPfg": 120.7,
+      "optimalPF": 8326.2,
+      "optimalPointsFor": 8326.2,
       "dOhCount": 9
     },
     {
@@ -5977,7 +5993,7 @@
           }
         ]
       },
-      "coachingEfficiency": 89.4,
+      "coachingEfficiency": 89.3,
       "dOhs": 9,
       "dOhDetails": [
         {
@@ -6125,9 +6141,9 @@
           "projectedNewScore": 121.5
         }
       ],
-      "optPfg": 118.4,
-      "optimalPF": 8054.6,
-      "optimalPointsFor": 8054.6,
+      "optPfg": 119,
+      "optimalPF": 8210.8,
+      "optimalPointsFor": 8210.8,
       "dOhCount": 9
     },
     {
@@ -6269,9 +6285,9 @@
           "projectedNewScore": 78.84
         }
       ],
-      "optPfg": 118.3,
-      "optimalPF": 3076.6,
-      "optimalPointsFor": 3076.6,
+      "optPfg": 117.6,
+      "optimalPF": 3176.3,
+      "optimalPointsFor": 3176.3,
       "dOhCount": 1
     },
     {
@@ -6595,7 +6611,7 @@
           }
         ]
       },
-      "coachingEfficiency": 85.2,
+      "coachingEfficiency": 85.3,
       "dOhs": 6,
       "dOhDetails": [
         {
@@ -6695,9 +6711,9 @@
           "projectedNewScore": 125.92
         }
       ],
-      "optPfg": 129.5,
-      "optimalPF": 6995,
-      "optimalPointsFor": 6995,
+      "optPfg": 129.7,
+      "optimalPF": 7131.5,
+      "optimalPointsFor": 7131.5,
       "dOhCount": 6
     },
     {
@@ -7240,8 +7256,8 @@
           }
         ]
       },
-      "coachingEfficiency": 88.2,
-      "dOhs": 6,
+      "coachingEfficiency": 87.4,
+      "dOhs": 7,
       "dOhDetails": [
         {
           "year": 2023,
@@ -7338,12 +7354,28 @@
           "deficitNeeded": 4.7,
           "winMargin": 2.4,
           "projectedNewScore": 64.9
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "team": "Joey Chestnuts",
+          "starter": "Rico Dowdle",
+          "starterPosition": "RB",
+          "starterSlot": "FLEX",
+          "starterPoints": -0.2,
+          "benchPlayer": "Pat Bryant",
+          "benchPosition": "WR",
+          "benchPoints": 29.5,
+          "netGain": 29.7,
+          "deficitNeeded": 22.9,
+          "winMargin": 6.8,
+          "projectedNewScore": 96.6
         }
       ],
-      "optPfg": 109.3,
-      "optimalPF": 4372.3,
-      "optimalPointsFor": 4372.3,
-      "dOhCount": 6
+      "optPfg": 109.4,
+      "optimalPF": 4484.6,
+      "optimalPointsFor": 4484.6,
+      "dOhCount": 7
     }
   ],
   "seasonData": {
@@ -41542,22 +41574,22 @@
         {
           "ownerName": "Brodie Pirtle",
           "teamName": "BloodSword2000",
-          "wins": 10,
+          "wins": 11,
           "losses": 2,
           "ties": 0,
-          "pointsFor": 1505.94,
-          "pointsAgainst": 1240.18,
+          "pointsFor": 1613.48,
+          "pointsAgainst": 1330.28,
           "form": [
-            "L",
+            "W",
             "W",
             "W",
             "W",
             "W"
           ],
-          "expWins": 8,
+          "expWins": 9,
           "expLosses": 4,
-          "ovrWins": 88,
-          "ovrLosses": 44,
+          "ovrWins": 96,
+          "ovrLosses": 47,
           "weeklyWins": 1,
           "wwDetails": [
             {
@@ -41605,15 +41637,15 @@
               "week": 8
             }
           ],
-          "winPct": 83.3,
-          "expRecord": "8-4",
+          "winPct": 84.6,
+          "expRecord": "9-4",
           "luck": 2,
-          "ovrWinPct": 66.7,
-          "ovrRecord": "88-44",
+          "ovrWinPct": 67.1,
+          "ovrRecord": "96-47",
           "rank": 1,
-          "coachingEfficiency": 92.4,
-          "optimalPF": 1630,
-          "optimalPointsFor": 1630,
+          "coachingEfficiency": 92,
+          "optimalPF": 1753.3,
+          "optimalPointsFor": 1753.3,
           "dOhs": 0,
           "dOhCount": 0,
           "dOhDetails": []
@@ -41622,21 +41654,21 @@
           "ownerName": "Austin Geller",
           "teamName": "Justin Herbooty",
           "wins": 10,
-          "losses": 2,
+          "losses": 3,
           "ties": 0,
-          "pointsFor": 1447.68,
-          "pointsAgainst": 1196.62,
+          "pointsFor": 1562.84,
+          "pointsAgainst": 1322.34,
           "form": [
             "W",
             "W",
             "W",
             "W",
-            "W"
+            "L"
           ],
           "expWins": 9,
-          "expLosses": 3,
-          "ovrWins": 95,
-          "ovrLosses": 37,
+          "expLosses": 4,
+          "ovrWins": 104,
+          "ovrLosses": 39,
           "weeklyWins": 2,
           "wwDetails": [
             {
@@ -41678,7 +41710,7 @@
               "week": 7
             }
           ],
-          "toughestLosses": 1,
+          "toughestLosses": 2,
           "tlDetails": [
             {
               "owner": "Austin Geller",
@@ -41689,17 +41721,27 @@
               "margin": 7.86,
               "year": 2026,
               "week": 7
+            },
+            {
+              "owner": "Austin Geller",
+              "team": "Justin Herbooty",
+              "score": 115.16,
+              "oppOwner": "Tyler Hicks",
+              "oppScore": 125.72,
+              "margin": 10.56,
+              "year": 2026,
+              "week": 13
             }
           ],
-          "winPct": 83.3,
-          "expRecord": "9-3",
+          "winPct": 76.9,
+          "expRecord": "9-4",
           "luck": 1,
-          "ovrWinPct": 72,
-          "ovrRecord": "95-37",
+          "ovrWinPct": 72.7,
+          "ovrRecord": "104-39",
           "rank": 2,
-          "coachingEfficiency": 91.3,
-          "optimalPF": 1584.9,
-          "optimalPointsFor": 1584.9,
+          "coachingEfficiency": 91.1,
+          "optimalPF": 1716.2,
+          "optimalPointsFor": 1716.2,
           "dOhs": 1,
           "dOhCount": 1,
           "dOhDetails": [
@@ -41724,22 +41766,22 @@
         {
           "ownerName": "Tyler Hicks",
           "teamName": "South Memphis Football Club",
-          "wins": 9,
+          "wins": 10,
           "losses": 3,
           "ties": 0,
-          "pointsFor": 1371.9,
-          "pointsAgainst": 1217.54,
+          "pointsFor": 1497.62,
+          "pointsAgainst": 1332.7,
           "form": [
-            "W",
             "L",
             "L",
             "W",
-            "L"
+            "L",
+            "W"
           ],
-          "expWins": 7,
+          "expWins": 8,
           "expLosses": 5,
-          "ovrWins": 82,
-          "ovrLosses": 50,
+          "ovrWins": 92,
+          "ovrLosses": 51,
           "weeklyWins": 0,
           "wwDetails": [],
           "luckiestWins": 3,
@@ -41790,15 +41832,15 @@
               "week": 9
             }
           ],
-          "winPct": 75,
-          "expRecord": "7-5",
+          "winPct": 76.9,
+          "expRecord": "8-5",
           "luck": 2,
-          "ovrWinPct": 62.1,
-          "ovrRecord": "82-50",
+          "ovrWinPct": 64.3,
+          "ovrRecord": "92-51",
           "rank": 3,
-          "coachingEfficiency": 87.9,
-          "optimalPF": 1559.9,
-          "optimalPointsFor": 1559.9,
+          "coachingEfficiency": 88.3,
+          "optimalPF": 1696.4,
+          "optimalPointsFor": 1696.4,
           "dOhs": 1,
           "dOhCount": 1,
           "dOhDetails": [
@@ -41824,21 +41866,21 @@
           "ownerName": "Dylan Soth",
           "teamName": "Human Eros TDs",
           "wins": 9,
-          "losses": 3,
+          "losses": 4,
           "ties": 0,
-          "pointsFor": 1245.54,
-          "pointsAgainst": 1150.18,
+          "pointsFor": 1316.42,
+          "pointsAgainst": 1229.94,
           "form": [
             "W",
+            "L",
+            "L",
             "W",
-            "L",
-            "L",
-            "W"
+            "L"
           ],
           "expWins": 6,
-          "expLosses": 6,
-          "ovrWins": 61,
-          "ovrLosses": 71,
+          "expLosses": 7,
+          "ovrWins": 63,
+          "ovrLosses": 80,
           "weeklyWins": 1,
           "wwDetails": [
             {
@@ -41871,7 +41913,7 @@
               "week": 9
             }
           ],
-          "heartbreaks": 1,
+          "heartbreaks": 2,
           "hbDetails": [
             {
               "owner": "Dylan Soth",
@@ -41882,21 +41924,31 @@
               "margin": 6.52,
               "year": 2026,
               "week": 1
+            },
+            {
+              "owner": "Dylan Soth",
+              "team": "Human Eros TDs",
+              "score": 70.88,
+              "oppOwner": "Sean Belcher",
+              "oppScore": 79.76,
+              "margin": 8.88,
+              "year": 2026,
+              "week": 13
             }
           ],
           "toughestLosses": 0,
           "tlDetails": [],
-          "winPct": 75,
-          "expRecord": "6-6",
+          "winPct": 69.2,
+          "expRecord": "6-7",
           "luck": 3,
-          "ovrWinPct": 46.2,
-          "ovrRecord": "61-71",
+          "ovrWinPct": 44.1,
+          "ovrRecord": "63-80",
           "rank": 4,
-          "coachingEfficiency": 86.8,
-          "optimalPF": 1434.4,
-          "optimalPointsFor": 1434.4,
-          "dOhs": 1,
-          "dOhCount": 1,
+          "coachingEfficiency": 86.6,
+          "optimalPF": 1519.6,
+          "optimalPointsFor": 1519.6,
+          "dOhs": 2,
+          "dOhCount": 2,
           "dOhDetails": [
             {
               "year": 2026,
@@ -41913,6 +41965,177 @@
               "deficitNeeded": 6.52,
               "winMargin": 8.28,
               "projectedNewScore": 115.5
+            },
+            {
+              "year": 2026,
+              "week": 13,
+              "team": "Human Eros TDs",
+              "starter": "Kyren Williams",
+              "starterPosition": "RB",
+              "starterSlot": "RB",
+              "starterPoints": 2,
+              "benchPlayer": "Dalton Kincaid",
+              "benchPosition": "TE",
+              "benchPoints": 12.1,
+              "netGain": 10.1,
+              "deficitNeeded": 8.88,
+              "winMargin": 1.22,
+              "projectedNewScore": 80.98
+            }
+          ]
+        },
+        {
+          "ownerName": "Brendan Sanders",
+          "teamName": "Stroking my penix",
+          "wins": 8,
+          "losses": 5,
+          "ties": 0,
+          "pointsFor": 1463.12,
+          "pointsAgainst": 1386.74,
+          "form": [
+            "W",
+            "W",
+            "W",
+            "L",
+            "W"
+          ],
+          "expWins": 8,
+          "expLosses": 5,
+          "ovrWins": 86,
+          "ovrLosses": 57,
+          "weeklyWins": 0,
+          "wwDetails": [],
+          "luckiestWins": 0,
+          "lwDetails": [],
+          "heartbreaks": 1,
+          "hbDetails": [
+            {
+              "owner": "Brendan Sanders",
+              "team": "Stroking my penix",
+              "score": 95.04,
+              "oppOwner": "Austin Geller",
+              "oppScore": 119.38,
+              "margin": 24.34,
+              "year": 2026,
+              "week": 2
+            }
+          ],
+          "toughestLosses": 1,
+          "tlDetails": [
+            {
+              "owner": "Brendan Sanders",
+              "team": "Stroking my penix",
+              "score": 123.36,
+              "oppOwner": "Aidan O'Sullivan",
+              "oppScore": 136.54,
+              "margin": 13.18,
+              "year": 2026,
+              "week": 5
+            }
+          ],
+          "winPct": 61.5,
+          "expRecord": "8-5",
+          "luck": 0,
+          "ovrWinPct": 60.1,
+          "ovrRecord": "86-57",
+          "rank": 5,
+          "coachingEfficiency": 90.7,
+          "optimalPF": 1613.1,
+          "optimalPointsFor": 1613.1,
+          "dOhs": 0,
+          "dOhCount": 0,
+          "dOhDetails": []
+        },
+        {
+          "ownerName": "Nathan Wells",
+          "teamName": "Defense Contractor #1",
+          "wins": 7,
+          "losses": 6,
+          "ties": 0,
+          "pointsFor": 1553.52,
+          "pointsAgainst": 1534.1,
+          "form": [
+            "L",
+            "L",
+            "L",
+            "W",
+            "W"
+          ],
+          "expWins": 9,
+          "expLosses": 4,
+          "ovrWins": 96,
+          "ovrLosses": 47,
+          "weeklyWins": 4,
+          "wwDetails": [
+            {
+              "year": 2026,
+              "week": 3,
+              "score": 149.56,
+              "teamName": "Defense Contractor #1"
+            },
+            {
+              "year": 2026,
+              "week": 8,
+              "score": 177.06,
+              "teamName": "Defense Contractor #1"
+            },
+            {
+              "year": 2026,
+              "week": 12,
+              "score": 143.64,
+              "teamName": "Defense Contractor #1"
+            },
+            {
+              "year": 2026,
+              "week": 13,
+              "score": 131.08,
+              "teamName": "Defense Contractor #1"
+            }
+          ],
+          "luckiestWins": 0,
+          "lwDetails": [],
+          "heartbreaks": 1,
+          "hbDetails": [
+            {
+              "owner": "Nathan Wells",
+              "team": "Defense Contractor #1",
+              "score": 112,
+              "oppOwner": "Dylan Soth",
+              "oppScore": 113.62,
+              "margin": 1.62,
+              "year": 2026,
+              "week": 5
+            }
+          ],
+          "toughestLosses": 0,
+          "tlDetails": [],
+          "winPct": 53.8,
+          "expRecord": "9-4",
+          "luck": -2,
+          "ovrWinPct": 67.1,
+          "ovrRecord": "96-47",
+          "rank": 6,
+          "coachingEfficiency": 89.4,
+          "optimalPF": 1738.3,
+          "optimalPointsFor": 1738.3,
+          "dOhs": 1,
+          "dOhCount": 1,
+          "dOhDetails": [
+            {
+              "year": 2026,
+              "week": 5,
+              "team": "Defense Contractor #1",
+              "starter": "Michael Mayer",
+              "starterPosition": "TE",
+              "starterSlot": "FLEX",
+              "starterPoints": 0.7,
+              "benchPlayer": "Terry McLaurin",
+              "benchPosition": "WR",
+              "benchPoints": 10.2,
+              "netGain": 9.5,
+              "deficitNeeded": 1.62,
+              "winMargin": 7.88,
+              "projectedNewScore": 121.5
             }
           ]
         },
@@ -41920,21 +42143,21 @@
           "ownerName": "Aidan O'Sullivan",
           "teamName": "Aidan's Last Dance",
           "wins": 7,
-          "losses": 5,
+          "losses": 6,
           "ties": 0,
-          "pointsFor": 1461.5,
-          "pointsAgainst": 1234.16,
+          "pointsFor": 1528.52,
+          "pointsAgainst": 1332.28,
           "form": [
-            "W",
             "L",
             "W",
             "W",
-            "W"
+            "W",
+            "L"
           ],
-          "expWins": 8,
+          "expWins": 9,
           "expLosses": 4,
-          "ovrWins": 93,
-          "ovrLosses": 39,
+          "ovrWins": 94,
+          "ovrLosses": 49,
           "weeklyWins": 4,
           "wwDetails": [
             {
@@ -42000,15 +42223,15 @@
               "week": 4
             }
           ],
-          "winPct": 58.3,
-          "expRecord": "8-4",
-          "luck": -1,
-          "ovrWinPct": 70.5,
-          "ovrRecord": "93-39",
-          "rank": 5,
-          "coachingEfficiency": 93.3,
-          "optimalPF": 1567.1,
-          "optimalPointsFor": 1567.1,
+          "winPct": 53.8,
+          "expRecord": "9-4",
+          "luck": -2,
+          "ovrWinPct": 65.7,
+          "ovrRecord": "94-49",
+          "rank": 7,
+          "coachingEfficiency": 92.6,
+          "optimalPF": 1651.5,
+          "optimalPointsFor": 1651.5,
           "dOhs": 1,
           "dOhCount": 1,
           "dOhDetails": [
@@ -42031,173 +42254,24 @@
           ]
         },
         {
-          "ownerName": "Brendan Sanders",
-          "teamName": "Stroking my penix",
-          "wins": 7,
-          "losses": 5,
-          "ties": 0,
-          "pointsFor": 1373.32,
-          "pointsAgainst": 1319.84,
-          "form": [
-            "L",
-            "W",
-            "W",
-            "W",
-            "L"
-          ],
-          "expWins": 7,
-          "expLosses": 5,
-          "ovrWins": 82,
-          "ovrLosses": 50,
-          "weeklyWins": 0,
-          "wwDetails": [],
-          "luckiestWins": 0,
-          "lwDetails": [],
-          "heartbreaks": 1,
-          "hbDetails": [
-            {
-              "owner": "Brendan Sanders",
-              "team": "Stroking my penix",
-              "score": 95.04,
-              "oppOwner": "Austin Geller",
-              "oppScore": 119.38,
-              "margin": 24.34,
-              "year": 2026,
-              "week": 2
-            }
-          ],
-          "toughestLosses": 1,
-          "tlDetails": [
-            {
-              "owner": "Brendan Sanders",
-              "team": "Stroking my penix",
-              "score": 123.36,
-              "oppOwner": "Aidan O'Sullivan",
-              "oppScore": 136.54,
-              "margin": 13.18,
-              "year": 2026,
-              "week": 5
-            }
-          ],
-          "winPct": 58.3,
-          "expRecord": "7-5",
-          "luck": 0,
-          "ovrWinPct": 62.1,
-          "ovrRecord": "82-50",
-          "rank": 6,
-          "coachingEfficiency": 90.7,
-          "optimalPF": 1513.4,
-          "optimalPointsFor": 1513.4,
-          "dOhs": 0,
-          "dOhCount": 0,
-          "dOhDetails": []
-        },
-        {
-          "ownerName": "Nathan Wells",
-          "teamName": "Defense Contractor #1",
-          "wins": 6,
-          "losses": 6,
-          "ties": 0,
-          "pointsFor": 1422.44,
-          "pointsAgainst": 1439.32,
-          "form": [
-            "W",
-            "L",
-            "L",
-            "L",
-            "W"
-          ],
-          "expWins": 8,
-          "expLosses": 4,
-          "ovrWins": 85,
-          "ovrLosses": 47,
-          "weeklyWins": 3,
-          "wwDetails": [
-            {
-              "year": 2026,
-              "week": 3,
-              "score": 149.56,
-              "teamName": "Defense Contractor #1"
-            },
-            {
-              "year": 2026,
-              "week": 8,
-              "score": 177.06,
-              "teamName": "Defense Contractor #1"
-            },
-            {
-              "year": 2026,
-              "week": 12,
-              "score": 143.64,
-              "teamName": "Defense Contractor #1"
-            }
-          ],
-          "luckiestWins": 0,
-          "lwDetails": [],
-          "heartbreaks": 1,
-          "hbDetails": [
-            {
-              "owner": "Nathan Wells",
-              "team": "Defense Contractor #1",
-              "score": 112,
-              "oppOwner": "Dylan Soth",
-              "oppScore": 113.62,
-              "margin": 1.62,
-              "year": 2026,
-              "week": 5
-            }
-          ],
-          "toughestLosses": 0,
-          "tlDetails": [],
-          "winPct": 50,
-          "expRecord": "8-4",
-          "luck": -2,
-          "ovrWinPct": 64.4,
-          "ovrRecord": "85-47",
-          "rank": 7,
-          "coachingEfficiency": 89.9,
-          "optimalPF": 1582,
-          "optimalPointsFor": 1582,
-          "dOhs": 1,
-          "dOhCount": 1,
-          "dOhDetails": [
-            {
-              "year": 2026,
-              "week": 5,
-              "team": "Defense Contractor #1",
-              "starter": "Michael Mayer",
-              "starterPosition": "TE",
-              "starterSlot": "FLEX",
-              "starterPoints": 0.7,
-              "benchPlayer": "Terry McLaurin",
-              "benchPosition": "WR",
-              "benchPoints": 10.2,
-              "netGain": 9.5,
-              "deficitNeeded": 1.62,
-              "winMargin": 7.88,
-              "projectedNewScore": 121.5
-            }
-          ]
-        },
-        {
           "ownerName": "Andrew Wilson",
           "teamName": "L Central",
-          "wins": 5,
+          "wins": 6,
           "losses": 7,
           "ties": 0,
-          "pointsFor": 1300.66,
-          "pointsAgainst": 1338.42,
+          "pointsFor": 1398.78,
+          "pointsAgainst": 1405.44,
           "form": [
             "W",
             "W",
-            "W",
             "L",
+            "W",
             "W"
           ],
           "expWins": 7,
-          "expLosses": 5,
-          "ovrWins": 72,
-          "ovrLosses": 60,
+          "expLosses": 6,
+          "ovrWins": 79,
+          "ovrLosses": 64,
           "weeklyWins": 0,
           "wwDetails": [],
           "luckiestWins": 1,
@@ -42259,15 +42333,15 @@
               "week": 11
             }
           ],
-          "winPct": 41.7,
-          "expRecord": "7-5",
-          "luck": -2,
-          "ovrWinPct": 54.5,
-          "ovrRecord": "72-60",
+          "winPct": 46.2,
+          "expRecord": "7-6",
+          "luck": -1,
+          "ovrWinPct": 55.2,
+          "ovrRecord": "79-64",
           "rank": 8,
-          "coachingEfficiency": 86.4,
-          "optimalPF": 1505.1,
-          "optimalPointsFor": 1505.1,
+          "coachingEfficiency": 86.3,
+          "optimalPF": 1621,
+          "optimalPointsFor": 1621,
           "dOhs": 3,
           "dOhCount": 3,
           "dOhDetails": [
@@ -42324,26 +42398,37 @@
         {
           "ownerName": "Sean Belcher",
           "teamName": "Milkshake Baddies",
-          "wins": 3,
+          "wins": 4,
           "losses": 9,
           "ties": 0,
-          "pointsFor": 1037.16,
-          "pointsAgainst": 1229.96,
+          "pointsFor": 1116.92,
+          "pointsAgainst": 1300.84,
           "form": [
-            "L",
             "L",
             "W",
             "L",
-            "L"
+            "L",
+            "W"
           ],
           "expWins": 3,
-          "expLosses": 9,
-          "ovrWins": 31,
-          "ovrLosses": 101,
+          "expLosses": 10,
+          "ovrWins": 34,
+          "ovrLosses": 109,
           "weeklyWins": 0,
           "wwDetails": [],
-          "luckiestWins": 0,
-          "lwDetails": [],
+          "luckiestWins": 1,
+          "lwDetails": [
+            {
+              "owner": "Sean Belcher",
+              "team": "Milkshake Baddies",
+              "score": 79.76,
+              "oppOwner": "Dylan Soth",
+              "oppScore": 70.88,
+              "margin": 8.88,
+              "year": 2026,
+              "week": 13
+            }
+          ],
           "heartbreaks": 1,
           "hbDetails": [
             {
@@ -42359,15 +42444,15 @@
           ],
           "toughestLosses": 0,
           "tlDetails": [],
-          "winPct": 25,
-          "expRecord": "3-9",
-          "luck": 0,
-          "ovrWinPct": 23.5,
-          "ovrRecord": "31-101",
+          "winPct": 30.8,
+          "expRecord": "3-10",
+          "luck": 1,
+          "ovrWinPct": 23.8,
+          "ovrRecord": "34-109",
           "rank": 9,
-          "coachingEfficiency": 90.1,
-          "optimalPF": 1150.8,
-          "optimalPointsFor": 1150.8,
+          "coachingEfficiency": 89.9,
+          "optimalPF": 1241.7,
+          "optimalPointsFor": 1241.7,
           "dOhs": 2,
           "dOhCount": 2,
           "dOhDetails": [
@@ -42409,21 +42494,21 @@
           "ownerName": "Michael Anderson",
           "teamName": "CTESPN",
           "wins": 2,
-          "losses": 10,
+          "losses": 11,
           "ties": 0,
-          "pointsFor": 1176.96,
-          "pointsAgainst": 1364.76,
+          "pointsFor": 1271.74,
+          "pointsAgainst": 1495.84,
           "form": [
-            "L",
             "W",
             "L",
             "W",
+            "L",
             "L"
           ],
-          "expWins": 4,
+          "expWins": 5,
           "expLosses": 8,
-          "ovrWins": 49,
-          "ovrLosses": 83,
+          "ovrWins": 55,
+          "ovrLosses": 88,
           "weeklyWins": 0,
           "wwDetails": [],
           "luckiestWins": 0,
@@ -42494,15 +42579,15 @@
               "week": 10
             }
           ],
-          "winPct": 16.7,
-          "expRecord": "4-8",
-          "luck": -2,
-          "ovrWinPct": 37.1,
-          "ovrRecord": "49-83",
+          "winPct": 15.4,
+          "expRecord": "5-8",
+          "luck": -3,
+          "ovrWinPct": 38.5,
+          "ovrRecord": "55-88",
           "rank": 10,
-          "coachingEfficiency": 89.2,
-          "optimalPF": 1319.8,
-          "optimalPointsFor": 1319.8,
+          "coachingEfficiency": 89.9,
+          "optimalPF": 1414.6,
+          "optimalPointsFor": 1414.6,
           "dOhs": 3,
           "dOhCount": 3,
           "dOhDetails": [
@@ -42560,10 +42645,10 @@
           "ownerName": "Trace Bakulich",
           "teamName": "ProudER",
           "wins": 2,
-          "losses": 10,
+          "losses": 11,
           "ties": 0,
-          "pointsFor": 1042.64,
-          "pointsAgainst": 1379.12,
+          "pointsFor": 1132.74,
+          "pointsAgainst": 1486.66,
           "form": [
             "L",
             "L",
@@ -42571,10 +42656,10 @@
             "L",
             "L"
           ],
-          "expWins": 3,
+          "expWins": 4,
           "expLosses": 9,
-          "ovrWins": 36,
-          "ovrLosses": 96,
+          "ovrWins": 41,
+          "ovrLosses": 102,
           "weeklyWins": 1,
           "wwDetails": [
             {
@@ -42622,15 +42707,15 @@
               "week": 12
             }
           ],
-          "winPct": 16.7,
-          "expRecord": "3-9",
-          "luck": -1,
-          "ovrWinPct": 27.3,
-          "ovrRecord": "36-96",
+          "winPct": 15.4,
+          "expRecord": "4-9",
+          "luck": -2,
+          "ovrWinPct": 28.7,
+          "ovrRecord": "41-102",
           "rank": 11,
-          "coachingEfficiency": 90.2,
-          "optimalPF": 1156.2,
-          "optimalPointsFor": 1156.2,
+          "coachingEfficiency": 90.4,
+          "optimalPF": 1253.3,
+          "optimalPointsFor": 1253.3,
           "dOhs": 1,
           "dOhCount": 1,
           "dOhDetails": [
@@ -42656,10 +42741,10 @@
           "ownerName": "Phillip Busick",
           "teamName": "Joey Chestnuts",
           "wins": 2,
-          "losses": 10,
+          "losses": 11,
           "ties": 0,
-          "pointsFor": 954.74,
-          "pointsAgainst": 1230.38,
+          "pointsFor": 1021.64,
+          "pointsAgainst": 1320.18,
           "form": [
             "L",
             "L",
@@ -42668,9 +42753,9 @@
             "L"
           ],
           "expWins": 2,
-          "expLosses": 10,
+          "expLosses": 11,
           "ovrWins": 18,
-          "ovrLosses": 114,
+          "ovrLosses": 125,
           "weeklyWins": 0,
           "wwDetails": [],
           "luckiestWins": 2,
@@ -42700,17 +42785,17 @@
           "hbDetails": [],
           "toughestLosses": 0,
           "tlDetails": [],
-          "winPct": 16.7,
-          "expRecord": "2-10",
+          "winPct": 15.4,
+          "expRecord": "2-11",
           "luck": 0,
-          "ovrWinPct": 13.6,
-          "ovrRecord": "18-114",
+          "ovrWinPct": 12.6,
+          "ovrRecord": "18-125",
           "rank": 12,
-          "coachingEfficiency": 92.7,
-          "optimalPF": 1029.9,
-          "optimalPointsFor": 1029.9,
-          "dOhs": 1,
-          "dOhCount": 1,
+          "coachingEfficiency": 89.4,
+          "optimalPF": 1142.2,
+          "optimalPointsFor": 1142.2,
+          "dOhs": 2,
+          "dOhCount": 2,
           "dOhDetails": [
             {
               "year": 2026,
@@ -42727,6 +42812,22 @@
               "deficitNeeded": 4.7,
               "winMargin": 2.4,
               "projectedNewScore": 64.9
+            },
+            {
+              "year": 2026,
+              "week": 13,
+              "team": "Joey Chestnuts",
+              "starter": "Rico Dowdle",
+              "starterPosition": "RB",
+              "starterSlot": "FLEX",
+              "starterPoints": -0.2,
+              "benchPlayer": "Pat Bryant",
+              "benchPosition": "WR",
+              "benchPoints": 29.5,
+              "netGain": 29.7,
+              "deficitNeeded": 22.9,
+              "winMargin": 6.8,
+              "projectedNewScore": 96.6
             }
           ]
         }
@@ -43894,12 +43995,12 @@
           "matchupId": 73,
           "homeTeam": "Stroking my penix",
           "homeOwner": "Brendan Sanders",
-          "homeScore": 0,
+          "homeScore": 89.8,
           "awayTeam": "Joey Chestnuts",
           "awayOwner": "Phillip Busick",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 66.9,
+          "winner": "Brendan Sanders",
+          "margin": 22.9,
           "isPlayoff": false
         },
         {
@@ -43910,12 +44011,12 @@
           "matchupId": 74,
           "homeTeam": "Human Eros TDs",
           "homeOwner": "Dylan Soth",
-          "homeScore": 0,
+          "homeScore": 70.88,
           "awayTeam": "Milkshake Baddies",
           "awayOwner": "Sean Belcher",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 79.76,
+          "winner": "Sean Belcher",
+          "margin": 8.88,
           "isPlayoff": false
         },
         {
@@ -43926,12 +44027,12 @@
           "matchupId": 75,
           "homeTeam": "Justin Herbooty",
           "homeOwner": "Austin Geller",
-          "homeScore": 0,
+          "homeScore": 115.16,
           "awayTeam": "South Memphis Football Club",
           "awayOwner": "Tyler Hicks",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 125.72,
+          "winner": "Tyler Hicks",
+          "margin": 10.56,
           "isPlayoff": false
         },
         {
@@ -43942,12 +44043,12 @@
           "matchupId": 76,
           "homeTeam": "L Central",
           "homeOwner": "Andrew Wilson",
-          "homeScore": 0,
+          "homeScore": 98.12,
           "awayTeam": "Aidan's Last Dance",
           "awayOwner": "Aidan O'Sullivan",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 67.02,
+          "winner": "Andrew Wilson",
+          "margin": 31.1,
           "isPlayoff": false
         },
         {
@@ -43958,12 +44059,12 @@
           "matchupId": 77,
           "homeTeam": "ProudER",
           "homeOwner": "Trace Bakulich",
-          "homeScore": 0,
+          "homeScore": 90.1,
           "awayTeam": "BloodSword2000",
           "awayOwner": "Brodie Pirtle",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 107.54,
+          "winner": "Brodie Pirtle",
+          "margin": 17.44,
           "isPlayoff": false
         },
         {
@@ -43974,12 +44075,12 @@
           "matchupId": 78,
           "homeTeam": "Defense Contractor #1",
           "homeOwner": "Nathan Wells",
-          "homeScore": 0,
+          "homeScore": 131.08,
           "awayTeam": "CTESPN",
           "awayOwner": "Michael Anderson",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 94.78,
+          "winner": "Nathan Wells",
+          "margin": 36.3,
           "isPlayoff": false
         },
         {
@@ -47432,12 +47533,12 @@
           "matchupId": 73,
           "homeTeam": "Stroking my penix",
           "homeOwner": "Brendan Sanders",
-          "homeScore": 0,
+          "homeScore": 89.8,
           "awayTeam": "Joey Chestnuts",
           "awayOwner": "Phillip Busick",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 66.9,
+          "winner": "Brendan Sanders",
+          "margin": 22.9,
           "isPlayoff": false
         },
         {
@@ -47448,12 +47549,12 @@
           "matchupId": 74,
           "homeTeam": "Human Eros TDs",
           "homeOwner": "Dylan Soth",
-          "homeScore": 0,
+          "homeScore": 70.88,
           "awayTeam": "Milkshake Baddies",
           "awayOwner": "Sean Belcher",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 79.76,
+          "winner": "Sean Belcher",
+          "margin": 8.88,
           "isPlayoff": false
         },
         {
@@ -47464,12 +47565,12 @@
           "matchupId": 75,
           "homeTeam": "Justin Herbooty",
           "homeOwner": "Austin Geller",
-          "homeScore": 0,
+          "homeScore": 115.16,
           "awayTeam": "South Memphis Football Club",
           "awayOwner": "Tyler Hicks",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 125.72,
+          "winner": "Tyler Hicks",
+          "margin": 10.56,
           "isPlayoff": false
         },
         {
@@ -47480,12 +47581,12 @@
           "matchupId": 76,
           "homeTeam": "L Central",
           "homeOwner": "Andrew Wilson",
-          "homeScore": 0,
+          "homeScore": 98.12,
           "awayTeam": "Aidan's Last Dance",
           "awayOwner": "Aidan O'Sullivan",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 67.02,
+          "winner": "Andrew Wilson",
+          "margin": 31.1,
           "isPlayoff": false
         },
         {
@@ -47496,12 +47597,12 @@
           "matchupId": 77,
           "homeTeam": "ProudER",
           "homeOwner": "Trace Bakulich",
-          "homeScore": 0,
+          "homeScore": 90.1,
           "awayTeam": "BloodSword2000",
           "awayOwner": "Brodie Pirtle",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 107.54,
+          "winner": "Brodie Pirtle",
+          "margin": 17.44,
           "isPlayoff": false
         },
         {
@@ -47512,12 +47613,12 @@
           "matchupId": 78,
           "homeTeam": "Defense Contractor #1",
           "homeOwner": "Nathan Wells",
-          "homeScore": 0,
+          "homeScore": 131.08,
           "awayTeam": "CTESPN",
           "awayOwner": "Michael Anderson",
-          "awayScore": 0,
-          "winner": "TBD",
-          "margin": 0,
+          "awayScore": 94.78,
+          "winner": "Nathan Wells",
+          "margin": 36.3,
           "isPlayoff": false
         },
         {
@@ -63172,90 +63273,90 @@
       "weekNumber": 13,
       "homeOwner": "Brendan Sanders",
       "homeTeam": "Stroking my penix",
-      "homeScore": 0,
+      "homeScore": 89.8,
       "awayOwner": "Phillip Busick",
       "awayTeam": "Joey Chestnuts",
-      "awayScore": 0,
+      "awayScore": 66.9,
       "isPlayoff": false,
       "rawTier": "NONE",
       "stage": "Regular Season",
-      "winner": "TBD",
-      "margin": 0
+      "winner": "Brendan Sanders",
+      "margin": 22.9
     },
     {
       "seasonYear": 2026,
       "weekNumber": 13,
       "homeOwner": "Dylan Soth",
       "homeTeam": "Human Eros TDs",
-      "homeScore": 0,
+      "homeScore": 70.88,
       "awayOwner": "Sean Belcher",
       "awayTeam": "Milkshake Baddies",
-      "awayScore": 0,
+      "awayScore": 79.76,
       "isPlayoff": false,
       "rawTier": "NONE",
       "stage": "Regular Season",
-      "winner": "TBD",
-      "margin": 0
+      "winner": "Sean Belcher",
+      "margin": 8.88
     },
     {
       "seasonYear": 2026,
       "weekNumber": 13,
       "homeOwner": "Austin Geller",
       "homeTeam": "Justin Herbooty",
-      "homeScore": 0,
+      "homeScore": 115.16,
       "awayOwner": "Tyler Hicks",
       "awayTeam": "South Memphis Football Club",
-      "awayScore": 0,
+      "awayScore": 125.72,
       "isPlayoff": false,
       "rawTier": "NONE",
       "stage": "Regular Season",
-      "winner": "TBD",
-      "margin": 0
+      "winner": "Tyler Hicks",
+      "margin": 10.56
     },
     {
       "seasonYear": 2026,
       "weekNumber": 13,
       "homeOwner": "Andrew Wilson",
       "homeTeam": "L Central",
-      "homeScore": 0,
+      "homeScore": 98.12,
       "awayOwner": "Aidan O'Sullivan",
       "awayTeam": "Aidan's Last Dance",
-      "awayScore": 0,
+      "awayScore": 67.02,
       "isPlayoff": false,
       "rawTier": "NONE",
       "stage": "Regular Season",
-      "winner": "TBD",
-      "margin": 0
+      "winner": "Andrew Wilson",
+      "margin": 31.1
     },
     {
       "seasonYear": 2026,
       "weekNumber": 13,
       "homeOwner": "Trace Bakulich",
       "homeTeam": "ProudER",
-      "homeScore": 0,
+      "homeScore": 90.1,
       "awayOwner": "Brodie Pirtle",
       "awayTeam": "BloodSword2000",
-      "awayScore": 0,
+      "awayScore": 107.54,
       "isPlayoff": false,
       "rawTier": "NONE",
       "stage": "Regular Season",
-      "winner": "TBD",
-      "margin": 0
+      "winner": "Brodie Pirtle",
+      "margin": 17.44
     },
     {
       "seasonYear": 2026,
       "weekNumber": 13,
       "homeOwner": "Nathan Wells",
       "homeTeam": "Defense Contractor #1",
-      "homeScore": 0,
+      "homeScore": 131.08,
       "awayOwner": "Michael Anderson",
       "awayTeam": "CTESPN",
-      "awayScore": 0,
+      "awayScore": 94.78,
       "isPlayoff": false,
       "rawTier": "NONE",
       "stage": "Regular Season",
-      "winner": "TBD",
-      "margin": 0
+      "winner": "Nathan Wells",
+      "margin": 36.3
     },
     {
       "seasonYear": 2026,
@@ -68598,7 +68699,7 @@
       "owner1": "Aidan O'Sullivan",
       "owner2": "Andrew Wilson",
       "owner1Wins": 10,
-      "owner2Wins": 7,
+      "owner2Wins": 8,
       "ties": 0,
       "games": [
         {
@@ -68855,12 +68956,27 @@
           "owner1Score": 144.46,
           "owner2Score": 120.96,
           "winner": "Aidan O'Sullivan"
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Andrew Wilson",
+          "homeTeam": "L Central",
+          "homeScore": 98.12,
+          "awayOwner": "Aidan O'Sullivan",
+          "awayTeam": "Aidan's Last Dance",
+          "awayScore": 67.02,
+          "owner1Score": 67.02,
+          "owner2Score": 98.12,
+          "winner": "Andrew Wilson"
         }
       ],
       "wins1": 10,
-      "wins2": 7,
-      "pf1": 1943.3,
-      "pf2": 2024.26
+      "wins2": 8,
+      "pf1": 2010.32,
+      "pf2": 2122.38
     },
     {
       "owner1": "Aidan O'Sullivan",
@@ -71022,7 +71138,7 @@
       "owner1": "Michael Anderson",
       "owner2": "Nathan Wells",
       "owner1Wins": 4,
-      "owner2Wins": 6,
+      "owner2Wins": 7,
       "ties": 0,
       "games": [
         {
@@ -71174,12 +71290,27 @@
           "owner1Score": 107,
           "owner2Score": 124.46,
           "winner": "Nathan Wells"
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Nathan Wells",
+          "homeTeam": "Defense Contractor #1",
+          "homeScore": 131.08,
+          "awayOwner": "Michael Anderson",
+          "awayTeam": "CTESPN",
+          "awayScore": 94.78,
+          "owner1Score": 94.78,
+          "owner2Score": 131.08,
+          "winner": "Nathan Wells"
         }
       ],
       "wins1": 4,
-      "wins2": 6,
-      "pf1": 1051.56,
-      "pf2": 1042.38
+      "wins2": 7,
+      "pf1": 1146.34,
+      "pf2": 1173.46
     },
     {
       "owner1": "Dylan Soth",
@@ -71378,7 +71509,7 @@
       "owner1": "Austin Geller",
       "owner2": "Tyler Hicks",
       "owner1Wins": 6,
-      "owner2Wins": 1,
+      "owner2Wins": 2,
       "ties": 0,
       "games": [
         {
@@ -71485,12 +71616,27 @@
           "owner1Score": 156.68,
           "owner2Score": 141.96,
           "winner": "Austin Geller"
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Austin Geller",
+          "homeTeam": "Justin Herbooty",
+          "homeScore": 115.16,
+          "awayOwner": "Tyler Hicks",
+          "awayTeam": "South Memphis Football Club",
+          "awayScore": 125.72,
+          "owner1Score": 115.16,
+          "owner2Score": 125.72,
+          "winner": "Tyler Hicks"
         }
       ],
       "wins1": 6,
-      "wins2": 1,
-      "pf1": 902.06,
-      "pf2": 767.9
+      "wins2": 2,
+      "pf1": 1017.22,
+      "pf2": 893.62
     },
     {
       "owner1": "Nathan Wells",
@@ -72202,7 +72348,7 @@
       "owner1": "Dylan Soth",
       "owner2": "Sean Belcher",
       "owner1Wins": 5,
-      "owner2Wins": 3,
+      "owner2Wins": 4,
       "ties": 0,
       "games": [
         {
@@ -72324,12 +72470,27 @@
           "owner1Score": 69.78,
           "owner2Score": 69.3,
           "winner": "Dylan Soth"
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Dylan Soth",
+          "homeTeam": "Human Eros TDs",
+          "homeScore": 70.88,
+          "awayOwner": "Sean Belcher",
+          "awayTeam": "Milkshake Baddies",
+          "awayScore": 79.76,
+          "owner1Score": 70.88,
+          "owner2Score": 79.76,
+          "winner": "Sean Belcher"
         }
       ],
       "wins1": 5,
-      "wins2": 3,
-      "pf1": 911.22,
-      "pf2": 836.96
+      "wins2": 4,
+      "pf1": 982.1,
+      "pf2": 916.72
     },
     {
       "owner1": "James Carter",
@@ -74327,7 +74488,7 @@
     {
       "owner1": "Brendan Sanders",
       "owner2": "Phillip Busick",
-      "owner1Wins": 2,
+      "owner1Wins": 3,
       "owner2Wins": 0,
       "ties": 0,
       "games": [
@@ -74360,12 +74521,27 @@
           "owner1Score": 122.16,
           "owner2Score": 85.54,
           "winner": "Brendan Sanders"
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Brendan Sanders",
+          "homeTeam": "Stroking my penix",
+          "homeScore": 89.8,
+          "awayOwner": "Phillip Busick",
+          "awayTeam": "Joey Chestnuts",
+          "awayScore": 66.9,
+          "owner1Score": 89.8,
+          "owner2Score": 66.9,
+          "winner": "Brendan Sanders"
         }
       ],
-      "wins1": 2,
+      "wins1": 3,
       "wins2": 0,
-      "pf1": 227.64,
-      "pf2": 155.12
+      "pf1": 317.44,
+      "pf2": 222.02
     },
     {
       "owner1": "Brendan Sanders",
@@ -74637,13 +74813,13 @@
     {
       "owner1": "Brodie Pirtle",
       "owner2": "Trace Bakulich",
-      "wins1": 1,
+      "wins1": 2,
       "wins2": 0,
-      "owner1Wins": 1,
+      "owner1Wins": 2,
       "owner2Wins": 0,
       "ties": 0,
-      "pf1": 128.42,
-      "pf2": 59.78,
+      "pf1": 235.96,
+      "pf2": 149.88,
       "games": [
         {
           "year": 2026,
@@ -74658,6 +74834,21 @@
           "awayScore": 59.78,
           "owner1Score": 128.42,
           "owner2Score": 59.78,
+          "winner": "Brodie Pirtle"
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Trace Bakulich",
+          "homeTeam": "ProudER",
+          "homeScore": 90.1,
+          "awayOwner": "Brodie Pirtle",
+          "awayTeam": "BloodSword2000",
+          "awayScore": 107.54,
+          "owner1Score": 107.54,
+          "owner2Score": 90.1,
           "winner": "Brodie Pirtle"
         }
       ]
@@ -76105,6 +76296,94 @@
       ]
     },
     {
+      "winner": "Nathan Wells",
+      "loser": "Michael Anderson",
+      "streak": 5,
+      "startYear": 2024,
+      "startWeek": 11,
+      "endYear": 2026,
+      "endWeek": 13,
+      "active": true,
+      "type": "regular",
+      "games": [
+        {
+          "year": 2024,
+          "week": 11,
+          "homeOwner": "Michael Anderson",
+          "awayOwner": "Nathan Wells",
+          "homeTeam": "CTESPN",
+          "awayTeam": "Defense Contractor #1",
+          "homeScore": 119.48,
+          "awayScore": 122.46,
+          "owner1Score": 119.48,
+          "owner2Score": 122.46,
+          "winner": "Nathan Wells",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2025,
+          "week": 2,
+          "homeOwner": "Nathan Wells",
+          "awayOwner": "Michael Anderson",
+          "homeTeam": "Defense Contractor #1",
+          "awayTeam": "CTESPN",
+          "homeScore": 129.24,
+          "awayScore": 92.34,
+          "owner1Score": 92.34,
+          "owner2Score": 129.24,
+          "winner": "Nathan Wells",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2025,
+          "week": 11,
+          "homeOwner": "Michael Anderson",
+          "awayOwner": "Nathan Wells",
+          "homeTeam": "CTESPN",
+          "awayTeam": "Defense Contractor #1",
+          "homeScore": 101.7,
+          "awayScore": 119.4,
+          "owner1Score": 101.7,
+          "owner2Score": 119.4,
+          "winner": "Nathan Wells",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2026,
+          "week": 1,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Michael Anderson",
+          "homeTeam": "CTESPN",
+          "homeScore": 107,
+          "awayOwner": "Nathan Wells",
+          "awayTeam": "Defense Contractor #1",
+          "awayScore": 124.46,
+          "owner1Score": 107,
+          "owner2Score": 124.46,
+          "winner": "Nathan Wells"
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Nathan Wells",
+          "homeTeam": "Defense Contractor #1",
+          "homeScore": 131.08,
+          "awayOwner": "Michael Anderson",
+          "awayTeam": "CTESPN",
+          "awayScore": 94.78,
+          "owner1Score": 94.78,
+          "owner2Score": 131.08,
+          "winner": "Nathan Wells"
+        }
+      ]
+    },
+    {
       "winner": "Javier",
       "loser": "Michael Anderson",
       "streak": 5,
@@ -77147,28 +77426,13 @@
       "winner": "Nathan Wells",
       "loser": "Michael Anderson",
       "streak": 4,
-      "startYear": 2024,
-      "startWeek": 11,
+      "startYear": 2025,
+      "startWeek": 2,
       "endYear": 2026,
-      "endWeek": 1,
+      "endWeek": 13,
       "active": true,
-      "type": "regular",
+      "type": "overall",
       "games": [
-        {
-          "year": 2024,
-          "week": 11,
-          "homeOwner": "Michael Anderson",
-          "awayOwner": "Nathan Wells",
-          "homeTeam": "CTESPN",
-          "awayTeam": "Defense Contractor #1",
-          "homeScore": 119.48,
-          "awayScore": 122.46,
-          "owner1Score": 119.48,
-          "owner2Score": 122.46,
-          "winner": "Nathan Wells",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
         {
           "year": 2025,
           "week": 2,
@@ -77213,152 +77477,21 @@
           "owner1Score": 107,
           "owner2Score": 124.46,
           "winner": "Nathan Wells"
-        }
-      ]
-    },
-    {
-      "winner": "Austin Geller",
-      "loser": "Tyler Hicks",
-      "streak": 4,
-      "startYear": 2023,
-      "startWeek": 9,
-      "endYear": 2026,
-      "endWeek": 9,
-      "active": true,
-      "type": "overall",
-      "games": [
-        {
-          "year": 2023,
-          "week": 9,
-          "homeOwner": "Austin Geller",
-          "awayOwner": "Tyler Hicks",
-          "homeTeam": "Oneohtrix Point Trevor (RIP)",
-          "awayTeam": "Ridley and the Underwhelmers",
-          "homeScore": 119,
-          "awayScore": 88,
-          "owner1Score": 119,
-          "owner2Score": 88,
-          "winner": "Austin Geller",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
-          "year": 2024,
-          "week": 4,
-          "homeOwner": "Austin Geller",
-          "awayOwner": "Tyler Hicks",
-          "homeTeam": "HALL-QAEDA",
-          "awayTeam": "Burrow My Nuts in Ur Mom",
-          "homeScore": 137.9,
-          "awayScore": 127.68,
-          "owner1Score": 137.9,
-          "owner2Score": 127.68,
-          "winner": "Austin Geller",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
-          "year": 2024,
-          "week": 12,
-          "homeOwner": "Tyler Hicks",
-          "awayOwner": "Austin Geller",
-          "homeTeam": "Burrow My Nuts in Ur Mom",
-          "awayTeam": "HALL-QAEDA",
-          "homeScore": 96.26,
-          "awayScore": 115.98,
-          "owner1Score": 115.98,
-          "owner2Score": 96.26,
-          "winner": "Austin Geller",
-          "stage": "Regular Season",
-          "isPlayoff": false
         },
         {
           "year": 2026,
-          "week": 9,
+          "week": 13,
           "isPlayoff": false,
           "stage": "Regular Season",
-          "homeOwner": "Austin Geller",
-          "homeTeam": "Justin Herbooty",
-          "homeScore": 156.68,
-          "awayOwner": "Tyler Hicks",
-          "awayTeam": "South Memphis Football Club",
-          "awayScore": 141.96,
-          "owner1Score": 156.68,
-          "owner2Score": 141.96,
-          "winner": "Austin Geller"
-        }
-      ]
-    },
-    {
-      "winner": "Austin Geller",
-      "loser": "Tyler Hicks",
-      "streak": 4,
-      "startYear": 2023,
-      "startWeek": 9,
-      "endYear": 2026,
-      "endWeek": 9,
-      "active": true,
-      "type": "regular",
-      "games": [
-        {
-          "year": 2023,
-          "week": 9,
-          "homeOwner": "Austin Geller",
-          "awayOwner": "Tyler Hicks",
-          "homeTeam": "Oneohtrix Point Trevor (RIP)",
-          "awayTeam": "Ridley and the Underwhelmers",
-          "homeScore": 119,
-          "awayScore": 88,
-          "owner1Score": 119,
-          "owner2Score": 88,
-          "winner": "Austin Geller",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
-          "year": 2024,
-          "week": 4,
-          "homeOwner": "Austin Geller",
-          "awayOwner": "Tyler Hicks",
-          "homeTeam": "HALL-QAEDA",
-          "awayTeam": "Burrow My Nuts in Ur Mom",
-          "homeScore": 137.9,
-          "awayScore": 127.68,
-          "owner1Score": 137.9,
-          "owner2Score": 127.68,
-          "winner": "Austin Geller",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
-          "year": 2024,
-          "week": 12,
-          "homeOwner": "Tyler Hicks",
-          "awayOwner": "Austin Geller",
-          "homeTeam": "Burrow My Nuts in Ur Mom",
-          "awayTeam": "HALL-QAEDA",
-          "homeScore": 96.26,
-          "awayScore": 115.98,
-          "owner1Score": 115.98,
-          "owner2Score": 96.26,
-          "winner": "Austin Geller",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
-          "year": 2026,
-          "week": 9,
-          "isPlayoff": false,
-          "stage": "Regular Season",
-          "homeOwner": "Austin Geller",
-          "homeTeam": "Justin Herbooty",
-          "homeScore": 156.68,
-          "awayOwner": "Tyler Hicks",
-          "awayTeam": "South Memphis Football Club",
-          "awayScore": 141.96,
-          "owner1Score": 156.68,
-          "owner2Score": 141.96,
-          "winner": "Austin Geller"
+          "homeOwner": "Nathan Wells",
+          "homeTeam": "Defense Contractor #1",
+          "homeScore": 131.08,
+          "awayOwner": "Michael Anderson",
+          "awayTeam": "CTESPN",
+          "awayScore": 94.78,
+          "owner1Score": 94.78,
+          "owner2Score": 131.08,
+          "winner": "Nathan Wells"
         }
       ]
     },
@@ -78750,6 +78883,152 @@
       ]
     },
     {
+      "winner": "Austin Geller",
+      "loser": "Tyler Hicks",
+      "streak": 4,
+      "startYear": 2023,
+      "startWeek": 9,
+      "endYear": 2026,
+      "endWeek": 9,
+      "active": false,
+      "type": "overall",
+      "games": [
+        {
+          "year": 2023,
+          "week": 9,
+          "homeOwner": "Austin Geller",
+          "awayOwner": "Tyler Hicks",
+          "homeTeam": "Oneohtrix Point Trevor (RIP)",
+          "awayTeam": "Ridley and the Underwhelmers",
+          "homeScore": 119,
+          "awayScore": 88,
+          "owner1Score": 119,
+          "owner2Score": 88,
+          "winner": "Austin Geller",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2024,
+          "week": 4,
+          "homeOwner": "Austin Geller",
+          "awayOwner": "Tyler Hicks",
+          "homeTeam": "HALL-QAEDA",
+          "awayTeam": "Burrow My Nuts in Ur Mom",
+          "homeScore": 137.9,
+          "awayScore": 127.68,
+          "owner1Score": 137.9,
+          "owner2Score": 127.68,
+          "winner": "Austin Geller",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2024,
+          "week": 12,
+          "homeOwner": "Tyler Hicks",
+          "awayOwner": "Austin Geller",
+          "homeTeam": "Burrow My Nuts in Ur Mom",
+          "awayTeam": "HALL-QAEDA",
+          "homeScore": 96.26,
+          "awayScore": 115.98,
+          "owner1Score": 115.98,
+          "owner2Score": 96.26,
+          "winner": "Austin Geller",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2026,
+          "week": 9,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Austin Geller",
+          "homeTeam": "Justin Herbooty",
+          "homeScore": 156.68,
+          "awayOwner": "Tyler Hicks",
+          "awayTeam": "South Memphis Football Club",
+          "awayScore": 141.96,
+          "owner1Score": 156.68,
+          "owner2Score": 141.96,
+          "winner": "Austin Geller"
+        }
+      ]
+    },
+    {
+      "winner": "Austin Geller",
+      "loser": "Tyler Hicks",
+      "streak": 4,
+      "startYear": 2023,
+      "startWeek": 9,
+      "endYear": 2026,
+      "endWeek": 9,
+      "active": false,
+      "type": "regular",
+      "games": [
+        {
+          "year": 2023,
+          "week": 9,
+          "homeOwner": "Austin Geller",
+          "awayOwner": "Tyler Hicks",
+          "homeTeam": "Oneohtrix Point Trevor (RIP)",
+          "awayTeam": "Ridley and the Underwhelmers",
+          "homeScore": 119,
+          "awayScore": 88,
+          "owner1Score": 119,
+          "owner2Score": 88,
+          "winner": "Austin Geller",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2024,
+          "week": 4,
+          "homeOwner": "Austin Geller",
+          "awayOwner": "Tyler Hicks",
+          "homeTeam": "HALL-QAEDA",
+          "awayTeam": "Burrow My Nuts in Ur Mom",
+          "homeScore": 137.9,
+          "awayScore": 127.68,
+          "owner1Score": 137.9,
+          "owner2Score": 127.68,
+          "winner": "Austin Geller",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2024,
+          "week": 12,
+          "homeOwner": "Tyler Hicks",
+          "awayOwner": "Austin Geller",
+          "homeTeam": "Burrow My Nuts in Ur Mom",
+          "awayTeam": "HALL-QAEDA",
+          "homeScore": 96.26,
+          "awayScore": 115.98,
+          "owner1Score": 115.98,
+          "owner2Score": 96.26,
+          "winner": "Austin Geller",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2026,
+          "week": 9,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Austin Geller",
+          "homeTeam": "Justin Herbooty",
+          "homeScore": 156.68,
+          "awayOwner": "Tyler Hicks",
+          "awayTeam": "South Memphis Football Club",
+          "awayScore": 141.96,
+          "owner1Score": 156.68,
+          "owner2Score": 141.96,
+          "winner": "Austin Geller"
+        }
+      ]
+    },
+    {
       "winner": "Nathan Wells",
       "loser": "Sean Belcher",
       "streak": 4,
@@ -79577,64 +79856,6 @@
       ]
     },
     {
-      "winner": "Nathan Wells",
-      "loser": "Michael Anderson",
-      "streak": 3,
-      "startYear": 2025,
-      "startWeek": 2,
-      "endYear": 2026,
-      "endWeek": 1,
-      "active": true,
-      "type": "overall",
-      "games": [
-        {
-          "year": 2025,
-          "week": 2,
-          "homeOwner": "Nathan Wells",
-          "awayOwner": "Michael Anderson",
-          "homeTeam": "Defense Contractor #1",
-          "awayTeam": "CTESPN",
-          "homeScore": 129.24,
-          "awayScore": 92.34,
-          "owner1Score": 92.34,
-          "owner2Score": 129.24,
-          "winner": "Nathan Wells",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
-          "year": 2025,
-          "week": 11,
-          "homeOwner": "Michael Anderson",
-          "awayOwner": "Nathan Wells",
-          "homeTeam": "CTESPN",
-          "awayTeam": "Defense Contractor #1",
-          "homeScore": 101.7,
-          "awayScore": 119.4,
-          "owner1Score": 101.7,
-          "owner2Score": 119.4,
-          "winner": "Nathan Wells",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
-          "year": 2026,
-          "week": 1,
-          "isPlayoff": false,
-          "stage": "Regular Season",
-          "homeOwner": "Michael Anderson",
-          "homeTeam": "CTESPN",
-          "homeScore": 107,
-          "awayOwner": "Nathan Wells",
-          "awayTeam": "Defense Contractor #1",
-          "awayScore": 124.46,
-          "owner1Score": 107,
-          "owner2Score": 124.46,
-          "winner": "Nathan Wells"
-        }
-      ]
-    },
-    {
       "winner": "Aidan O'Sullivan",
       "loser": "Nathan Wells",
       "streak": 3,
@@ -79689,64 +79910,6 @@
           "owner1Score": 165.52,
           "owner2Score": 92.64,
           "winner": "Aidan O'Sullivan"
-        }
-      ]
-    },
-    {
-      "winner": "Dylan Soth",
-      "loser": "Sean Belcher",
-      "streak": 3,
-      "startYear": 2025,
-      "startWeek": 14,
-      "endYear": 2026,
-      "endWeek": 9,
-      "active": true,
-      "type": "overall",
-      "games": [
-        {
-          "year": 2025,
-          "week": 14,
-          "homeOwner": "Sean Belcher",
-          "awayOwner": "Dylan Soth",
-          "homeTeam": "Milkshake Baddies",
-          "awayTeam": "Human Eros TDs",
-          "homeScore": 87.3,
-          "awayScore": 133.56,
-          "owner1Score": 133.56,
-          "owner2Score": 87.3,
-          "winner": "Dylan Soth",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
-          "year": 2025,
-          "week": 17,
-          "homeOwner": "Dylan Soth",
-          "awayOwner": "Sean Belcher",
-          "homeTeam": "Human Eros TDs",
-          "awayTeam": "Milkshake Baddies",
-          "homeScore": 130.7,
-          "awayScore": 118.28,
-          "owner1Score": 130.7,
-          "owner2Score": 118.28,
-          "winner": "Dylan Soth",
-          "stage": "Championship Final",
-          "isPlayoff": true
-        },
-        {
-          "year": 2026,
-          "week": 9,
-          "isPlayoff": false,
-          "stage": "Regular Season",
-          "homeOwner": "Sean Belcher",
-          "homeTeam": "Milkshake Baddies",
-          "homeScore": 69.3,
-          "awayOwner": "Dylan Soth",
-          "awayTeam": "Human Eros TDs",
-          "awayScore": 69.78,
-          "owner1Score": 69.78,
-          "owner2Score": 69.3,
-          "winner": "Dylan Soth"
         }
       ]
     },
@@ -80385,6 +80548,122 @@
           "owner1Score": 119.38,
           "owner2Score": 95.04,
           "winner": "Austin Geller"
+        }
+      ]
+    },
+    {
+      "winner": "Brendan Sanders",
+      "loser": "Phillip Busick",
+      "streak": 3,
+      "startYear": 2025,
+      "startWeek": 11,
+      "endYear": 2026,
+      "endWeek": 13,
+      "active": true,
+      "type": "overall",
+      "games": [
+        {
+          "year": 2025,
+          "week": 11,
+          "homeOwner": "Phillip Busick",
+          "awayOwner": "Brendan Sanders",
+          "homeTeam": "I Love Joey Chestnut",
+          "awayTeam": "Stroking my penix",
+          "homeScore": 69.58,
+          "awayScore": 105.48,
+          "owner1Score": 105.48,
+          "owner2Score": 69.58,
+          "winner": "Brendan Sanders",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2026,
+          "week": 9,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Brendan Sanders",
+          "homeTeam": "Stroking my penix",
+          "homeScore": 122.16,
+          "awayOwner": "Phillip Busick",
+          "awayTeam": "Joey Chestnuts",
+          "awayScore": 85.54,
+          "owner1Score": 122.16,
+          "owner2Score": 85.54,
+          "winner": "Brendan Sanders"
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Brendan Sanders",
+          "homeTeam": "Stroking my penix",
+          "homeScore": 89.8,
+          "awayOwner": "Phillip Busick",
+          "awayTeam": "Joey Chestnuts",
+          "awayScore": 66.9,
+          "owner1Score": 89.8,
+          "owner2Score": 66.9,
+          "winner": "Brendan Sanders"
+        }
+      ]
+    },
+    {
+      "winner": "Brendan Sanders",
+      "loser": "Phillip Busick",
+      "streak": 3,
+      "startYear": 2025,
+      "startWeek": 11,
+      "endYear": 2026,
+      "endWeek": 13,
+      "active": true,
+      "type": "regular",
+      "games": [
+        {
+          "year": 2025,
+          "week": 11,
+          "homeOwner": "Phillip Busick",
+          "awayOwner": "Brendan Sanders",
+          "homeTeam": "I Love Joey Chestnut",
+          "awayTeam": "Stroking my penix",
+          "homeScore": 69.58,
+          "awayScore": 105.48,
+          "owner1Score": 105.48,
+          "owner2Score": 69.58,
+          "winner": "Brendan Sanders",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2026,
+          "week": 9,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Brendan Sanders",
+          "homeTeam": "Stroking my penix",
+          "homeScore": 122.16,
+          "awayOwner": "Phillip Busick",
+          "awayTeam": "Joey Chestnuts",
+          "awayScore": 85.54,
+          "owner1Score": 122.16,
+          "owner2Score": 85.54,
+          "winner": "Brendan Sanders"
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Brendan Sanders",
+          "homeTeam": "Stroking my penix",
+          "homeScore": 89.8,
+          "awayOwner": "Phillip Busick",
+          "awayTeam": "Joey Chestnuts",
+          "awayScore": 66.9,
+          "owner1Score": 89.8,
+          "owner2Score": 66.9,
+          "winner": "Brendan Sanders"
         }
       ]
     },
@@ -83347,6 +83626,64 @@
       ]
     },
     {
+      "winner": "Dylan Soth",
+      "loser": "Sean Belcher",
+      "streak": 3,
+      "startYear": 2025,
+      "startWeek": 14,
+      "endYear": 2026,
+      "endWeek": 9,
+      "active": false,
+      "type": "overall",
+      "games": [
+        {
+          "year": 2025,
+          "week": 14,
+          "homeOwner": "Sean Belcher",
+          "awayOwner": "Dylan Soth",
+          "homeTeam": "Milkshake Baddies",
+          "awayTeam": "Human Eros TDs",
+          "homeScore": 87.3,
+          "awayScore": 133.56,
+          "owner1Score": 133.56,
+          "owner2Score": 87.3,
+          "winner": "Dylan Soth",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2025,
+          "week": 17,
+          "homeOwner": "Dylan Soth",
+          "awayOwner": "Sean Belcher",
+          "homeTeam": "Human Eros TDs",
+          "awayTeam": "Milkshake Baddies",
+          "homeScore": 130.7,
+          "awayScore": 118.28,
+          "owner1Score": 130.7,
+          "owner2Score": 118.28,
+          "winner": "Dylan Soth",
+          "stage": "Championship Final",
+          "isPlayoff": true
+        },
+        {
+          "year": 2026,
+          "week": 9,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Sean Belcher",
+          "homeTeam": "Milkshake Baddies",
+          "homeScore": 69.3,
+          "awayOwner": "Dylan Soth",
+          "awayTeam": "Human Eros TDs",
+          "awayScore": 69.78,
+          "owner1Score": 69.78,
+          "owner2Score": 69.3,
+          "winner": "Dylan Soth"
+        }
+      ]
+    },
+    {
       "winner": "Sean Belcher",
       "loser": "Dylan Soth",
       "streak": 3,
@@ -84625,92 +84962,6 @@
     },
     {
       "winner": "Aidan O'Sullivan",
-      "loser": "Andrew Wilson",
-      "streak": 2,
-      "startYear": 2025,
-      "startWeek": 12,
-      "endYear": 2026,
-      "endWeek": 1,
-      "active": true,
-      "type": "overall",
-      "games": [
-        {
-          "year": 2025,
-          "week": 12,
-          "homeOwner": "Aidan O'Sullivan",
-          "awayOwner": "Andrew Wilson",
-          "homeTeam": "JD Vance in Drag",
-          "awayTeam": "L Central",
-          "homeScore": 134.66,
-          "awayScore": 128.46,
-          "owner1Score": 134.66,
-          "owner2Score": 128.46,
-          "winner": "Aidan O'Sullivan",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
-          "year": 2026,
-          "week": 1,
-          "isPlayoff": false,
-          "stage": "Regular Season",
-          "homeOwner": "Andrew Wilson",
-          "homeTeam": "L Central",
-          "homeScore": 120.96,
-          "awayOwner": "Aidan O'Sullivan",
-          "awayTeam": "Aidan's Last Dance",
-          "awayScore": 144.46,
-          "owner1Score": 144.46,
-          "owner2Score": 120.96,
-          "winner": "Aidan O'Sullivan"
-        }
-      ]
-    },
-    {
-      "winner": "Aidan O'Sullivan",
-      "loser": "Andrew Wilson",
-      "streak": 2,
-      "startYear": 2025,
-      "startWeek": 12,
-      "endYear": 2026,
-      "endWeek": 1,
-      "active": true,
-      "type": "regular",
-      "games": [
-        {
-          "year": 2025,
-          "week": 12,
-          "homeOwner": "Aidan O'Sullivan",
-          "awayOwner": "Andrew Wilson",
-          "homeTeam": "JD Vance in Drag",
-          "awayTeam": "L Central",
-          "homeScore": 134.66,
-          "awayScore": 128.46,
-          "owner1Score": 134.66,
-          "owner2Score": 128.46,
-          "winner": "Aidan O'Sullivan",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
-          "year": 2026,
-          "week": 1,
-          "isPlayoff": false,
-          "stage": "Regular Season",
-          "homeOwner": "Andrew Wilson",
-          "homeTeam": "L Central",
-          "homeScore": 120.96,
-          "awayOwner": "Aidan O'Sullivan",
-          "awayTeam": "Aidan's Last Dance",
-          "awayScore": 144.46,
-          "owner1Score": 144.46,
-          "owner2Score": 120.96,
-          "winner": "Aidan O'Sullivan"
-        }
-      ]
-    },
-    {
-      "winner": "Aidan O'Sullivan",
       "loser": "Sean Belcher",
       "streak": 2,
       "startYear": 2026,
@@ -85829,49 +86080,6 @@
     },
     {
       "winner": "Dylan Soth",
-      "loser": "Sean Belcher",
-      "streak": 2,
-      "startYear": 2025,
-      "startWeek": 14,
-      "endYear": 2026,
-      "endWeek": 9,
-      "active": true,
-      "type": "regular",
-      "games": [
-        {
-          "year": 2025,
-          "week": 14,
-          "homeOwner": "Sean Belcher",
-          "awayOwner": "Dylan Soth",
-          "homeTeam": "Milkshake Baddies",
-          "awayTeam": "Human Eros TDs",
-          "homeScore": 87.3,
-          "awayScore": 133.56,
-          "owner1Score": 133.56,
-          "owner2Score": 87.3,
-          "winner": "Dylan Soth",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
-          "year": 2026,
-          "week": 9,
-          "isPlayoff": false,
-          "stage": "Regular Season",
-          "homeOwner": "Sean Belcher",
-          "homeTeam": "Milkshake Baddies",
-          "homeScore": 69.3,
-          "awayOwner": "Dylan Soth",
-          "awayTeam": "Human Eros TDs",
-          "awayScore": 69.78,
-          "owner1Score": 69.78,
-          "owner2Score": 69.3,
-          "winner": "Dylan Soth"
-        }
-      ]
-    },
-    {
-      "winner": "Dylan Soth",
       "loser": "Andrew Wilson",
       "streak": 2,
       "startYear": 2025,
@@ -86645,88 +86853,88 @@
       ]
     },
     {
-      "winner": "Brendan Sanders",
-      "loser": "Phillip Busick",
+      "winner": "Brodie Pirtle",
+      "loser": "Trace Bakulich",
       "streak": 2,
-      "startYear": 2025,
-      "startWeek": 11,
+      "startYear": 2026,
+      "startWeek": 9,
       "endYear": 2026,
-      "endWeek": 9,
+      "endWeek": 13,
       "active": true,
       "type": "overall",
       "games": [
         {
-          "year": 2025,
-          "week": 11,
-          "homeOwner": "Phillip Busick",
-          "awayOwner": "Brendan Sanders",
-          "homeTeam": "I Love Joey Chestnut",
-          "awayTeam": "Stroking my penix",
-          "homeScore": 69.58,
-          "awayScore": 105.48,
-          "owner1Score": 105.48,
-          "owner2Score": 69.58,
-          "winner": "Brendan Sanders",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
-        {
           "year": 2026,
           "week": 9,
           "isPlayoff": false,
           "stage": "Regular Season",
-          "homeOwner": "Brendan Sanders",
-          "homeTeam": "Stroking my penix",
-          "homeScore": 122.16,
-          "awayOwner": "Phillip Busick",
-          "awayTeam": "Joey Chestnuts",
-          "awayScore": 85.54,
-          "owner1Score": 122.16,
-          "owner2Score": 85.54,
-          "winner": "Brendan Sanders"
+          "homeOwner": "Brodie Pirtle",
+          "homeTeam": "BloodSword2000",
+          "homeScore": 128.42,
+          "awayOwner": "Trace Bakulich",
+          "awayTeam": "ProudER",
+          "awayScore": 59.78,
+          "owner1Score": 128.42,
+          "owner2Score": 59.78,
+          "winner": "Brodie Pirtle"
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Trace Bakulich",
+          "homeTeam": "ProudER",
+          "homeScore": 90.1,
+          "awayOwner": "Brodie Pirtle",
+          "awayTeam": "BloodSword2000",
+          "awayScore": 107.54,
+          "owner1Score": 107.54,
+          "owner2Score": 90.1,
+          "winner": "Brodie Pirtle"
         }
       ]
     },
     {
-      "winner": "Brendan Sanders",
-      "loser": "Phillip Busick",
+      "winner": "Brodie Pirtle",
+      "loser": "Trace Bakulich",
       "streak": 2,
-      "startYear": 2025,
-      "startWeek": 11,
+      "startYear": 2026,
+      "startWeek": 9,
       "endYear": 2026,
-      "endWeek": 9,
+      "endWeek": 13,
       "active": true,
       "type": "regular",
       "games": [
-        {
-          "year": 2025,
-          "week": 11,
-          "homeOwner": "Phillip Busick",
-          "awayOwner": "Brendan Sanders",
-          "homeTeam": "I Love Joey Chestnut",
-          "awayTeam": "Stroking my penix",
-          "homeScore": 69.58,
-          "awayScore": 105.48,
-          "owner1Score": 105.48,
-          "owner2Score": 69.58,
-          "winner": "Brendan Sanders",
-          "stage": "Regular Season",
-          "isPlayoff": false
-        },
         {
           "year": 2026,
           "week": 9,
           "isPlayoff": false,
           "stage": "Regular Season",
-          "homeOwner": "Brendan Sanders",
-          "homeTeam": "Stroking my penix",
-          "homeScore": 122.16,
-          "awayOwner": "Phillip Busick",
-          "awayTeam": "Joey Chestnuts",
-          "awayScore": 85.54,
-          "owner1Score": 122.16,
-          "owner2Score": 85.54,
-          "winner": "Brendan Sanders"
+          "homeOwner": "Brodie Pirtle",
+          "homeTeam": "BloodSword2000",
+          "homeScore": 128.42,
+          "awayOwner": "Trace Bakulich",
+          "awayTeam": "ProudER",
+          "awayScore": 59.78,
+          "owner1Score": 128.42,
+          "owner2Score": 59.78,
+          "winner": "Brodie Pirtle"
+        },
+        {
+          "year": 2026,
+          "week": 13,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Trace Bakulich",
+          "homeTeam": "ProudER",
+          "homeScore": 90.1,
+          "awayOwner": "Brodie Pirtle",
+          "awayTeam": "BloodSword2000",
+          "awayScore": 107.54,
+          "owner1Score": 107.54,
+          "owner2Score": 90.1,
+          "winner": "Brodie Pirtle"
         }
       ]
     },
@@ -89870,6 +90078,49 @@
       ]
     },
     {
+      "winner": "Aidan O'Sullivan",
+      "loser": "Andrew Wilson",
+      "streak": 2,
+      "startYear": 2025,
+      "startWeek": 12,
+      "endYear": 2026,
+      "endWeek": 1,
+      "active": false,
+      "type": "overall",
+      "games": [
+        {
+          "year": 2025,
+          "week": 12,
+          "homeOwner": "Aidan O'Sullivan",
+          "awayOwner": "Andrew Wilson",
+          "homeTeam": "JD Vance in Drag",
+          "awayTeam": "L Central",
+          "homeScore": 134.66,
+          "awayScore": 128.46,
+          "owner1Score": 134.66,
+          "owner2Score": 128.46,
+          "winner": "Aidan O'Sullivan",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2026,
+          "week": 1,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Andrew Wilson",
+          "homeTeam": "L Central",
+          "homeScore": 120.96,
+          "awayOwner": "Aidan O'Sullivan",
+          "awayTeam": "Aidan's Last Dance",
+          "awayScore": 144.46,
+          "owner1Score": 144.46,
+          "owner2Score": 120.96,
+          "winner": "Aidan O'Sullivan"
+        }
+      ]
+    },
+    {
       "winner": "Andrew Wilson",
       "loser": "Aidan O'Sullivan",
       "streak": 2,
@@ -89909,6 +90160,49 @@
           "winner": "Andrew Wilson",
           "stage": "Regular Season",
           "isPlayoff": false
+        }
+      ]
+    },
+    {
+      "winner": "Aidan O'Sullivan",
+      "loser": "Andrew Wilson",
+      "streak": 2,
+      "startYear": 2025,
+      "startWeek": 12,
+      "endYear": 2026,
+      "endWeek": 1,
+      "active": false,
+      "type": "regular",
+      "games": [
+        {
+          "year": 2025,
+          "week": 12,
+          "homeOwner": "Aidan O'Sullivan",
+          "awayOwner": "Andrew Wilson",
+          "homeTeam": "JD Vance in Drag",
+          "awayTeam": "L Central",
+          "homeScore": 134.66,
+          "awayScore": 128.46,
+          "owner1Score": 134.66,
+          "owner2Score": 128.46,
+          "winner": "Aidan O'Sullivan",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2026,
+          "week": 1,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Andrew Wilson",
+          "homeTeam": "L Central",
+          "homeScore": 120.96,
+          "awayOwner": "Aidan O'Sullivan",
+          "awayTeam": "Aidan's Last Dance",
+          "awayScore": 144.46,
+          "owner1Score": 144.46,
+          "owner2Score": 120.96,
+          "winner": "Aidan O'Sullivan"
         }
       ]
     },
@@ -91371,6 +91665,49 @@
           "winner": "Dylan Soth",
           "stage": "Regular Season",
           "isPlayoff": false
+        }
+      ]
+    },
+    {
+      "winner": "Dylan Soth",
+      "loser": "Sean Belcher",
+      "streak": 2,
+      "startYear": 2025,
+      "startWeek": 14,
+      "endYear": 2026,
+      "endWeek": 9,
+      "active": false,
+      "type": "regular",
+      "games": [
+        {
+          "year": 2025,
+          "week": 14,
+          "homeOwner": "Sean Belcher",
+          "awayOwner": "Dylan Soth",
+          "homeTeam": "Milkshake Baddies",
+          "awayTeam": "Human Eros TDs",
+          "homeScore": 87.3,
+          "awayScore": 133.56,
+          "owner1Score": 133.56,
+          "owner2Score": 87.3,
+          "winner": "Dylan Soth",
+          "stage": "Regular Season",
+          "isPlayoff": false
+        },
+        {
+          "year": 2026,
+          "week": 9,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Sean Belcher",
+          "homeTeam": "Milkshake Baddies",
+          "homeScore": 69.3,
+          "awayOwner": "Dylan Soth",
+          "awayTeam": "Human Eros TDs",
+          "awayScore": 69.78,
+          "owner1Score": 69.78,
+          "owner2Score": 69.3,
+          "winner": "Dylan Soth"
         }
       ]
     },
