@@ -66,27 +66,46 @@ export function resolveY2kOwner(teamId, teamName) {
   return teamName;
 }
 
-export async function fetchCurrentWeek(leagueId = '501321') {
-  try {
-    const res = await fetch(`https://football.fantasysports.yahoo.com/f1/${leagueId}`, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+export async function fetchWithRetry(url, options = {}, maxAttempts = 3, baseDelayMs = 500) {
+  let lastError = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(url, options);
+      if (res.ok) return res;
+      lastError = new Error(`HTTP ${res.status} ${res.statusText}`);
+      if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+        throw lastError;
       }
-    });
-    if (res.ok) {
-      const html = await res.text();
-      const m = html.match(/class=['"]flyout-title['"]>\s*Week\s*(\d+)/i);
-      if (m) return parseInt(m[1], 10);
+    } catch (err) {
+      lastError = err;
     }
-  } catch (e) {
-    console.warn(`⚠️ Could not auto-detect current week from Yahoo: ${e.message}`);
+    if (attempt < maxAttempts) {
+      const delay = baseDelayMs * Math.pow(2, attempt - 1);
+      await new Promise(r => setTimeout(r, delay));
+    }
   }
-  return 1;
+  throw lastError || new Error(`Failed to fetch ${url}`);
+}
+
+export async function fetchCurrentWeek(leagueId = '501321') {
+  const res = await fetchWithRetry(`https://football.fantasysports.yahoo.com/f1/${leagueId}`, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+    }
+  });
+  const html = await res.text();
+  const flyoutMatch = html.match(/class=['"]flyout-title['"]>\s*Week\s*(\d+)/i);
+  if (flyoutMatch) return parseInt(flyoutMatch[1], 10);
+
+  const jsonMatch = html.match(/"current_week"\s*:\s*"?(\d+)"?/i);
+  if (jsonMatch) return parseInt(jsonMatch[1], 10);
+
+  throw new Error(`Could not detect current matchup week from Yahoo league ${leagueId} homepage (markup may have changed or season concluded). Refusing to fall back to Week 1.`);
 }
 
 export async function fetchWeekMatchups(leagueId, week, currentWeek = null) {
   const url = `https://football.fantasysports.yahoo.com/f1/${leagueId}?matchup_week=${week}&module=matchups&lhst=matchups`;
-  const res = await fetch(url, {
+  const res = await fetchWithRetry(url, {
     headers: {
       'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
@@ -233,6 +252,14 @@ export async function syncYahooLeague(leagueId = '501321', totalWeeks = 14) {
   // Load leagueData.json
   const dataPath = resolve(process.cwd(), 'public/data/leagueData.json');
   const leagueData = JSON.parse(readFileSync(dataPath, 'utf8'));
+
+  // Regression guard: refuse to wipe previously synced completed 2026 games if Yahoo scrape degrades
+  const existingSchedule = leagueData.seasonData?.['2026']?.schedule || leagueData.seasonData?.['2026']?.schedule2026 || [];
+  const prevCompletedCount = existingSchedule.filter(m => m.winner && m.winner !== 'TBD' && (m.homeScore > 0 || m.awayScore > 0)).length;
+  const fetchedCompletedCount = allWeeksMatchups.filter(m => m.winner !== 'TBD' && (m.homeScore > 0 || m.awayScore > 0)).length;
+  if (prevCompletedCount > 0 && fetchedCompletedCount < prevCompletedCount && process.env.ALLOW_SCORE_REGRESSION !== '1') {
+    throw new Error(`Refusing to overwrite leagueData.json: fetched only ${fetchedCompletedCount} completed 2026 games vs ${prevCompletedCount} previously synced (currentWeek=${currentWeek}). Set ALLOW_SCORE_REGRESSION=1 to override.`);
+  }
 
   if (!leagueData.seasons.includes(2026)) {
     leagueData.seasons.push(2026);
@@ -634,5 +661,8 @@ export async function syncYahooLeague(leagueId = '501321', totalWeeks = 14) {
 
 // Run if called directly
 if (process.argv[1]?.endsWith('sync_yahoo_direct.js')) {
-  syncYahooLeague('501321', 14);
+  syncYahooLeague('501321', 14).catch(err => {
+    console.error(`❌ Yahoo Direct Sync Error: ${err.message}`);
+    process.exit(1);
+  });
 }

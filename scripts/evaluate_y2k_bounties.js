@@ -537,6 +537,127 @@ export function evaluateWeek12(lineups) {
 }
 
 /**
+ * Evaluate Week 13: The Cardiac Arrest
+ * Closest margin of victory across the league (narrowest win)
+ */
+export function evaluateWeek13(matchups) {
+  const w13Matches = (matchups || []).filter(m =>
+    (m.year === 2026 || m.seasonYear === 2026) &&
+    Number(m.week || m.weekNumber) === 13
+  );
+  const margins = [];
+
+  w13Matches.forEach(m => {
+    const hs = Number(m.homeScore || 0);
+    const as = Number(m.awayScore || 0);
+    // Ignore unplayed games and exact ties (must be a win)
+    if ((hs === 0 && as === 0) || hs === as) return;
+
+    const diff = Number(Math.abs(hs - as).toFixed(2));
+    const winner = hs > as
+      ? { manager: normalizeManager(m.homeOwner), team: m.homeTeam, score: hs }
+      : { manager: normalizeManager(m.awayOwner), team: m.awayTeam, score: as };
+    const loser = hs > as
+      ? { manager: normalizeManager(m.awayOwner), team: m.awayTeam, score: as }
+      : { manager: normalizeManager(m.homeOwner), team: m.homeTeam, score: hs };
+
+    margins.push({
+      winner,
+      loser,
+      margin: diff,
+      matchupStr: `${m.homeTeam} (${hs.toFixed(2)}) vs ${m.awayTeam} (${as.toFixed(2)})`
+    });
+  });
+
+  if (margins.length === 0) return null;
+
+  // Narrowest margin of victory wins; tiebreaker is higher winning score
+  margins.sort((a, b) => a.margin - b.margin || b.winner.score - a.winner.score);
+
+  return {
+    week: 13,
+    challenge: 'The Cardiac Arrest',
+    description: 'Closest margin of victory across the league (narrowest win)',
+    winner: margins[0].winner,
+    runnerUp: margins[1]?.winner || null,
+    third: margins[2]?.winner || null,
+    margin: margins[0].margin,
+    runnerUpMargin: margins[1]?.margin ?? null,
+    thirdMargin: margins[2]?.margin ?? null,
+    loser: margins[0].loser,
+    runnerUpLoser: margins[1]?.loser || null,
+    thirdLoser: margins[2]?.loser || null,
+    standings: margins
+  };
+}
+
+/**
+ * Evaluate Week 14: Regular Season Scoring Title
+ * Overall Total Points For (PF) champion heading into the playoffs (strictly Weeks 1–14)
+ */
+export function evaluateWeek14(standingsOrMatchups, maybeMatchups = null) {
+  let sourceMatchups = [];
+  if (Array.isArray(maybeMatchups) && maybeMatchups.length > 0) {
+    sourceMatchups = maybeMatchups;
+  } else if (Array.isArray(standingsOrMatchups) && standingsOrMatchups.length > 0 && (standingsOrMatchups[0].homeOwner || standingsOrMatchups[0].homeTeam)) {
+    sourceMatchups = standingsOrMatchups;
+  }
+
+  const regMatches = sourceMatchups.filter(m =>
+    (m.year === 2026 || m.seasonYear === 2026) &&
+    Number(m.week || m.weekNumber) >= 1 &&
+    Number(m.week || m.weekNumber) <= 14 &&
+    (Number(m.homeScore || 0) > 0 || Number(m.awayScore || 0) > 0)
+  );
+
+  // Only evaluate once Week 14 has completed games
+  const hasWeek14Completed = regMatches.some(m => Number(m.week || m.weekNumber) === 14);
+  if (!hasWeek14Completed) return null;
+
+  const records = {};
+  regMatches.forEach(m => {
+    const hMgr = normalizeManager(m.homeOwner);
+    const aMgr = normalizeManager(m.awayOwner);
+    const hs = Number(m.homeScore || 0);
+    const as = Number(m.awayScore || 0);
+
+    if (!records[hMgr]) records[hMgr] = { ownerName: hMgr, teamName: m.homeTeam, wins: 0, losses: 0, pointsFor: 0 };
+    if (!records[aMgr]) records[aMgr] = { ownerName: aMgr, teamName: m.awayTeam, wins: 0, losses: 0, pointsFor: 0 };
+    records[hMgr].teamName = m.homeTeam;
+    records[aMgr].teamName = m.awayTeam;
+    records[hMgr].pointsFor += hs;
+    records[aMgr].pointsFor += as;
+    if (hs > as) {
+      records[hMgr].wins += 1;
+      records[aMgr].losses += 1;
+    } else if (as > hs) {
+      records[aMgr].wins += 1;
+      records[hMgr].losses += 1;
+    }
+  });
+
+  const topTeams = Object.values(records).sort((a, b) => b.pointsFor - a.pointsFor || b.wins - a.wins);
+  if (topTeams.length === 0) return null;
+
+  const formatEntry = (t) => t ? ({
+    manager: normalizeManager(t.ownerName),
+    team: t.teamName,
+    record: `${t.wins}-${t.losses}`,
+    pointsFor: Number((t.pointsFor || 0).toFixed(2))
+  }) : null;
+
+  return {
+    week: 14,
+    challenge: 'Regular Season Scoring Title',
+    description: 'Overall Total Points For (PF) champion heading into the playoffs',
+    winner: formatEntry(topTeams[0]),
+    runnerUp: formatEntry(topTeams[1]),
+    third: formatEntry(topTeams[2]),
+    standings: topTeams
+  };
+}
+
+/**
  * Calculate ledger win summary across all evaluated weeks
  */
 export function computeLedgerSummary(bountyResults) {
@@ -774,8 +895,38 @@ export function generateLedgerMarkdown(bountyResults, summary) {
   } else {
     text += `- **Week 12**: Thanksgiving Feast — Most combined points from players in the Thanksgiving & Black Friday holiday games\n`;
   }
-  text += `- **Week 13**: The Cardiac Arrest — Closest margin of victory across the league (narrowest win)\n`;
-  text += `- **Week 14**: Regular Season Scoring Title — Overall Total Points For (PF) champion heading into the playoffs\n\n`;
+  // Week 13
+  const w13 = bountyResults.find(r => r && r.week === 13);
+  if (w13) {
+    text += `- **Week 13**: The Cardiac Arrest — Closest margin of victory across the league (narrowest win)  \n`;
+    text += `  - 👑 **Winner**: **${w13.winner.manager}** (\`${w13.winner.team}\`) — **+${w13.margin.toFixed(2)} pt nailbiter** (${w13.winner.score.toFixed(2)} ➔ ${w13.loser.score.toFixed(2)} over ${w13.loser.team})  \n`;
+    text += `  - 💵 **Payout**: **$${(w13.payout || 0).toFixed(2)}** (${w13.payoutNote})  \n`;
+    if (w13.runnerUp) {
+      text += `  - 🥈 **Runner-Up**: ${w13.runnerUp.manager} (\`${w13.runnerUp.team}\`) — +${w13.runnerUpMargin.toFixed(2)} pt margin (${w13.runnerUp.score.toFixed(2)} ➔ ${w13.runnerUpLoser.score.toFixed(2)} over ${w13.runnerUpLoser.team})  \n`;
+    }
+    if (w13.third) {
+      text += `  - 🥉 **3rd Place**: ${w13.third.manager} (\`${w13.third.team}\`) — +${w13.thirdMargin.toFixed(2)} pt margin (${w13.third.score.toFixed(2)} ➔ ${w13.thirdLoser.score.toFixed(2)} over ${w13.thirdLoser.team})\n`;
+    }
+  } else {
+    text += `- **Week 13**: The Cardiac Arrest — Closest margin of victory across the league (narrowest win)\n`;
+  }
+
+  // Week 14
+  const w14 = bountyResults.find(r => r && r.week === 14);
+  if (w14) {
+    text += `- **Week 14**: Regular Season Scoring Title — Overall Total Points For (PF) champion heading into the playoffs  \n`;
+    text += `  - 👑 **Winner**: **${w14.winner.manager}** (\`${w14.winner.team}\`) — **${w14.winner.pointsFor.toFixed(2)} PF** (${w14.winner.record})  \n`;
+    text += `  - 💵 **Payout**: **$${(w14.payout || 0).toFixed(2)}** (${w14.payoutNote})  \n`;
+    if (w14.runnerUp) {
+      text += `  - 🥈 **Runner-Up**: ${w14.runnerUp.manager} (\`${w14.runnerUp.team}\`) — ${w14.runnerUp.pointsFor.toFixed(2)} PF (${w14.runnerUp.record})  \n`;
+    }
+    if (w14.third) {
+      text += `  - 🥉 **3rd Place**: ${w14.third.manager} (\`${w14.third.team}\`) — ${w14.third.pointsFor.toFixed(2)} PF (${w14.third.record})\n`;
+    }
+    text += `\n`;
+  } else {
+    text += `- **Week 14**: Regular Season Scoring Title — Overall Total Points For (PF) champion heading into the playoffs\n\n`;
+  }
   text += `---\n\n`;
 
   // Summary Table
@@ -888,6 +1039,16 @@ export function updateIndexHtmlWeek12Bounty(winnerName, teamName, holidayPts, pa
   return updateIndexHtmlCard(12, winnerName, teamName, resultHtml);
 }
 
+export function updateIndexHtmlWeek13Bounty(winnerName, teamName, marginPts, payoutNote) {
+  const resultHtml = `+${marginPts} pts <span class="text-emerald-400 text-[10px]">(${payoutNote})</span>`;
+  return updateIndexHtmlCard(13, winnerName, teamName, resultHtml);
+}
+
+export function updateIndexHtmlWeek14Bounty(winnerName, teamName, pointsFor, payoutNote) {
+  const resultHtml = `${pointsFor} PF <span class="text-emerald-400 text-[10px]">(${payoutNote})</span>`;
+  return updateIndexHtmlCard(14, winnerName, teamName, resultHtml);
+}
+
 /**
  * Main Runner
  */
@@ -929,10 +1090,13 @@ export function runBountyEvaluation() {
   const w4Result = evaluateWeek4(allMatchups);
   const standings = leagueData.seasonData?.['2026']?.standings || [];
   const w7Result = evaluateWeek7(standings, allMatchups);
+  const w13Result = evaluateWeek13(allMatchups);
+  const w14Result = evaluateWeek14(standings, allMatchups);
 
   const bountyResults = [
     w1Result, w2Result, w3Result, w4Result, w5Result, w6Result,
-    w7Result, w8Result, w9Result, w10Result, w11Result, w12Result
+    w7Result, w8Result, w9Result, w10Result, w11Result, w12Result,
+    w13Result, w14Result
   ].filter(Boolean);
   const summary = computeLedgerSummary(bountyResults);
 
@@ -974,6 +1138,18 @@ export function runBountyEvaluation() {
     console.log(`✅ Week 8 Winner: ${w8Result.winner.manager} (${w8Result.winner.player}: ${w8Result.winner.yards} yds, ${w8Result.winner.tds} TDs) -> ${w8Result.payoutNote}`);
     console.log(`   Runner-Up: ${w8Result.runnerUp.manager} (${w8Result.runnerUp.player}: ${w8Result.runnerUp.yards} yds, ${w8Result.runnerUp.tds} TDs)`);
     console.log(`   3rd Place: ${w8Result.third.manager} (${w8Result.third.player}: ${w8Result.third.yards} yds, ${w8Result.third.tds} TDs)`);
+  }
+
+  if (w13Result) {
+    console.log(`✅ Week 13 Winner: ${w13Result.winner.manager} (+${w13Result.margin} pts) -> ${w13Result.payoutNote}`);
+    if (w13Result.runnerUp) console.log(`   Runner-Up: ${w13Result.runnerUp.manager} (+${w13Result.runnerUpMargin} pts)`);
+    if (w13Result.third) console.log(`   3rd Place: ${w13Result.third.manager} (+${w13Result.thirdMargin} pts)`);
+  }
+
+  if (w14Result) {
+    console.log(`✅ Week 14 Winner: ${w14Result.winner.manager} (${w14Result.winner.pointsFor} PF, ${w14Result.winner.record}) -> ${w14Result.payoutNote}`);
+    if (w14Result.runnerUp) console.log(`   Runner-Up: ${w14Result.runnerUp.manager} (${w14Result.runnerUp.pointsFor} PF, ${w14Result.runnerUp.record})`);
+    if (w14Result.third) console.log(`   3rd Place: ${w14Result.third.manager} (${w14Result.third.pointsFor} PF, ${w14Result.third.record})`);
   }
 
   // Update Markdown Ledger
@@ -1121,6 +1297,32 @@ export function runBountyEvaluation() {
     );
     if (updatedW12) {
       console.log('🌐 Updated Week 12 Bounty Card in index.html');
+    }
+  }
+
+  if (w13Result) {
+    const badgeText = w13Result.payout > 0 ? `$${w13Result.payout.toFixed(2)}` : 'Qualifies';
+    const updatedW13 = updateIndexHtmlWeek13Bounty(
+      w13Result.winner.manager,
+      w13Result.winner.team,
+      w13Result.margin.toFixed(2),
+      badgeText
+    );
+    if (updatedW13) {
+      console.log('🌐 Updated Week 13 Bounty Card in index.html');
+    }
+  }
+
+  if (w14Result) {
+    const badgeText = w14Result.payout > 0 ? `$${w14Result.payout.toFixed(2)}` : 'Qualifies';
+    const updatedW14 = updateIndexHtmlWeek14Bounty(
+      w14Result.winner.manager,
+      w14Result.winner.team,
+      w14Result.winner.pointsFor.toFixed(2),
+      badgeText
+    );
+    if (updatedW14) {
+      console.log('🌐 Updated Week 14 Bounty Card in index.html');
     }
   }
 

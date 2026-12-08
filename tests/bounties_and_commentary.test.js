@@ -14,6 +14,8 @@ import {
   evaluateWeek10,
   evaluateWeek11,
   evaluateWeek12,
+  evaluateWeek13,
+  evaluateWeek14,
   computeLedgerSummary,
   BUY_IN_TIERS,
   normalizeManager
@@ -181,6 +183,49 @@ describe('Y2K Weekly Bounties Evaluation Suite', () => {
     expect(res.winner.manager).toBe('Cooper');
     expect(res.winner.team).toBe('Trenches cooper');
     expect(res.winner.holidayPts).toBeCloseTo(92.30, 2);
+  });
+
+  it('should evaluate Week 13 The Cardiac Arrest (Narrowest Margin of Victory) and guard unplayed weeks', () => {
+    // Unplayed / zero-score Week 13 fixtures return null
+    expect(evaluateWeek13([
+      { seasonYear: 2026, weekNumber: 13, homeOwner: 'Dylan', homeTeam: 'Globo Gym', homeScore: 0, awayOwner: 'Dustin', awayTeam: 'Dusty’s Dingleberries', awayScore: 0 }
+    ])).toBeNull();
+
+    // Completed Week 13 games select narrowest win (ignoring ties)
+    const mockW13 = [
+      { seasonYear: 2026, weekNumber: 13, homeOwner: 'Dylan', homeTeam: 'Globo Gym', homeScore: 142.50, awayOwner: 'Dustin', awayTeam: 'Dusty’s Dingleberries', awayScore: 120.10 },
+      { seasonYear: 2026, weekNumber: 13, homeOwner: 'Casey', homeTeam: 'AARPFL', homeScore: 111.42, awayOwner: 'Mike', awayTeam: 'IRked', awayScore: 112.06 },
+      { seasonYear: 2026, weekNumber: 13, homeOwner: 'Ryan', homeTeam: 'Donkey Squad', homeScore: 105.00, awayOwner: 'Jasper', awayTeam: "Blue's Balls", awayScore: 105.00 }, // tie ignored
+      { seasonYear: 2026, weekNumber: 13, homeOwner: 'Boaz', homeTeam: 'Aaron codger', homeScore: 130.10, awayOwner: 'Tess', awayTeam: 'Tess Finesse', awayScore: 128.00 }
+    ];
+    const res = evaluateWeek13(mockW13);
+    expect(res).toBeDefined();
+    expect(res.winner.manager).toBe('Mike');
+    expect(res.loser.manager).toBe('Casey');
+    expect(res.margin).toBeCloseTo(0.64, 2);
+    expect(res.runnerUp.manager).toBe('Boaz');
+    expect(res.runnerUpMargin).toBeCloseTo(2.10, 2);
+  });
+
+  it('should evaluate Week 14 Regular Season Scoring Title strictly over Weeks 1-14 and guard unplayed Week 14', () => {
+    // Before Week 14 completes, returns null
+    const throughW12 = matchups.filter(m => (m.seasonYear === 2026 || m.year === 2026) && Number(m.weekNumber || m.week) <= 12);
+    expect(evaluateWeek14([], throughW12)).toBeNull();
+
+    // Once Week 14 completes, sums strictly Weeks 1-14 and ignores Week 15+ playoff points
+    const mockRegAndPlayoffs = [
+      { seasonYear: 2026, weekNumber: 1, homeOwner: 'Dylan', homeTeam: 'Globo Gym', homeScore: 150.0, awayOwner: 'Dustin', awayTeam: 'Dusty’s Dingleberries', awayScore: 140.0 },
+      { seasonYear: 2026, weekNumber: 14, homeOwner: 'Dylan', homeTeam: 'Globo Gym', homeScore: 130.0, awayOwner: 'Dustin', awayTeam: 'Dusty’s Dingleberries', awayScore: 160.0 },
+      // Playoff Week 15 must NOT affect Week 14 Regular Season Scoring Title
+      { seasonYear: 2026, weekNumber: 15, homeOwner: 'Dylan', homeTeam: 'Globo Gym', homeScore: 220.0, awayOwner: 'Dustin', awayTeam: 'Dusty’s Dingleberries', awayScore: 90.0 }
+    ];
+    const res = evaluateWeek14([], mockRegAndPlayoffs);
+    expect(res).toBeDefined();
+    expect(res.winner.manager).toBe('Dustin');
+    expect(res.winner.pointsFor).toBeCloseTo(300.0, 2);
+    expect(res.winner.record).toBe('1-1');
+    expect(res.runnerUp.manager).toBe('Dylan');
+    expect(res.runnerUp.pointsFor).toBeCloseTo(280.0, 2);
   });
 
   it('should compute correct ledger payouts and qualification status through Week 12', () => {
