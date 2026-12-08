@@ -302,6 +302,23 @@ describe('Matchups View Component', () => {
       expect(state.week).toBe(14);
       expect(state.mode).toBe('recap');
     });
+
+    it('should fall back to allMatchups and default to recap for historical seasons lacking seasonData.schedule', () => {
+      const historicalAllMatchups = [
+        { seasonYear: 2025, weekNumber: 14, homeScore: 132.4, awayScore: 118.2 },
+        { seasonYear: 2025, weekNumber: 17, homeScore: 155.8, awayScore: 140.1, isPlayoff: true }
+      ];
+      const state = getWeeklyMatchupDefaultState({
+        season: 2025,
+        seasonData: {},
+        allMatchups: historicalAllMatchups,
+        now: new Date('2026-12-07T12:00:00'), // Monday
+        regularSeasonWeeks: 14
+      });
+
+      expect(state.week).toBe(17);
+      expect(state.mode).toBe('recap');
+    });
   });
 
   describe('getWeeklyRankMap Dynamic Standings Ordering', () => {
