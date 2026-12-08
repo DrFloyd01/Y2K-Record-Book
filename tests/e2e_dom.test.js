@@ -238,7 +238,10 @@ describe('E2E DOM Integration Test', () => {
     `;
 
     window.scrollTo = () => {};
-    window.fetch = async () => ({ ok: true, json: async () => [] });
+    window.fetch = async (url) => ({
+      ok: true,
+      json: async () => (String(url).includes('lineups') ? [] : leagueData)
+    });
 
     createLeagueApp(Y2K_CONFIG);
     window.switchTab('matchups');
@@ -267,5 +270,102 @@ describe('E2E DOM Integration Test', () => {
     window.switchMatchupWeek(5);
     expect(heading.textContent).toMatch(/2026 Y2K LEAGUE: WEEK 5 (PREVIEW|RECAP)/);
   });
+
+  it('should open Matchups tab toggled to recap mode with auto-expanded box score on jumpToMatchup for historical, playoff, and 2026 games (Y2K & Pride Guys)', async () => {
+    const { createLeagueApp } = await import('../src/core/leagueApp.js');
+    const { Y2K_CONFIG } = await import('../src/config/y2k.js');
+    const { PRIDE_CONFIG } = await import('../src/config/pride.js');
+
+    const y2kLineups = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../public/data/lineups/y2k_lineups.json'), 'utf-8'));
+    const prideData = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../public/data/prideGuysData.json'), 'utf-8'));
+    const prideLineups = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../public/data/lineups/pride_guys_lineups.json'), 'utf-8'));
+
+    const buildDom = () => {
+      document.body.innerHTML = `
+        <div id="tab-seasons" class="tab-content"></div>
+        <div id="tab-matchups" class="tab-content hidden">
+          <select id="matchup-season-select"></select>
+          <select id="matchup-manager-select"></select>
+          <div id="matchup-week-pills-container"></div>
+          <div id="matchup-title-heading"></div>
+          <div id="matchup-mode-badge"></div>
+          <div id="matchups-cards-container"></div>
+          <button id="matchup-mode-preview" class="matchup-mode-btn"></button>
+          <button id="matchup-mode-recap" class="matchup-mode-btn"></button>
+        </div>
+      `;
+    };
+
+    window.scrollTo = () => {};
+
+    // 1. Y2K: jump from preview state to historical regular-season game (2025 Week 14), playoff game (2025 Week 17), and 2026 Week 1
+    buildDom();
+    window.LEAGUE_DATA = leagueData;
+    window.fetch = async (url) => {
+      if (String(url).includes('lineups')) {
+        return { ok: true, json: async () => y2kLineups };
+      }
+      return { ok: true, json: async () => leagueData };
+    };
+    createLeagueApp(Y2K_CONFIG);
+
+    const heading = document.getElementById('matchup-title-heading');
+    const badge = document.getElementById('matchup-mode-badge');
+    const previewBtn = document.getElementById('matchup-mode-preview');
+    const recapBtn = document.getElementById('matchup-mode-recap');
+    const cardsContainer = document.getElementById('matchups-cards-container');
+
+    // Historical regular season game (2025 has no seasonData.schedule — must still open in RECAP)
+    const y2k2025W14 = leagueData.allMatchups.find(m => m.seasonYear === 2025 && m.weekNumber === 14);
+    await window.jumpToMatchup(2025, 14, y2k2025W14.homeOwner, y2k2025W14.awayOwner);
+    expect(heading.textContent).toContain('2025 Y2K LEAGUE: WEEK 14 RECAP');
+    expect(badge.textContent).toContain('POST-GAME RECAP');
+    expect(recapBtn.className).toContain('bg-emerald-900');
+    expect(previewBtn.className).not.toContain('bg-emerald-900');
+    expect(cardsContainer.innerHTML).toContain('Box Score &amp; Best Ball');
+
+    // Historical playoff / title game (2025 Week 17)
+    const y2k2025W17 = leagueData.allMatchups.find(m => m.seasonYear === 2025 && m.weekNumber === 17);
+    await window.jumpToMatchup(2025, 17, y2k2025W17.homeOwner, y2k2025W17.awayOwner);
+    expect(heading.textContent).toContain('2025 Y2K LEAGUE: WEEK 17 PLAYOFF RECAP');
+    expect(recapBtn.className).toContain('bg-emerald-900');
+
+    // Clicking another week pill in historical 2025 stays in RECAP
+    window.switchMatchupWeek(10);
+    expect(heading.textContent).toContain('2025 Y2K LEAGUE: WEEK 10 RECAP');
+
+    // Jumping to a 2026 Week 1 box score opens in RECAP and auto-expands the Box Score drawer
+    const y2k2026W1 = leagueData.seasonData['2026'].schedule2026.find(m => m.weekNumber === 1);
+    await window.jumpToMatchup(2026, 1, y2k2026W1.homeOwner, y2k2026W1.awayOwner);
+    expect(heading.textContent).toContain('2026 Y2K LEAGUE: WEEK 1 RECAP');
+    expect(recapBtn.className).toContain('bg-emerald-900');
+    await new Promise(r => setTimeout(r, 200));
+    const openedY2kDrawers = [...document.querySelectorAll('[id^="matchup-lineup-content-"]')].filter(el => !el.classList.contains('hidden'));
+    expect(openedY2kDrawers.length).toBeGreaterThanOrEqual(1);
+
+    // 2. Pride Guys: season-keyed pride_guys_lineups.json must flatten cleanly, toggle RECAP, and auto-expand Box Score drawer
+    buildDom();
+    window.LEAGUE_DATA = prideData;
+    window.fetch = async (url) => {
+      if (String(url).includes('lineups')) {
+        return { ok: true, json: async () => prideLineups };
+      }
+      return { ok: true, json: async () => prideData };
+    };
+    createLeagueApp(PRIDE_CONFIG);
+
+    const prideHeading = document.getElementById('matchup-title-heading');
+    const prideRecapBtn = document.getElementById('matchup-mode-recap');
+    const pridePreviewBtn = document.getElementById('matchup-mode-preview');
+    const pride2025W17 = prideData.allMatchups.find(m => m.seasonYear === 2025 && m.weekNumber === 17);
+    await window.jumpToMatchup(2025, 17, pride2025W17.homeOwner, pride2025W17.awayOwner);
+    expect(prideHeading.textContent).toContain('2025 PRIDE GUYS: WEEK 17 PLAYOFF RECAP');
+    expect(prideRecapBtn.className).toContain('bg-pink-500');
+    expect(pridePreviewBtn.className).not.toContain('bg-pink-500');
+    await new Promise(r => setTimeout(r, 200));
+    const openedPrideDrawers = [...document.querySelectorAll('[id^="matchup-lineup-content-"]')].filter(el => !el.classList.contains('hidden'));
+    expect(openedPrideDrawers.length).toBeGreaterThanOrEqual(1);
+  });
 });
+
 

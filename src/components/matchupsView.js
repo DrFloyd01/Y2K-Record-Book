@@ -1099,10 +1099,14 @@ export function getWeeklyMatchupDefaultState({
   weeklyCommentary = null,
   commentary = null,
   now = new Date(),
-  regularSeasonWeeks = 14
+  regularSeasonWeeks = 14,
+  allMatchups = []
 } = {}) {
-  // 1. Identify weeks with completed games in schedule
-  const schedule = seasonData.schedule || seasonData.schedule2026 || [];
+  // 1. Identify weeks with completed games in schedule (falling back to allMatchups for historical seasons)
+  const rawSchedule = seasonData.schedule || seasonData.schedule2026 || [];
+  const schedule = rawSchedule.length > 0
+    ? rawSchedule
+    : (allMatchups || []).filter(m => Number(m.seasonYear || m.year) === Number(season));
   const completedWeeks = new Set();
   let maxScheduleWeek = Number(regularSeasonWeeks) || 14;
   schedule.forEach(m => {
@@ -1121,6 +1125,12 @@ export function getWeeklyMatchupDefaultState({
 
   // 2. Pre-season (0 weeks completed)
   if (maxCompletedWeek === 0) {
+    if (Number(season) < 2026) {
+      return {
+        week: maxScheduleWeek,
+        mode: 'recap'
+      };
+    }
     return {
       week: 1,
       mode: 'preview'

@@ -256,7 +256,7 @@ export function createLeagueApp(config) {
       }
     });
 
-    function switchTab(tabId) {
+    function switchTab(tabId, options = {}) {
       setTimeout(renderLucideIcons, 0);
       currentTab = tabId;
       window.scrollTo(0, 0);
@@ -324,7 +324,9 @@ export function createLeagueApp(config) {
       } else if (tabId === 'stats') {
         renderStatsTable();
       } else if (tabId === 'matchups') {
-        initMatchupsTab();
+        if (!options.skipMatchupsInit) {
+          initMatchupsTab();
+        }
       } else if (tabId === 'draft') {
         initDraftTab();
       } else if (tabId === 'analytics') {
@@ -3362,7 +3364,11 @@ export function createLeagueApp(config) {
           }
           if (res.ok) {
             const parsed = await res.json();
-            leagueLineupsData = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.lineups) ? parsed.lineups : []);
+            leagueLineupsData = Array.isArray(parsed)
+              ? parsed
+              : (Array.isArray(parsed?.lineups)
+                  ? parsed.lineups
+                  : (parsed && typeof parsed === 'object' ? Object.values(parsed).flat().filter(Boolean) : []));
           } else {
             leagueLineupsData = [];
           }
@@ -3616,18 +3622,7 @@ export function createLeagueApp(config) {
       renderMatchupsTab();
     };
 
-    function initMatchupsTab() {
-      const sData = window.LEAGUE_DATA.seasonData[currentMatchupSeason] || {};
-      const defState = getWeeklyMatchupDefaultState({
-        season: currentMatchupSeason,
-        seasonData: sData,
-        weeklyCommentary: window.LEAGUE_DATA.weeklyCommentary,
-        now: new Date(),
-        regularSeasonWeeks: sData.settings?.regularSeasonWeeks || 14
-      });
-      currentMatchupWeek = defState.week;
-      currentMatchupMode = defState.mode;
-
+    function populateMatchupSeasonDropdown() {
       const seasonSelect = document.getElementById('matchup-season-select');
       if (seasonSelect) {
         const availableSeasons = [...(window.LEAGUE_DATA.seasons || [])].sort((a, b) => b - a);
@@ -3639,11 +3634,14 @@ export function createLeagueApp(config) {
           return `<option value="${yr}" ${Number(yr) === Number(currentMatchupSeason) ? 'selected' : ''}>${label}</option>`;
         }).join('');
       }
+    }
+
+    function updateMatchupModeButtons(mode) {
       const previewBtn = document.getElementById('matchup-mode-preview');
       const recapBtn = document.getElementById('matchup-mode-recap');
       if (previewBtn && recapBtn) {
         if (isCrt) {
-          if (currentMatchupMode === 'preview') {
+          if (mode === 'preview') {
             previewBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all bg-emerald-900 text-emerald-300 border border-emerald-500';
             recapBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all text-emerald-600 hover:text-emerald-300 border border-transparent';
           } else {
@@ -3651,7 +3649,7 @@ export function createLeagueApp(config) {
             previewBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all text-emerald-600 hover:text-emerald-300 border border-transparent';
           }
         } else {
-          if (currentMatchupMode === 'preview') {
+          if (mode === 'preview') {
             previewBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all bg-pink-500 text-white rounded-lg shadow-sm font-fredoka';
             recapBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all text-purple-700 hover:text-pink-700 rounded-lg font-fredoka';
           } else {
@@ -3660,6 +3658,23 @@ export function createLeagueApp(config) {
           }
         }
       }
+    }
+
+    function initMatchupsTab() {
+      const sData = window.LEAGUE_DATA.seasonData[currentMatchupSeason] || {};
+      const defState = getWeeklyMatchupDefaultState({
+        season: currentMatchupSeason,
+        seasonData: sData,
+        weeklyCommentary: window.LEAGUE_DATA.weeklyCommentary,
+        now: new Date(),
+        regularSeasonWeeks: sData.settings?.regularSeasonWeeks || 14,
+        allMatchups: window.LEAGUE_DATA.allMatchups || []
+      });
+      currentMatchupWeek = defState.week;
+      currentMatchupMode = defState.mode;
+
+      populateMatchupSeasonDropdown();
+      updateMatchupModeButtons(currentMatchupMode);
       populateMatchupManagerDropdown();
       renderWeekPills();
       renderMatchupsTab();
@@ -3674,7 +3689,8 @@ export function createLeagueApp(config) {
         seasonData: sData,
         weeklyCommentary: window.LEAGUE_DATA.weeklyCommentary,
         now: new Date(),
-        regularSeasonWeeks: sData.settings?.regularSeasonWeeks || 14
+        regularSeasonWeeks: sData.settings?.regularSeasonWeeks || 14,
+        allMatchups: window.LEAGUE_DATA.allMatchups || []
       });
       currentMatchupWeek = defState.week;
       currentMatchupMode = defState.mode;
@@ -3690,10 +3706,16 @@ export function createLeagueApp(config) {
       const seasonKey = String(currentMatchupSeason);
       const weekKey = String(wk);
       const commEntry = window.LEAGUE_DATA.weeklyCommentary?.[seasonKey]?.[weekKey];
-      const weekGames = (sData?.schedule || sData?.schedule2026 || []).filter(m => (m.weekNumber || m.week) === wk);
+      const scheduleGames = (sData?.schedule || sData?.schedule2026 || []).filter(m => Number(m.weekNumber || m.week) === Number(wk));
+      const weekGames = scheduleGames.length > 0
+        ? scheduleGames
+        : (window.LEAGUE_DATA.allMatchups || []).filter(m =>
+            Number(m.seasonYear || m.year) === Number(currentMatchupSeason) &&
+            Number(m.weekNumber || m.week) === Number(wk)
+          );
       const isCompletedWeek = weekGames.length > 0 && weekGames.some(m => Number(m.homeScore || 0) > 0 || Number(m.awayScore || 0) > 0);
 
-      if (isCompletedWeek) {
+      if (isCompletedWeek || Number(currentMatchupSeason) < 2026) {
         currentMatchupMode = 'recap';
       } else if (commEntry && commEntry.mode) {
         currentMatchupMode = commEntry.mode;
@@ -3705,17 +3727,7 @@ export function createLeagueApp(config) {
 
     function switchMatchupMode(mode) {
       currentMatchupMode = mode;
-      document.querySelectorAll('.matchup-mode-btn').forEach(btn => {
-        btn.className = isCrt
-          ? 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all text-emerald-600 hover:text-emerald-300 border border-transparent'
-          : 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all text-purple-700 hover:text-pink-700 rounded-lg font-fredoka';
-      });
-      const activeBtn = document.getElementById(`matchup-mode-${mode}`);
-      if (activeBtn) {
-        activeBtn.className = isCrt
-          ? 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all bg-emerald-900 text-emerald-300 border border-emerald-500'
-          : 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all bg-pink-500 text-white rounded-lg shadow-sm font-fredoka';
-      }
+      updateMatchupModeButtons(mode);
       renderMatchupsTab();
     }
 
@@ -3967,9 +3979,13 @@ export function createLeagueApp(config) {
 
         let mList = [];
         if (currentMatchupSeason === 2026 && sData && sData.schedule2026) {
-          mList = sData.schedule2026.filter(m => (m.weekNumber || m.week) === currentMatchupWeek);
-        } else {
-          mList = window.LEAGUE_DATA.allMatchups.filter(m => m.seasonYear === currentMatchupSeason && m.weekNumber === currentMatchupWeek);
+          mList = sData.schedule2026.filter(m => Number(m.weekNumber || m.week) === Number(currentMatchupWeek));
+        }
+        if (mList.length === 0) {
+          mList = (window.LEAGUE_DATA.allMatchups || []).filter(m =>
+            Number(m.seasonYear || m.year) === Number(currentMatchupSeason) &&
+            Number(m.weekNumber || m.week) === Number(currentMatchupWeek)
+          );
         }
 
         container.innerHTML = buildWeeklyMatchupsGridHtml({
@@ -4120,8 +4136,8 @@ export function createLeagueApp(config) {
         };
       }
 
-      // Switch to matchups tab
-      switchTab('matchups');
+      // Switch to matchups tab without running default preview init (prevents preview flash & racing lineup re-render)
+      switchTab('matchups', { skipMatchupsInit: true });
 
       // Update Return navigation UI
       updateMatchupReturnUI();
@@ -4129,39 +4145,18 @@ export function createLeagueApp(config) {
       currentMatchupSeason = s;
       currentMatchupWeek = w;
       currentMatchupManager = 'all';
-      const sData = window.LEAGUE_DATA.seasonData[s];
-      const weekGames = (sData?.schedule || sData?.schedule2026 || []).filter(m => (m.weekNumber || m.week) === w);
-      const isCompletedWeek = weekGames.length > 0 && weekGames.some(m => Number(m.homeScore || 0) > 0 || Number(m.awayScore || 0) > 0);
-      currentMatchupMode = isCompletedWeek ? 'recap' : 'preview';
+      // Box score buttons always target completed matchup box scores, so toggle directly to recap mode
+      currentMatchupMode = options.mode || 'recap';
 
-      // Synchronize UI dropdowns & pills
+      // Synchronize UI dropdowns, toggle buttons & pills
+      populateMatchupSeasonDropdown();
       const seasonSelect = document.getElementById('matchup-season-select');
       if (seasonSelect) seasonSelect.value = String(s);
 
       const managerSelect = document.getElementById('matchup-manager-select');
       if (managerSelect) managerSelect.value = 'all';
 
-      const previewBtn = document.getElementById('matchup-mode-preview');
-      const recapBtn = document.getElementById('matchup-mode-recap');
-      if (previewBtn && recapBtn) {
-        if (isCrt) {
-          if (currentMatchupMode === 'preview') {
-            previewBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all bg-emerald-900 text-emerald-300 border border-emerald-500';
-            recapBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all text-emerald-600 hover:text-emerald-300 border border-transparent';
-          } else {
-            recapBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all bg-emerald-900 text-emerald-300 border border-emerald-500';
-            previewBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all text-emerald-600 hover:text-emerald-300 border border-transparent';
-          }
-        } else {
-          if (currentMatchupMode === 'preview') {
-            previewBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all bg-pink-500 text-white rounded-lg shadow-sm font-fredoka';
-            recapBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all text-purple-700 hover:text-pink-700 rounded-lg font-fredoka';
-          } else {
-            recapBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all bg-pink-500 text-white rounded-lg shadow-sm font-fredoka';
-            previewBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all text-purple-700 hover:text-pink-700 rounded-lg font-fredoka';
-          }
-        }
-      }
+      updateMatchupModeButtons(currentMatchupMode);
 
       // Update URL hash with history entry for browser Back button
       if (typeof window !== 'undefined' && window.history) {
@@ -4173,6 +4168,11 @@ export function createLeagueApp(config) {
         } else if (window.history.replaceState) {
           window.history.replaceState(null, null, newHash);
         }
+      }
+
+      // Ensure lineups are loaded before rendering so the Box Score & Best Ball drawer is immediately available
+      if (!leagueLineupsData && config.lineupsPath) {
+        await loadY2KLineups();
       }
 
       // Render the matchups tab
@@ -4198,7 +4198,9 @@ export function createLeagueApp(config) {
         }
 
         if (card) {
-          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (typeof card.scrollIntoView === 'function') {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
           if (isCrt) {
             card.classList.add('ring-4', 'ring-amber-400', 'shadow-[0_0_30px_rgba(245,158,11,0.8)]', 'transition-all', 'duration-500');
             setTimeout(() => {
