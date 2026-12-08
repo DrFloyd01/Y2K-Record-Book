@@ -203,10 +203,63 @@ export function parseYahooMatchupHtml(html, seasonYear = 2026, week = 1, constra
   };
 }
 
+export async function fetchWithRetry(url, options = {}, maxAttempts = 3, baseDelayMs = 500) {
+  let lastError = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(url, options);
+      if (res.ok) return res;
+      lastError = new Error(`HTTP ${res.status} ${res.statusText}`);
+      if (res.status >= 400 && res.status < 500 && res.status !== 429) {
+        throw lastError;
+      }
+    } catch (err) {
+      lastError = err;
+    }
+    if (attempt < maxAttempts) {
+      const delay = baseDelayMs * Math.pow(2, attempt - 1);
+      await new Promise(r => setTimeout(r, delay));
+    }
+  }
+  throw lastError || new Error(`Failed to fetch ${url}`);
+}
+
+/**
+ * Determines which completed weeks need to be scraped from Yahoo.
+ * When skipCompleted is true, weeks that already have all expected matchups
+ * (default 6) with non-empty starters in existingData are skipped, except
+ * the latest completed week which is always refreshed for Tuesday stat corrections.
+ */
+export function selectWeeksToSync(completedWeeks, existingData = [], { targetWeek = null, skipCompleted = false, expectedMatchupsPerWeek = 6 } = {}) {
+  if (targetWeek) return [targetWeek];
+  if (!completedWeeks || completedWeeks.length === 0) return [1];
+  if (!skipCompleted) return completedWeeks;
+
+  const latestCompletedWeek = Math.max(...completedWeeks);
+  const existingByWeek = new Map();
+  (existingData || []).forEach(m => {
+    const wk = Number(m.week);
+    if (!existingByWeek.has(wk)) existingByWeek.set(wk, []);
+    existingByWeek.get(wk).push(m);
+  });
+
+  return completedWeeks.filter(wk => {
+    if (wk === latestCompletedWeek) return true;
+    const wkEntries = existingByWeek.get(wk) || [];
+    if (wkEntries.length < expectedMatchupsPerWeek) return true;
+    const allComplete = wkEntries.every(m =>
+      (m.homeTeam?.starters?.length > 0 && m.awayTeam?.starters?.length > 0) &&
+      ((m.homeTeam?.actualScore || 0) > 0 || (m.awayTeam?.actualScore || 0) > 0)
+    );
+    return !allComplete;
+  });
+}
+
 /**
  * Main ingestion entrypoint
  */
-export async function syncYahooLineups(seasonYear = 2026, targetWeek = null) {
+export async function syncYahooLineups(seasonYear = 2026, targetWeek = null, options = {}) {
+  const { skipCompleted = false } = options;
   const leagueId = Y2K_LEAGUE_IDS[seasonYear] || '501321';
   const lineupsDir = resolve(process.cwd(), 'public/data/lineups');
 
@@ -221,23 +274,40 @@ export async function syncYahooLineups(seasonYear = 2026, targetWeek = null) {
 
   console.log(`📋 Roster Constraints for ${seasonYear}:`, constraints);
 
+  // Load existing lineups file before deciding which weeks to fetch
+  const outputFile = resolve(lineupsDir, `y2k_${seasonYear}_lineups.json`);
+  let existingData = [];
+  if (existsSync(outputFile)) {
+    try {
+      existingData = JSON.parse(readFileSync(outputFile, 'utf8'));
+    } catch {
+      existingData = [];
+    }
+  }
+
   const schedule = sData.schedule || sData.schedule2026 || [];
   const completedWeeks = [...new Set(schedule.filter(m => (m.winner && m.winner !== 'TBD') && (m.homeScore > 0 || m.awayScore > 0)).map(m => m.week || m.weekNumber))].sort((a, b) => a - b);
-  const weeksToSync = targetWeek ? [targetWeek] : (completedWeeks.length > 0 ? completedWeeks : [1]);
-  console.log(`📡 Ingesting Yahoo Lineups for Season ${seasonYear} Weeks: [${weeksToSync.join(', ')}] (League: ${leagueId})...`);
+  const expectedPerWeek = Math.floor((sData.settings?.teamCount || 12) / 2);
+  const weeksToSync = selectWeeksToSync(completedWeeks, existingData, {
+    targetWeek,
+    skipCompleted,
+    expectedMatchupsPerWeek: expectedPerWeek
+  });
+  console.log(`📡 Ingesting Yahoo Lineups for Season ${seasonYear} Weeks: [${weeksToSync.join(', ')}] (League: ${leagueId}${skipCompleted ? ', --skip-completed' : ''})...`);
 
   const newMatchups = [];
+  const failedBoxScores = [];
   for (const w of weeksToSync) {
     const overviewUrl = `https://football.fantasysports.yahoo.com/f1/${leagueId}?matchup_week=${w}&module=matchups&lhst=matchups`;
-    const overviewRes = await fetch(overviewUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-      }
-    });
-
-    if (overviewRes.status !== 200) {
-      console.warn(`⚠️ HTTP ${overviewRes.status} fetching overview for week ${w}`);
-      continue;
+    let overviewRes;
+    try {
+      overviewRes = await fetchWithRetry(overviewUrl, {
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+        }
+      });
+    } catch (err) {
+      throw new Error(`Failed to fetch Yahoo matchup overview for Week ${w}: ${err.message}`);
     }
 
     const overviewHtml = await overviewRes.text();
@@ -247,32 +317,27 @@ export async function syncYahooLineups(seasonYear = 2026, targetWeek = null) {
     for (const item of listItems) {
       const matchupUrl = `https://football.fantasysports.yahoo.com${item[1]}`;
       console.log(`• Fetching box score: ${matchupUrl}`);
-      const mRes = await fetch(matchupUrl, {
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
-        }
-      });
-
-      if (mRes.status === 200) {
+      try {
+        const mRes = await fetchWithRetry(matchupUrl, {
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+          }
+        });
         const mHtml = await mRes.text();
         const parsed = parseYahooMatchupHtml(mHtml, seasonYear, w, constraints);
         if (parsed) {
           newMatchups.push(parsed);
           console.log(`  ✅ Ingested: ${parsed.homeTeam.ownerName} (${parsed.homeTeam.actualScore}) vs ${parsed.awayTeam.ownerName} (${parsed.awayTeam.actualScore})`);
         }
+      } catch (err) {
+        console.error(`  ❌ Failed to fetch box score ${matchupUrl} after retries: ${err.message}`);
+        failedBoxScores.push({ week: w, url: matchupUrl, error: err.message });
       }
     }
   }
 
-  // Load existing lineups file for 2026
-  const outputFile = resolve(lineupsDir, `y2k_${seasonYear}_lineups.json`);
-  let existingData = [];
-  if (existsSync(outputFile)) {
-    try {
-      existingData = JSON.parse(readFileSync(outputFile, 'utf8'));
-    } catch {
-      existingData = [];
-    }
+  if (failedBoxScores.length > 0) {
+    throw new Error(`Failed to ingest ${failedBoxScores.length} Yahoo box score(s): ${failedBoxScores.map(f => `W${f.week} (${f.error})`).join(', ')}`);
   }
 
   // Merge newly parsed matchups into existing
@@ -321,11 +386,13 @@ export async function syncYahooLineups(seasonYear = 2026, targetWeek = null) {
   writeFileSync(masterFile, JSON.stringify(masterData, null, 2), 'utf8');
   console.log(`💾 Synced into master ${masterFile}`);
 
-  // Update coaching efficiencies & D'Oh in leagueData.json standings for season 2026
+  // Update coaching efficiencies & D'Oh in leagueData.json standings for regular-season weeks only
   if (leagueData.seasonData[String(seasonYear)]?.standings) {
     const standings = leagueData.seasonData[String(seasonYear)].standings;
+    const regWeeks = sData.settings?.regularSeasonWeeks || 14;
     const ownerTotals = {};
     existingData.forEach(m => {
+      if (Number(m.week) > regWeeks) return;
       [m.homeTeam, m.awayTeam].forEach(t => {
         if (!ownerTotals[t.ownerName]) {
           ownerTotals[t.ownerName] = {
@@ -369,7 +436,13 @@ export async function syncYahooLineups(seasonYear = 2026, targetWeek = null) {
 }
 
 if (process.argv[1] && process.argv[1].endsWith('sync_yahoo_lineups.js')) {
-  const yr = parseInt(process.argv[2] || '2026', 10);
-  const wk = process.argv[3] ? parseInt(process.argv[3], 10) : null;
-  syncYahooLineups(yr, wk);
+  const args = process.argv.slice(2);
+  const skipCompleted = args.includes('--skip-completed');
+  const positional = args.filter(a => !a.startsWith('--'));
+  const yr = parseInt(positional[0] || '2026', 10);
+  const wk = positional[1] ? parseInt(positional[1], 10) : null;
+  syncYahooLineups(yr, wk, { skipCompleted }).catch(err => {
+    console.error(`❌ Yahoo Lineup Sync Error: ${err.message}`);
+    process.exit(1);
+  });
 }

@@ -2,8 +2,9 @@ name: Weekly Fantasy Record Books Sync
 
 on:
   schedule:
-    # Runs every Tuesday at 11:00 UTC (4:00 AM PT / 7:00 AM ET) after Monday Night Football
-    - cron: '0 11 * * 2'
+    # Runs every Tuesday at 12:23 UTC (4:23 AM PT / 7:23 AM ET) after Monday Night Football & overnight rollover
+    # Off-minute schedule reduces GitHub Actions top-of-the-hour cron queue lag
+    - cron: '23 12 * * 2'
   workflow_dispatch: # Allows manual trigger from GitHub Actions UI
 
 permissions:
@@ -41,7 +42,7 @@ jobs:
         run: node scripts/sync_yahoo_direct.js
 
       - name: 3. Sync Yahoo Y2K Matchup Lineups & Managerial Metrics
-        run: node scripts/sync_yahoo_lineups.js 2026
+        run: node scripts/sync_yahoo_lineups.js 2026 --skip-completed
 
       - name: 4. Sync ESPN Pride Guys Lineups & Managerial Metrics
         env:
@@ -69,11 +70,12 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          
+
           if [ -n "$(git status --porcelain public/data/ docs/ index.html)" ]; then
             git add public/data/ docs/ index.html
             git commit -m "chore(sync): Auto-sync weekly scores, evaluate bounties & generate commentary drafts"
-            git push
+            git pull --rebase --autostash origin main
+            git push origin HEAD:main
             echo "✅ New scores, bounty results, and commentary drafts committed and pushed to main!"
           else
             echo "ℹ️ No changes detected across datasets and drafts."
