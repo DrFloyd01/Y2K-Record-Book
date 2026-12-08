@@ -12,6 +12,7 @@
 import { readFileSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
 import { syncH2HDataAndStreaks } from '../src/analytics/h2h.js';
+import { classifyY2kPlayoffMatchups } from '../src/analytics/playoffs.js';
 
 
 // Canonical Y2K Team to Owner Mapping
@@ -214,40 +215,49 @@ export async function fetchWeekMatchups(leagueId, week, currentWeek = null) {
   return matchups;
 }
 
-export async function syncYahooLeague(leagueId = '501321', totalWeeks = 14) {
+export async function syncYahooLeague(leagueId = '501321', totalWeeks = 17, regularSeasonWeeks = 14) {
   console.log(`\n===============================================================`);
-  console.log(`🟣 Yahoo Direct Sync: Fetching Season 2026 Schedule (League ${leagueId})`);
+  console.log(`🟣 Yahoo Direct Sync: Fetching Season 2026 Schedule & Playoffs (League ${leagueId})`);
   console.log(`===============================================================`);
 
   const currentWeek = await fetchCurrentWeek(leagueId);
   console.log(`📡 Detected Current Yahoo Matchup Period: Week ${currentWeek}`);
 
   const allWeeksMatchups = [];
+  const rawPlayoffMatchups = [];
   const weeklyScoresMap = {}; // { week: [ { owner, team, score, oppOwner, oppScore, won } ] }
 
   for (let wk = 1; wk <= totalWeeks; wk++) {
+    // Don't bother scraping future playoff weeks before playoffs begin
+    if (wk > regularSeasonWeeks && currentWeek <= regularSeasonWeeks) {
+      continue;
+    }
     try {
       const wkMatchups = await fetchWeekMatchups(leagueId, wk, currentWeek);
       console.log(`• Week ${wk.toString().padStart(2, '0')}: Fetched ${wkMatchups.length} matchups.`);
-      allWeeksMatchups.push(...wkMatchups);
+      if (wk <= regularSeasonWeeks) {
+        allWeeksMatchups.push(...wkMatchups);
 
-      // Detect completed games in this week (only if week < currentWeek or all matchups are final)
-      const isWeekCompleted = (currentWeek !== null && wk < currentWeek) || (wkMatchups.length > 0 && wkMatchups.every(m => m.winner !== 'TBD' && (m.homeScore > 0 || m.awayScore > 0)));
-      if (isWeekCompleted) {
-        weeklyScoresMap[wk] = [];
-        wkMatchups.forEach(m => {
-          weeklyScoresMap[wk].push(
-            { owner: m.homeOwner, team: m.homeTeam, score: m.homeScore, oppOwner: m.awayOwner, oppScore: m.awayScore, won: m.homeScore > m.awayScore },
-            { owner: m.awayOwner, team: m.awayTeam, score: m.awayScore, oppOwner: m.homeOwner, oppScore: m.homeScore, won: m.awayScore > m.homeScore }
-          );
-        });
+        // Detect completed regular-season games in this week
+        const isWeekCompleted = (currentWeek !== null && wk < currentWeek) || (wkMatchups.length > 0 && wkMatchups.every(m => m.winner !== 'TBD' && (m.homeScore > 0 || m.awayScore > 0)));
+        if (isWeekCompleted) {
+          weeklyScoresMap[wk] = [];
+          wkMatchups.forEach(m => {
+            weeklyScoresMap[wk].push(
+              { owner: m.homeOwner, team: m.homeTeam, score: m.homeScore, oppOwner: m.awayOwner, oppScore: m.awayScore, won: m.homeScore > m.awayScore },
+              { owner: m.awayOwner, team: m.awayTeam, score: m.awayScore, oppOwner: m.homeOwner, oppScore: m.homeScore, won: m.awayScore > m.homeScore }
+            );
+          });
+        }
+      } else {
+        rawPlayoffMatchups.push(...wkMatchups);
       }
     } catch (err) {
       console.error(`❌ Error fetching Week ${wk}: ${err.message}`);
     }
   }
 
-  console.log(`\n✅ Total 2026 Matchups Fetched: ${allWeeksMatchups.length} games across ${totalWeeks} weeks.`);
+  console.log(`\n✅ Total 2026 Regular Season Matchups Fetched: ${allWeeksMatchups.length} games across ${regularSeasonWeeks} weeks (${rawPlayoffMatchups.length} raw postseason games).`);
 
   // Load leagueData.json
   const dataPath = resolve(process.cwd(), 'public/data/leagueData.json');
@@ -269,7 +279,7 @@ export async function syncYahooLeague(leagueId = '501321', totalWeeks = 14) {
   // Update 2026 seasonData
   if (!leagueData.seasonData['2026']) {
     leagueData.seasonData['2026'] = {
-      settings: { seasonYear: 2026, teamCount: 12, playoffTeamCount: 6, firstWeek: 1, lastWeek: 17, regularSeasonWeeks: 14 },
+      settings: { seasonYear: 2026, teamCount: 12, playoffTeamCount: 7, firstWeek: 1, lastWeek: 17, regularSeasonWeeks: 14 },
       standings: [],
       preSeasonStandings: [],
       weeklyScores: [],
@@ -282,6 +292,9 @@ export async function syncYahooLeague(leagueId = '501321', totalWeeks = 14) {
       playoffMatchups: [],
       draftPicks: []
     };
+  }
+  if (leagueData.seasonData['2026'].settings) {
+    leagueData.seasonData['2026'].settings.playoffTeamCount = 7;
   }
 
   // Preserve preSeasonStandings if already populated in leagueData
@@ -296,7 +309,7 @@ export async function syncYahooLeague(leagueId = '501321', totalWeeks = 14) {
     }
   }
 
-  // Attach full schedule to 2026 (both schedule and schedule2026)
+  // Attach full regular-season schedule to 2026 (both schedule and schedule2026)
   const formattedSchedule = allWeeksMatchups.map(m => ({
     week: m.week,
     weekNumber: m.week,
@@ -318,7 +331,7 @@ export async function syncYahooLeague(leagueId = '501321', totalWeeks = 14) {
   leagueData.seasonData['2026'].schedule = formattedSchedule;
   leagueData.seasonData['2026'].schedule2026 = formattedSchedule;
 
-  // Update completed games in allMatchups
+  // Update completed regular-season games in allMatchups
   let completedCount = 0;
   allWeeksMatchups.forEach(m => {
     if (m.winner !== 'TBD' && (m.homeScore > 0 || m.awayScore > 0)) {
@@ -651,17 +664,56 @@ export async function syncYahooLeague(leagueId = '501321', totalWeeks = 14) {
       leagueData.teams = leagueData.teams.filter(t => t.seasonsActive.length > 0);
     }
 
+    // Classify & persist 7-team playoff bracket matchups (Weeks 15–17, #1 seed bye)
+    if (rawPlayoffMatchups.length > 0) {
+      const { playoffMatchups, championship } = classifyY2kPlayoffMatchups({
+        rawMatchups: rawPlayoffMatchups,
+        standings: standingsList,
+        seasonYear: 2026,
+        regularSeasonWeeks,
+        playoffTeamCount: leagueData.seasonData['2026'].settings?.playoffTeamCount || 7
+      });
+
+      if (playoffMatchups.length > 0) {
+        leagueData.seasonData['2026'].playoffMatchups = playoffMatchups;
+        playoffMatchups.forEach(pm => {
+          const existingIdx = leagueData.allMatchups.findIndex(
+            gm => (gm.seasonYear === 2026 || gm.year === 2026) &&
+                  (gm.weekNumber === pm.week || gm.week === pm.week) &&
+                  ((gm.homeOwner === pm.homeOwner && gm.awayOwner === pm.awayOwner) ||
+                   (gm.homeOwner === pm.awayOwner && gm.awayOwner === pm.homeOwner))
+          );
+          if (existingIdx >= 0) {
+            leagueData.allMatchups[existingIdx] = pm;
+          } else {
+            leagueData.allMatchups.push(pm);
+          }
+        });
+        console.log(`🏆 Synced ${playoffMatchups.length} Y2K 2026 playoff matchup(s) into playoffMatchups & allMatchups!`);
+      }
+
+      if (championship && Array.isArray(leagueData.championships)) {
+        const champIdx = leagueData.championships.findIndex(c => Number(c.seasonYear) === 2026);
+        if (champIdx >= 0) {
+          leagueData.championships[champIdx] = championship;
+        } else {
+          leagueData.championships.push(championship);
+        }
+        console.log(`👑 Updated 2026 Y2K Championship Podium: ${championship.firstOwner} (${championship.firstTeam})`);
+      }
+    }
+
     // Sync H2H matrix and win streaks from allMatchups
     syncH2HDataAndStreaks(leagueData, false);
   }
 
   writeFileSync(dataPath, JSON.stringify(leagueData, null, 2), 'utf8');
-  console.log(`🎉 Successfully saved 2026 schedule (${allWeeksMatchups.length} matchups, ${completedCount} completed) to public/data/leagueData.json!`);
+  console.log(`🎉 Successfully saved 2026 schedule (${allWeeksMatchups.length} regular-season matchups, ${completedCount} completed) to public/data/leagueData.json!`);
 }
 
 // Run if called directly
 if (process.argv[1]?.endsWith('sync_yahoo_direct.js')) {
-  syncYahooLeague('501321', 14).catch(err => {
+  syncYahooLeague('501321', 17, 14).catch(err => {
     console.error(`❌ Yahoo Direct Sync Error: ${err.message}`);
     process.exit(1);
   });

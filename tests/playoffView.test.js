@@ -92,4 +92,29 @@ describe('Playoff View Component', () => {
     expect(html).toContain('CONSOLATION LADDER &amp; DRAFT ORDER TOURNAMENT');
     expect(html).toContain('FINAL LADDER PLACEMENT');
   });
+
+  it('should render 12-team Pride Guys Consolation Ladder with draft picks #1 through #6', () => {
+    const ladder12Matchups = [
+      { seasonYear: 2026, weekNumber: 15, stage: 'Consolation Ladder', homeOwner: 'Aidan', homeTeam: "Aidan's Last Dance", homeSeed: 7, homeScore: 115, awayOwner: 'Brendan', awayTeam: 'Stroking my penix', awaySeed: 8, awayScore: 104 },
+      { seasonYear: 2026, weekNumber: 15, stage: 'Consolation Ladder', homeOwner: 'Michael', homeTeam: 'CTESPN', homeSeed: 9, homeScore: 109, awayOwner: 'Andrew', awayTeam: 'L Central', awaySeed: 10, awayScore: 98 },
+      { seasonYear: 2026, weekNumber: 15, stage: 'Consolation Ladder', homeOwner: 'Sean', homeTeam: 'Milkshake Baddies', homeSeed: 11, homeScore: 122, awayOwner: 'Phil', awayTeam: 'Joey Chestnuts', awaySeed: 12, awayScore: 95 },
+      { seasonYear: 2026, weekNumber: 17, stage: 'Consolation Ladder', homeOwner: 'Aidan', homeTeam: "Aidan's Last Dance", homeSeed: 7, homeScore: 128, awayOwner: 'Sean', awayTeam: 'Milkshake Baddies', awaySeed: 11, awayScore: 114 },
+      { seasonYear: 2026, weekNumber: 17, stage: 'Consolation Ladder', homeOwner: 'Michael', homeTeam: 'CTESPN', homeSeed: 9, homeScore: 110, awayOwner: 'Brendan', awayTeam: 'Stroking my penix', awaySeed: 8, awayScore: 102 },
+      { seasonYear: 2026, weekNumber: 17, stage: 'Consolation Ladder', homeOwner: 'Andrew', homeTeam: 'L Central', homeSeed: 10, homeScore: 104, awayOwner: 'Phil', awayTeam: 'Joey Chestnuts', awaySeed: 12, awayScore: 91 }
+    ];
+
+    const html = buildPlayoffBracketHtml({
+      season: 2026,
+      playoffMatchups: ladder12Matchups,
+      championship: null,
+      theme: PRIDE_THEME
+    });
+
+    expect(html).toContain('draft slots #1–#6');
+    expect(html).toContain('7v8, 9v10 &amp; 11v12'.replace('&amp;', '&'));
+    expect(html).toContain('Pick #5');
+    expect(html).toContain('Pick #6');
+    expect(html).toContain('11TH / 12TH PLACE (DRAFT PICK #5 vs #6)');
+  });
 });
+
