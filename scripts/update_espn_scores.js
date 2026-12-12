@@ -10,6 +10,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
 import { syncH2HDataAndStreaks } from '../src/analytics/h2h.js';
+import { classifyPridePlayoffMatchups } from '../src/analytics/playoffs.js';
 
 
 // Load .env if present
@@ -118,15 +119,18 @@ async function updateEspnScores() {
     };
   });
 
-  // Check completed matchups
+  // Check completed matchups (Regular Season Weeks 1–14 + Playoffs/Consolation Weeks 15–17)
+  const regularSeasonWeeks = data.settings?.scheduleSettings?.matchupPeriodCount || 14;
+  const lastPlayoffWeek = regularSeasonWeeks + 3;
   const rawSchedule = data.schedule || [];
   let completedGameCount = 0;
   const updatedSchedule = [];
+  const rawPlayoffGames = [];
   const weeklyScoresMap = {}; // { week: [ { owner, team, score, oppOwner, oppScore, won } ] }
 
   rawSchedule.forEach(m => {
     const week = m.matchupPeriodId;
-    if (week && week <= 14) {
+    if (week && week <= regularSeasonWeeks) {
       const homeInfo = teamMap[m.home?.teamId] || { teamName: 'TBD', ownerName: 'TBD' };
       const awayInfo = teamMap[m.away?.teamId] || { teamName: 'TBD', ownerName: 'TBD' };
       const hScore = m.home?.totalPoints || 0.0;
@@ -179,6 +183,28 @@ async function updateEspnScores() {
           winner: 'TBD',
           margin: 0.0,
           isPlayoff: false
+        });
+      }
+    } else if (week && week > regularSeasonWeeks && week <= lastPlayoffWeek && m.home && m.away) {
+      const homeInfo = teamMap[m.home?.teamId] || { teamName: 'TBD', ownerName: 'TBD' };
+      const awayInfo = teamMap[m.away?.teamId] || { teamName: 'TBD', ownerName: 'TBD' };
+      const hScore = m.home?.totalPoints || 0.0;
+      const aScore = m.away?.totalPoints || 0.0;
+      const isCompleted = (hScore > 0 || aScore > 0) && (m.winner !== 'UNDECIDED' || week < currentWeek);
+      if (isCompleted) {
+        rawPlayoffGames.push({
+          week,
+          weekNumber: week,
+          seasonYear,
+          year: seasonYear,
+          matchupId: m.id,
+          homeTeam: homeInfo.teamName,
+          homeOwner: homeInfo.ownerName,
+          homeScore: hScore,
+          awayTeam: awayInfo.teamName,
+          awayOwner: awayInfo.ownerName,
+          awayScore: aScore,
+          playoffTierType: m.playoffTierType || ''
         });
       }
     }
@@ -480,6 +506,48 @@ async function updateEspnScores() {
           st.teamName = cur.teamName;
         }
       });
+    }
+
+    // Classify & persist Pride Guys 6-team playoff bracket + Consolation Ladder (Weeks 15–17)
+    if (rawPlayoffGames.length > 0) {
+      const playoffTeamCount = data.settings?.scheduleSettings?.playoffTeamCount || prideData.seasonData[seasonYear.toString()]?.settings?.playoffTeamCount || 6;
+      const { playoffMatchups, championship } = classifyPridePlayoffMatchups({
+        rawMatchups: rawPlayoffGames,
+        standings: standingsList,
+        seasonYear,
+        regularSeasonWeeks,
+        playoffTeamCount
+      });
+
+      if (playoffMatchups.length > 0) {
+        prideData.seasonData[seasonYear.toString()].playoffMatchups = playoffMatchups;
+        if (prideData.allMatchups && Array.isArray(prideData.allMatchups)) {
+          playoffMatchups.forEach(pm => {
+            const existingIdx = prideData.allMatchups.findIndex(am =>
+              (am.seasonYear || am.year) === seasonYear &&
+              (am.weekNumber || am.week) === pm.week &&
+              ((am.homeOwner === pm.homeOwner && am.awayOwner === pm.awayOwner) ||
+               (am.homeOwner === pm.awayOwner && am.awayOwner === pm.homeOwner))
+            );
+            if (existingIdx >= 0) {
+              prideData.allMatchups[existingIdx] = pm;
+            } else {
+              prideData.allMatchups.push(pm);
+            }
+          });
+        }
+        console.log(`🏆 Synced ${playoffMatchups.length} Pride Guys ${seasonYear} playoff & consolation matchup(s)!`);
+      }
+
+      if (championship && Array.isArray(prideData.championships)) {
+        const champIdx = prideData.championships.findIndex(c => Number(c.seasonYear) === seasonYear);
+        if (champIdx >= 0) {
+          prideData.championships[champIdx] = championship;
+        } else {
+          prideData.championships.push(championship);
+        }
+        console.log(`👑 Updated ${seasonYear} Pride Guys Championship Podium: ${championship.firstOwner} (${championship.firstTeam})`);
+      }
     }
 
     // Sync H2H matrix and win streaks from allMatchups

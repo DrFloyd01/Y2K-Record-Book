@@ -121,7 +121,10 @@ async function ingestSeasonLineups(seasonYear, leagueId, s2, swid) {
 
   const metaData = await metaRes.json();
   const currentWeek = metaData.status?.currentMatchupPeriod || metaData.scoringPeriodId || totalWeeks + 1;
-  const maxCompletedWeek = seasonYear === 2026 ? Math.min(totalWeeks, currentWeek - 1) : totalWeeks;
+  const seasonConcluded = metaData.status?.isActive === false || currentWeek > totalWeeks;
+  const maxCompletedWeek = (seasonYear === 2026 && !seasonConcluded)
+    ? Math.min(totalWeeks, currentWeek - 1)
+    : totalWeeks;
   const memberMap = {};
   metaData.members?.forEach(m => {
     const rawName = `${m.firstName} ${m.lastName}`.trim();

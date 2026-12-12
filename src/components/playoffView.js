@@ -25,31 +25,35 @@ export function buildConsolationLadderHtml({ season, consolationMatchups = [], s
   const finalWk = allWeeks[allWeeks.length - 1];
   const finalMatchups = consByWk[finalWk] || [];
 
-  // Standings ranking: 7th, 8th, 9th, 10th
+  // Determine consolation team count dynamically (4 teams / 2 games in 10-team leagues, 6 teams / 3 games in 12-team leagues)
+  const maxGamesPerWeek = Math.max(...allWeeks.map(wk => (consByWk[wk] || []).length), 0);
+  const consTeamCount = Math.max(finalMatchups.length * 2, maxGamesPerWeek * 2, 4);
+  const maxDraftPick = consTeamCount;
+
+  // Standings ranking: 7th..10th (10-team) or 7th..12th (12-team)
   const ladderPlacements = [];
   if (finalMatchups.length >= 2) {
-    // Game 1 is Upper Rung (7th vs 8th Place)
-    // Game 2 is Lower Rung (9th vs 10th Place)
-    const mUpper = finalMatchups[0];
-    const mLower = finalMatchups[1];
+    finalMatchups.forEach((mGame, idx) => {
+      const winner = mGame.homeScore > mGame.awayScore ? mGame.homeOwner : mGame.awayOwner;
+      const winnerTeam = mGame.homeScore > mGame.awayScore ? mGame.homeTeam : mGame.awayTeam;
+      const loser = mGame.homeScore > mGame.awayScore ? mGame.awayOwner : mGame.homeOwner;
+      const loserTeam = mGame.homeScore > mGame.awayScore ? mGame.awayTeam : mGame.homeTeam;
 
-    const upperWinner = mUpper.homeScore > mUpper.awayScore ? mUpper.homeOwner : mUpper.awayOwner;
-    const upperWinnerTeam = mUpper.homeScore > mUpper.awayScore ? mUpper.homeTeam : mUpper.awayTeam;
-    const upperLoser = mUpper.homeScore > mUpper.awayScore ? mUpper.awayOwner : mUpper.homeOwner;
-    const upperLoserTeam = mUpper.homeScore > mUpper.awayScore ? mUpper.awayTeam : mUpper.homeTeam;
+      const winRank = 7 + idx * 2;
+      const loseRank = 8 + idx * 2;
+      const winPick = 1 + idx * 2;
+      const losePick = 2 + idx * 2;
 
-    const lowerWinner = mLower.homeScore > mLower.awayScore ? mLower.homeOwner : mLower.awayOwner;
-    const lowerWinnerTeam = mLower.homeScore > mLower.awayScore ? mLower.homeTeam : mLower.awayTeam;
-    const lowerLoser = mLower.homeScore > mLower.awayScore ? mLower.awayOwner : mLower.homeOwner;
-    const lowerLoserTeam = mLower.homeScore > mLower.awayScore ? mLower.awayTeam : mLower.homeTeam;
+      const winLabel = winRank === 7 ? '7th Place (Ladder Champ)' : `${winRank}th Place`;
+      const loseLabel = loseRank === 8 ? '8th Place (Ladder Runner-Up)' : `${loseRank}th Place`;
 
-    ladderPlacements.push({ rank: 7, draftPick: 1, owner: upperWinner, team: upperWinnerTeam, label: '7th Place (Ladder Champ)' });
-    ladderPlacements.push({ rank: 8, draftPick: 2, owner: upperLoser, team: upperLoserTeam, label: '8th Place (Ladder Runner-Up)' });
-    ladderPlacements.push({ rank: 9, draftPick: 3, owner: lowerWinner, team: lowerWinnerTeam, label: '9th Place' });
-    ladderPlacements.push({ rank: 10, draftPick: 4, owner: lowerLoser, team: lowerLoserTeam, label: '10th Place' });
+      ladderPlacements.push({ rank: winRank, draftPick: winPick, owner: winner, team: winnerTeam, label: winLabel });
+      ladderPlacements.push({ rank: loseRank, draftPick: losePick, owner: loser, team: loserTeam, label: loseLabel });
+    });
   } else {
     // Fallback to season standings
-    const sStandings = standings.filter(s => s.rank >= 7 && s.rank <= 10).sort((a, b) => a.rank - b.rank);
+    const maxRank = 6 + consTeamCount;
+    const sStandings = standings.filter(s => s.rank >= 7 && s.rank <= maxRank).sort((a, b) => a.rank - b.rank);
     sStandings.forEach((s, idx) => {
       ladderPlacements.push({ rank: s.rank, draftPick: idx + 1, owner: s.ownerName, team: s.teamName, label: `${s.rank}th Place` });
     });
@@ -91,23 +95,31 @@ export function buildConsolationLadderHtml({ season, consolationMatchups = [], s
     let wkListHtml = '';
     const isFinalWk = wIdx === allWeeks.length - 1;
     const isFirstWk = wIdx === 0;
+    const wkGames = consByWk[wk] || [];
 
     const wkLabel = formatPlayoffWeek(season, wk, 'Consolation', isPride);
+    const rungSummary = wkGames.length >= 3 ? '7v8, 9v10 & 11v12' : '7v8 & 9v10';
     let wkTitle = `${wkLabel} LADDER MATCHUPS`;
-    if (isFirstWk) wkTitle = `${wkLabel}: OPENING RUNGS (7v8 & 9v10)`;
-    else if (isFinalWk) wkTitle = `${wkLabel}: LADDER FINALS (7v8 & 9v10)`;
+    if (isFirstWk) wkTitle = `${wkLabel}: OPENING RUNGS (${rungSummary})`;
+    else if (isFinalWk) wkTitle = `${wkLabel}: LADDER FINALS (${rungSummary})`;
     else wkTitle = `${wkLabel}: PROMOTION / RELEGATION`;
 
-    consByWk[wk].forEach((m, gIdx) => {
+    wkGames.forEach((m, gIdx) => {
       const isHomeWin = m.homeScore > m.awayScore;
       const isAwayWin = m.awayScore > m.homeScore;
+      const rankHi = 7 + gIdx * 2;
+      const rankLo = 8 + gIdx * 2;
+      const pickHi = 1 + gIdx * 2;
+      const pickLo = 2 + gIdx * 2;
       let rungLabel = '';
       if (isFinalWk) {
-        rungLabel = gIdx === 0 ? '🏆 7TH / 8TH PLACE (DRAFT PICK #1 vs #2)' : '🥉 9TH / 10TH PLACE (DRAFT PICK #3 vs #4)';
+        const icon = gIdx === 0 ? '🏆' : (gIdx === 1 ? '🥉' : '🪜');
+        rungLabel = `${icon} ${rankHi}TH / ${rankLo}TH PLACE (DRAFT PICK #${pickHi} vs #${pickLo})`;
       } else if (isFirstWk) {
-        rungLabel = gIdx === 0 ? '🔝 UPPER RUNG (#7 vs #8)' : '🪜 LOWER RUNG (#9 vs #10)';
+        const prefix = gIdx === 0 ? '🔝 UPPER RUNG' : (gIdx === 1 && wkGames.length >= 3 ? '⚖️ MIDDLE RUNG' : '🪜 LOWER RUNG');
+        rungLabel = `${prefix} (#${rankHi} vs #${rankLo})`;
       } else {
-        rungLabel = gIdx === 0 ? '🔝 UPPER MATCHUP (PROMOTION)' : '🪜 LOWER MATCHUP';
+        rungLabel = gIdx === 0 ? '🔝 UPPER MATCHUP (PROMOTION)' : (gIdx === 1 && wkGames.length >= 3 ? '⚖️ MIDDLE MATCHUP' : '🪜 LOWER MATCHUP');
       }
 
       const homeCardHighlight = isCrt
@@ -153,7 +165,7 @@ export function buildConsolationLadderHtml({ season, consolationMatchups = [], s
     <div class="crt-box p-4 rounded-2xl mb-6 ${isCrt ? 'border-emerald-700 bg-black/90' : 'border-2 border-pink-300 bg-white shadow-md'}">
       <h3 class="text-sm font-bold ${isCrt ? 'text-emerald-400 border-emerald-800' : 'text-pink-700 border-pink-200'} border-b pb-2 mb-3 flex flex-wrap items-center justify-between gap-2">
         <span class="${isCrt ? 'font-mono font-black' : 'font-fredoka text-base'}">🪜 CONSOLATION LADDER &amp; DRAFT ORDER TOURNAMENT</span>
-        <span class="text-xs ${isCrt ? 'text-emerald-600' : 'text-purple-800/80'} font-normal">Ladder Format: Final week placement determines draft slots #1–#4</span>
+        <span class="text-xs ${isCrt ? 'text-emerald-600' : 'text-purple-800/80'} font-normal">Ladder Format: Final week placement determines draft slots #1–#${maxDraftPick}</span>
       </h3>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">

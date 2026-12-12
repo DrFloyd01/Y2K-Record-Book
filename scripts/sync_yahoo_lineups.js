@@ -196,7 +196,7 @@ export function parseYahooMatchupHtml(html, seasonYear = 2026, week = 1, constra
   return {
     seasonYear: seasonYear,
     week: week,
-    isPlayoff: false,
+    isPlayoff: Number(week) > 14,
     homeTeam: t1,
     awayTeam: t2,
     margin: Number(Math.abs(t1.actualScore - t2.actualScore).toFixed(2))
@@ -227,10 +227,11 @@ export async function fetchWithRetry(url, options = {}, maxAttempts = 3, baseDel
 /**
  * Determines which completed weeks need to be scraped from Yahoo.
  * When skipCompleted is true, weeks that already have all expected matchups
- * (default 6) with non-empty starters in existingData are skipped, except
- * the latest completed week which is always refreshed for Tuesday stat corrections.
+ * (default 6 in regular season, >=2 in playoffs) with non-empty starters in
+ * existingData are skipped, except the latest completed week which is always
+ * refreshed for Tuesday stat corrections.
  */
-export function selectWeeksToSync(completedWeeks, existingData = [], { targetWeek = null, skipCompleted = false, expectedMatchupsPerWeek = 6 } = {}) {
+export function selectWeeksToSync(completedWeeks, existingData = [], { targetWeek = null, skipCompleted = false, expectedMatchupsPerWeek = 6, regularSeasonWeeks = 14 } = {}) {
   if (targetWeek) return [targetWeek];
   if (!completedWeeks || completedWeeks.length === 0) return [1];
   if (!skipCompleted) return completedWeeks;
@@ -246,7 +247,8 @@ export function selectWeeksToSync(completedWeeks, existingData = [], { targetWee
   return completedWeeks.filter(wk => {
     if (wk === latestCompletedWeek) return true;
     const wkEntries = existingByWeek.get(wk) || [];
-    if (wkEntries.length < expectedMatchupsPerWeek) return true;
+    const minExpected = wk > regularSeasonWeeks ? 2 : expectedMatchupsPerWeek;
+    if (wkEntries.length < minExpected) return true;
     const allComplete = wkEntries.every(m =>
       (m.homeTeam?.starters?.length > 0 && m.awayTeam?.starters?.length > 0) &&
       ((m.homeTeam?.actualScore || 0) > 0 || (m.awayTeam?.actualScore || 0) > 0)
@@ -285,13 +287,21 @@ export async function syncYahooLineups(seasonYear = 2026, targetWeek = null, opt
     }
   }
 
+  const regWeeks = sData.settings?.regularSeasonWeeks || 14;
   const schedule = sData.schedule || sData.schedule2026 || [];
-  const completedWeeks = [...new Set(schedule.filter(m => (m.winner && m.winner !== 'TBD') && (m.homeScore > 0 || m.awayScore > 0)).map(m => m.week || m.weekNumber))].sort((a, b) => a - b);
+  const playoffSchedule = sData.playoffMatchups || [];
+  const allScheduled = [...schedule, ...playoffSchedule];
+  const completedWeeks = [...new Set(
+    allScheduled
+      .filter(m => (m.winner && m.winner !== 'TBD') && (m.homeScore > 0 || m.awayScore > 0))
+      .map(m => Number(m.week || m.weekNumber))
+  )].sort((a, b) => a - b);
   const expectedPerWeek = Math.floor((sData.settings?.teamCount || 12) / 2);
   const weeksToSync = selectWeeksToSync(completedWeeks, existingData, {
     targetWeek,
     skipCompleted,
-    expectedMatchupsPerWeek: expectedPerWeek
+    expectedMatchupsPerWeek: expectedPerWeek,
+    regularSeasonWeeks: regWeeks
   });
   console.log(`📡 Ingesting Yahoo Lineups for Season ${seasonYear} Weeks: [${weeksToSync.join(', ')}] (League: ${leagueId}${skipCompleted ? ', --skip-completed' : ''})...`);
 
