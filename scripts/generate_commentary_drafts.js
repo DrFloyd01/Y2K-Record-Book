@@ -345,6 +345,7 @@ export function generateY2kDrafts() {
   const w8PreviewPath = resolve(process.cwd(), 'docs/Y2K_2026_WEEK_8_PREVIEW.md');
   const w8RecapPath = resolve(process.cwd(), 'docs/Y2K_2026_WEEK_8_RECAP.md');
   const w9PreviewPath = resolve(process.cwd(), 'docs/Y2K_2026_WEEK_9_PREVIEW.md');
+  const w14PreviewPath = resolve(process.cwd(), 'docs/Y2K_2026_WEEK_14_PREVIEW.md');
 
   const y2kStandings = leagueData?.seasonData?.['2026']?.standings || [];
   const y2kRankMap = {};
@@ -445,7 +446,22 @@ export function generateY2kDrafts() {
     };
   });
 
-  return { w2RecapMatchups, w3PreviewMatchups, w3RecapMatchups, w4PreviewMatchups, w4RecapMatchups, w5PreviewMatchups, w5RecapMatchups, w6PreviewMatchups, w7RecapMatchups, w8PreviewMatchups, w8RecapMatchups, w9PreviewMatchups };
+  const w14PreviewMatchups = parseMatchupMarkdown(w14PreviewPath, Y2K_TEAM_OWNERS).map(m => {
+    const liveMatch = (leagueData?.weeklyCommentary?.['2026']?.['14']?.matchups || []).find(lm =>
+      lm.homeOwner === m.homeOwner && lm.awayOwner === m.awayOwner
+    );
+    const homeRank = liveMatch?.homeRank || y2kRankMap[m.homeOwner?.toLowerCase()] || null;
+    const awayRank = liveMatch?.awayRank || y2kRankMap[m.awayOwner?.toLowerCase()] || null;
+    return {
+      ...m,
+      homeRank,
+      awayRank,
+      isGameOfTheWeek: Boolean(m.writeup && m.writeup.startsWith('Game of the Week:')),
+      previewWriteup: m.writeup
+    };
+  });
+
+  return { w2RecapMatchups, w3PreviewMatchups, w3RecapMatchups, w4PreviewMatchups, w4RecapMatchups, w5PreviewMatchups, w5RecapMatchups, w6PreviewMatchups, w7RecapMatchups, w8PreviewMatchups, w8RecapMatchups, w9PreviewMatchups, w14PreviewMatchups };
 }
 
 /**
@@ -630,6 +646,7 @@ export function generatePrideDrafts() {
   const w8PreviewPath = resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_8_PREVIEW.md');
   const w8RecapPath = resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_8_RECAP.md');
   const w9PreviewPath = resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_9_PREVIEW.md');
+  const w14PreviewPath = resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_14_PREVIEW.md');
 
   const prideStandings = prideData?.seasonData?.['2026']?.standings || [];
   const prideRankMap = {};
@@ -730,7 +747,22 @@ export function generatePrideDrafts() {
     };
   });
 
-  return { w2RecapMatchups, w3PreviewMatchups, w3RecapMatchups, w4PreviewMatchups, w4RecapMatchups, w5PreviewMatchups, w5RecapMatchups, w6PreviewMatchups, w7RecapMatchups, w8PreviewMatchups, w8RecapMatchups, w9PreviewMatchups };
+  const w14PreviewMatchups = parseMatchupMarkdown(w14PreviewPath, PRIDE_TEAM_OWNERS).map(m => {
+    const liveMatch = (prideData?.weeklyCommentary?.['2026']?.['14']?.matchups || []).find(lm =>
+      lm.homeOwner === m.homeOwner && lm.awayOwner === m.awayOwner
+    );
+    const homeRank = liveMatch?.homeRank || prideRankMap[m.homeOwner?.toLowerCase()] || null;
+    const awayRank = liveMatch?.awayRank || prideRankMap[m.awayOwner?.toLowerCase()] || null;
+    return {
+      ...m,
+      homeRank,
+      awayRank,
+      isGameOfTheWeek: Boolean(m.writeup && m.writeup.startsWith('Game of the Week:')),
+      previewWriteup: m.writeup
+    };
+  });
+
+  return { w2RecapMatchups, w3PreviewMatchups, w3RecapMatchups, w4PreviewMatchups, w4RecapMatchups, w5PreviewMatchups, w5RecapMatchups, w6PreviewMatchups, w7RecapMatchups, w8PreviewMatchups, w8RecapMatchups, w9PreviewMatchups, w14PreviewMatchups };
 }
 
 /**
@@ -847,6 +879,11 @@ export function runDraftGeneration() {
       writeFileSync(resolve(process.cwd(), 'docs/Y2K_2026_WEEK_9_PREVIEW.md'), y2kPreviewMd, 'utf8');
       console.log('📄 Generated docs/Y2K_2026_WEEK_9_PREVIEW.md');
     }
+    if (y2k.w14PreviewMatchups?.length) {
+      const y2kPreviewMd = formatY2kMarkdown('🏈 2026 Y2K: Week 14 Matchup Previews', y2k.w14PreviewMatchups);
+      writeFileSync(resolve(process.cwd(), 'docs/Y2K_2026_WEEK_14_PREVIEW.md'), y2kPreviewMd, 'utf8');
+      console.log('📄 Generated docs/Y2K_2026_WEEK_14_PREVIEW.md');
+    }
 
     // Update Backup JSON
     const y2kBackupPath = resolve(draftsDir, 'Y2K_2026_COMMENTARY_BACKUP.json');
@@ -898,6 +935,13 @@ export function runDraftGeneration() {
         mode: 'preview',
         title: '🏈 2026 Y2K: Week 9 Matchup Previews',
         matchups: y2k.w9PreviewMatchups
+      };
+    }
+    if (y2k.w14PreviewMatchups?.length) {
+      existingBackup['14'] = {
+        mode: 'preview',
+        title: '🏈 2026 Y2K: Week 14 Matchup Previews',
+        matchups: y2k.w14PreviewMatchups
       };
     }
     writeFileSync(y2kBackupPath, JSON.stringify(existingBackup, null, 2), 'utf8');
@@ -960,6 +1004,11 @@ export function runDraftGeneration() {
       writeFileSync(resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_9_PREVIEW.md'), pridePreviewMd, 'utf8');
       console.log('📄 Generated docs/PRIDE_2026_WEEK_9_PREVIEW.md');
     }
+    if (pride.w14PreviewMatchups?.length) {
+      const pridePreviewMd = formatPrideMarkdown('🌈 2026 Pride Guys: Week 14 Matchup Previews', pride.w14PreviewMatchups);
+      writeFileSync(resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_14_PREVIEW.md'), pridePreviewMd, 'utf8');
+      console.log('📄 Generated docs/PRIDE_2026_WEEK_14_PREVIEW.md');
+    }
 
     // Update Backup JSON
     const prideBackupPath = resolve(draftsDir, 'PRIDE_2026_COMMENTARY_BACKUP.json');
@@ -1011,6 +1060,13 @@ export function runDraftGeneration() {
         mode: 'preview',
         title: '🌈 2026 Pride Guys: Week 9 Matchup Previews',
         matchups: pride.w9PreviewMatchups
+      };
+    }
+    if (pride.w14PreviewMatchups?.length) {
+      existingPrideBackup['14'] = {
+        mode: 'preview',
+        title: '🌈 2026 Pride Guys: Week 14 Matchup Previews',
+        matchups: pride.w14PreviewMatchups
       };
     }
     writeFileSync(prideBackupPath, JSON.stringify(existingPrideBackup, null, 2), 'utf8');

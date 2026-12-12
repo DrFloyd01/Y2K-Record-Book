@@ -323,6 +323,7 @@ describe('Commentary Draft Generation Suite', () => {
     expect(drafts.w8PreviewMatchups).toHaveLength(6);
     expect(drafts.w8RecapMatchups).toHaveLength(6);
     expect(drafts.w9PreviewMatchups).toHaveLength(6);
+    expect(drafts.w14PreviewMatchups).toHaveLength(6);
 
     // Check specific matchups present
     const dylanTessRecap = drafts.w2RecapMatchups.find(m => m.homeOwner === 'Dylan' && m.awayOwner === 'Tess');
@@ -372,6 +373,14 @@ describe('Commentary Draft Generation Suite', () => {
     const dylanCooperW9Preview = drafts.w9PreviewMatchups.find(m => m.homeOwner === 'Dylan' && m.awayOwner === 'Cooper');
     expect(dylanCooperW9Preview).toBeDefined();
     expect(dylanCooperW9Preview.writeup).toContain('12th Man (Bench Hero)');
+
+    const phillipRyanW14Preview = drafts.w14PreviewMatchups.find(m => m.homeOwner === 'Phillip' && m.awayOwner === 'Ryan');
+    expect(phillipRyanW14Preview).toBeDefined();
+    expect(phillipRyanW14Preview.isGameOfTheWeek).toBe(true);
+    expect(phillipRyanW14Preview.writeup).toContain('win-or-go-home');
+    const mikeJasperW14Preview = drafts.w14PreviewMatchups.find(m => m.homeOwner === 'Mike' && m.awayOwner === 'Jasper');
+    expect(mikeJasperW14Preview).toBeDefined();
+    expect(mikeJasperW14Preview.writeup).toContain('#7 wildcard berth');
   });
 
   it('should generate Pride Guys drafts for Week 2-8 recaps and Week 3-9 previews', () => {
@@ -389,6 +398,7 @@ describe('Commentary Draft Generation Suite', () => {
     expect(drafts.w8PreviewMatchups).toHaveLength(6);
     expect(drafts.w8RecapMatchups).toHaveLength(6);
     expect(drafts.w9PreviewMatchups).toHaveLength(6);
+    expect(drafts.w14PreviewMatchups).toHaveLength(6);
 
     const mikeTrace = drafts.w2RecapMatchups.find(m => m.homeOwner === 'Michael Anderson' && m.awayOwner === 'Trace Bakulich');
     expect(mikeTrace).toBeDefined();
@@ -437,6 +447,14 @@ describe('Commentary Draft Generation Suite', () => {
     const austinTylerW9Preview = drafts.w9PreviewMatchups.find(m => m.homeOwner === 'Austin Geller' && m.awayOwner === 'Tyler Hicks');
     expect(austinTylerW9Preview).toBeDefined();
     expect(austinTylerW9Preview.writeup).toContain('Game of the Week');
+
+    const aidanAustinW14Preview = drafts.w14PreviewMatchups.find(m => m.homeOwner === "Aidan O'Sullivan" && m.awayOwner === 'Austin Geller');
+    expect(aidanAustinW14Preview).toBeDefined();
+    expect(aidanAustinW14Preview.isGameOfTheWeek).toBe(true);
+    expect(aidanAustinW14Preview.writeup).toContain('First-Round Bye');
+    const brendanTylerW14Preview = drafts.w14PreviewMatchups.find(m => m.homeOwner === 'Brendan Sanders' && m.awayOwner === 'Tyler Hicks');
+    expect(brendanTylerW14Preview).toBeDefined();
+    expect(brendanTylerW14Preview.writeup).toContain('8-6');
   });
 
   it('should verify draft files exist on disk in docs/', () => {
@@ -452,6 +470,7 @@ describe('Commentary Draft Generation Suite', () => {
     expect(existsSync(resolve(process.cwd(), 'docs/Y2K_2026_WEEK_8_PREVIEW.md'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'docs/Y2K_2026_WEEK_8_RECAP.md'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'docs/Y2K_2026_WEEK_9_PREVIEW.md'))).toBe(true);
+    expect(existsSync(resolve(process.cwd(), 'docs/Y2K_2026_WEEK_14_PREVIEW.md'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_2_RECAP.md'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_3_PREVIEW.md'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_3_RECAP.md'))).toBe(true);
@@ -464,6 +483,7 @@ describe('Commentary Draft Generation Suite', () => {
     expect(existsSync(resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_8_PREVIEW.md'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_8_RECAP.md'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_9_PREVIEW.md'))).toBe(true);
+    expect(existsSync(resolve(process.cwd(), 'docs/PRIDE_2026_WEEK_14_PREVIEW.md'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'docs/drafts/Y2K_2026_COMMENTARY_BACKUP.json'))).toBe(true);
     expect(existsSync(resolve(process.cwd(), 'docs/drafts/PRIDE_2026_COMMENTARY_BACKUP.json'))).toBe(true);
   });
@@ -491,6 +511,9 @@ describe('Commentary Draft Generation Suite', () => {
     expect(liveY2k.weeklyCommentary['2026']['8'].matchups[0].recapWriteup).toBeTruthy();
     expect(liveY2k.weeklyCommentary['2026']['9'].mode).toBe('preview');
     expect(liveY2k.weeklyCommentary['2026']['9'].matchups.length).toBe(6);
+    expect(liveY2k.weeklyCommentary['2026']['14'].mode).toBe('preview');
+    expect(liveY2k.weeklyCommentary['2026']['14'].matchups.length).toBe(6);
+    expect(liveY2k.weeklyCommentary['2026']['14'].matchups.some(m => m.isGameOfTheWeek)).toBe(true);
 
     // Live Pride weeks 2-8 & week 9 preview published
     expect(livePride.weeklyCommentary['2026']['2'].mode).toBe('recap');
@@ -511,5 +534,17 @@ describe('Commentary Draft Generation Suite', () => {
     expect(livePride.weeklyCommentary['2026']['8'].matchups[0].recapWriteup).toBeTruthy();
     expect(livePride.weeklyCommentary['2026']['9'].mode).toBe('preview');
     expect(livePride.weeklyCommentary['2026']['9'].matchups.length).toBe(6);
+    expect(livePride.weeklyCommentary['2026']['14'].mode).toBe('preview');
+    expect(livePride.weeklyCommentary['2026']['14'].matchups.length).toBe(6);
+    expect(livePride.weeklyCommentary['2026']['14'].matchups.some(m => m.isGameOfTheWeek)).toBe(true);
+  });
+
+  it('should have all 14 Y2K bounty cards populated in index.html with Dylan (Globo Gym) preemptively on Week 14', () => {
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    const winnerMatches = [...html.matchAll(/👑 Winner:<\/span>\s*<span[^>]*>([^<]+)<\/span>/g)].map(m => m[1].trim());
+    expect(winnerMatches).toHaveLength(14);
+    expect(winnerMatches.every(w => w !== 'TBD' && w !== '—' && w.length > 0)).toBe(true);
+    expect(winnerMatches[13]).toBe('Dylan (Globo Gym)');
+    expect(html).toContain('2053.50 PF*');
   });
 });
