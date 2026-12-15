@@ -136,14 +136,16 @@ describe('FTLM Commissioner Email Archive & The Wire Suite', () => {
     const archive = JSON.parse(rawArchive);
     const ftlmData = JSON.parse(readFileSync(dataPath, 'utf8'));
 
-    expect(archive.stats.totalEntries).toBe(24);
-    expect(archive.stats.categoryCounts).toEqual({
-      recap: 9,
-      matchup_preview: 9,
-      alternate_universe: 6
-    });
-    expect(archive.stats.totalMatchupPreviews).toBe(54);
-    expect(archive.legacyCitations.length).toBeGreaterThan(10);
+    expect(archive.stats.totalEntries).toBeGreaterThanOrEqual(40);
+    expect(archive.seasons).toContain(2026);
+    expect(archive.seasons).toContain(2025);
+    expect(archive.stats.categoryCounts.recap).toBeGreaterThanOrEqual(12);
+    expect(archive.stats.categoryCounts.matchup_preview).toBeGreaterThanOrEqual(12);
+    expect(archive.stats.categoryCounts.alternate_universe).toBeGreaterThanOrEqual(7);
+    expect(archive.stats.categoryCounts.season_stats).toBeGreaterThanOrEqual(6);
+    expect(archive.stats.categoryCounts.all_time_ledger).toBeGreaterThanOrEqual(3);
+    expect(archive.stats.totalMatchupPreviews).toBeGreaterThanOrEqual(60);
+    expect(archive.legacyCitations.length).toBeGreaterThan(20);
 
     // Every matchup preview resolves cleanly to canonical owners
     const canonicalOwners = new Set(ftlmData.allTimeStandings.map(s => s.ownerName));
@@ -154,7 +156,7 @@ describe('FTLM Commissioner Email Archive & The Wire Suite', () => {
       });
     });
 
-    // Weekly commentary linked into ftlmData.json
+    // Weekly commentary linked into ftlmData.json (2026 reg season + 2025 playoffs Wks 15-17)
     const w13 = ftlmData.weeklyCommentary['2026']['13'];
     expect(w13).toBeDefined();
     expect(w13.matchups).toHaveLength(6);
@@ -162,16 +164,28 @@ describe('FTLM Commissioner Email Archive & The Wire Suite', () => {
     expect(w13.wireIds.recapId).toBeTruthy();
     expect(w13.recapExcerpt).toContain('low scoring week');
 
-    // Wire UI component renders & filters cleanly
+    const po17 = ftlmData.weeklyCommentary['2025']['17'];
+    expect(po17).toBeDefined();
+    expect(po17.matchups).toHaveLength(2);
+    expect(po17.wireIds.previewId).toBeTruthy();
+    expect(po17.wireIds.recapId).toBeTruthy();
+
+    // Wire UI component renders & filters cleanly (including playoffs, season_stats, all_time_ledger)
     const auOnly = filterWireEntries(archive.entries, { category: 'alternate_universe' });
-    expect(auOnly).toHaveLength(6);
+    expect(auOnly.length).toBeGreaterThanOrEqual(7);
+    const playoffsOnly = filterWireEntries(archive.entries, { category: 'playoffs' });
+    expect(playoffsOnly.length).toBeGreaterThanOrEqual(6);
+    const allTimeOnly = filterWireEntries(archive.entries, { category: 'all_time_ledger' });
+    expect(allTimeOnly.length).toBeGreaterThanOrEqual(3);
     const search200 = filterWireEntries(archive.entries, { query: '200 burger' });
     expect(search200.length).toBeGreaterThanOrEqual(1);
 
-    const wireHtml = buildWireArchiveHtml({ archive, filters: { season: '2026' } });
+    const wireHtml = buildWireArchiveHtml({ archive, filters: { season: 'all' } });
     expect(wireHtml).toContain('Paul Buxton Broadsheet Archive');
     expect(wireHtml).toContain('Game of the Week');
     expect(wireHtml).toContain('Alternate Universe Standings');
+    expect(wireHtml).toContain('All-Time Records');
+    expect(wireHtml).toContain('Season Stats &amp; Awards');
 
     const stripHtml = buildMatchupWireStripHtml(w13);
     expect(stripHtml).toContain("Read Paul's Recap");

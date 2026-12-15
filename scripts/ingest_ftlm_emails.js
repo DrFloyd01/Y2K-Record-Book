@@ -35,6 +35,9 @@ export const BASE_FTLM_TEAM_ALIASES = {
   "crusin' for a brusin": 'Taylor',
   'crusin’ for a brusin': 'Taylor',
   'tds and beer': 'Tony',
+  'tds and beers': 'Tony',
+  "tony's terrific team": 'Tony',
+  'tony’s terrific team': 'Tony',
   'mourning chubb': 'Tony',
   'corn hole': 'Justin',
   'warren&warren law office': 'Justin',
@@ -44,22 +47,33 @@ export const BASE_FTLM_TEAM_ALIASES = {
   'touch of the downs': 'Joel',
   'my njigba!!!': 'Joel',
   'still shitty but not last': 'Joel',
+  'boner garage': 'Joel',
   "josh allen's hot wife": 'Alex',
   'josh allen’s hot wife': 'Alex',
   "dave grohl's bastard child": 'Alex',
   'dave grohl’s bastard child': 'Alex',
+  'joe exotic the tiger king': 'Alex',
+  'cooking with russ': 'Alex',
   'yeah man but its a dry heat!': 'Brock',
   "yeah man but it's a dry heat!": 'Brock',
   'yeah man but it’s a dry heat!': 'Brock',
   'still shitty and last': 'Brock',
+  'stiff one': 'Brock',
   'sam i am seeing ghosts': 'Pat',
   'sam i am seeing ghosts 👻': 'Pat',
   'sam i am not old man rivers': 'Pat',
   '💙 sam i am not old man rivers': 'Pat',
+  'sam i am hot lanta': 'Pat',
   'baker payfeild win in rome': 'Pat',
   'baker payfield win in rome': 'Pat',
   "myhomies worthy's original": 'Pat',
-  'myhomies worthy’s original 😋': 'Pat'
+  'myhomies worthy’s original 😋': 'Pat',
+  'championship? lockett up': 'Pat',
+  'me-najee-trois': 'Pat',
+  'saquon hurts so good': 'Pat',
+  'edwards-helairehands': 'Pat',
+  'action jaxen': 'John',
+  'real dawgs': 'Shadd'
 };
 
 function stripEmojisAndQuotes(str = '') {
@@ -474,18 +488,52 @@ export function parseMatchupPreviewBlocks(body, aliasMap) {
   return blocks;
 }
 
+export function extractPreviewIntroText(body = '') {
+  const lines = String(body || '').split('\n');
+  const intro = [];
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim();
+    if (!t) {
+      if (intro.length > 0) intro.push('');
+      continue;
+    }
+    if (/\s+vs\.?\s+/i.test(t) && t.length <= 105 && !/:/.test(t) && !/\.$/.test(t)) {
+      break;
+    }
+    intro.push(t);
+  }
+  return intro.join('\n').trim();
+}
+
+export function extractAlternateUniverseOutroText(body = '') {
+  const lines = String(body || '').split('\n');
+  let lastRankedIdx = -1;
+  lines.forEach((line, idx) => {
+    if (/^\s*\d{1,2}\s*[.)]\s*.+\s+\d+\s*-\s*\d+/.test(line)) {
+      lastRankedIdx = idx;
+    }
+  });
+  if (lastRankedIdx < 0 || lastRankedIdx >= lines.length - 1) return '';
+  return lines
+    .slice(lastRankedIdx + 1)
+    .map(l => l.trim())
+    .filter(Boolean)
+    .join('\n\n')
+    .trim();
+}
+
 export function classifyFtlmEmail({ subject, body, dateIso, sourceFilename = '' }, aliasMap) {
   const subj = normalizeText(subject || '');
   const subjLower = subj.toLowerCase();
   const bodyLower = String(body || '').toLowerCase();
 
-  // 1. Season year (Jan/Feb emails belong to prior NFL season)
+  // 1. Season year (Jan–Apr emails belong to prior NFL season)
   let season = null;
   if (dateIso) {
     const dt = new Date(dateIso);
     const yr = dt.getUTCFullYear();
     const mo = dt.getUTCMonth() + 1; // 1..12
-    season = mo <= 2 ? yr - 1 : yr;
+    season = mo <= 4 ? yr - 1 : yr;
   }
   if (!season) {
     const yrMatch = `${subj} ${sourceFilename}`.match(/\b(20\d{2})\b/);
@@ -496,10 +544,19 @@ export function classifyFtlmEmail({ subject, body, dateIso, sourceFilename = '' 
   const parsedMatchups = parseMatchupPreviewBlocks(body, aliasMap);
   const parsedAltStandings = parseAlternateUniverseStandings(body, aliasMap);
 
+  const isAllTimeLedger =
+    /all[\s-]*time\s+(?:standings|head\s+to\s+head|h2h|records)|standings\s+bingo/i.test(subjLower);
+  const isSeasonStats =
+    /stats\s+and\s+tidbits|building\s+the\s+championship\s+team|money\s+counts|draft\s+order/i.test(subjLower);
+
   let category = 'commissioner_note';
-  if (/alternate\s+universe/i.test(subjLower) || /top\s+\d+\s+highest\s+scoring\s+teams\s+won\s+every\s+week/i.test(bodyLower)) {
+  if (isAllTimeLedger) {
+    category = 'all_time_ledger';
+  } else if (isSeasonStats) {
+    category = 'season_stats';
+  } else if (/alternate\s+universe/i.test(subjLower) || /top\s+\d+\s+highest\s+scoring\s+teams\s+won\s+every\s+week/i.test(bodyLower)) {
     category = 'alternate_universe';
-  } else if (/match\s*-?\s*ups?|preview|lines|slate/i.test(subjLower) || parsedMatchups.length >= 3) {
+  } else if (/match\s*-?\s*ups?|preview|lines|slate/i.test(subjLower) || parsedMatchups.length >= 2) {
     category = 'matchup_preview';
   } else if (/recap|review|wrap|results|summary/i.test(subjLower)) {
     category = 'recap';
@@ -509,28 +566,37 @@ export function classifyFtlmEmail({ subject, body, dateIso, sourceFilename = '' 
     category = 'playoffs';
   }
 
-  // 3. Week number
+  // 3. Week number & playoff round (skip week inference for all-time & end-of-season wrapups)
   let week = null;
-  const wkMatch = subj.match(/\b(?:week|wk|w)\s*#?\s*(\d{1,2})\b/i);
-  if (wkMatch) {
-    week = parseInt(wkMatch[1], 10);
-  } else if (category === 'alternate_universe' && parsedAltStandings.length > 0) {
-    const top = parsedAltStandings[0];
-    const totalGames = top.wins + top.losses + top.ties;
-    if (totalGames >= 1 && totalGames <= 18) {
-      week = totalGames;
+  let playoffRound = null;
+  if (!isAllTimeLedger && !isSeasonStats) {
+    const wkMatch = subj.match(/\b(?:week|wk|w)\s*#?\s*(\d{1,2})\b/i);
+    if (wkMatch) {
+      week = parseInt(wkMatch[1], 10);
+    } else if (category === 'alternate_universe' && parsedAltStandings.length > 0) {
+      const top = parsedAltStandings[0];
+      const totalGames = top.wins + top.losses + top.ties;
+      if (totalGames >= 1 && totalGames <= 18) {
+        week = totalGames;
+      }
+    } else if (/quarterfinal|wild\s*card/i.test(subjLower)) {
+      playoffRound = 'Quarterfinals';
+      week = season && season < 2021 ? 14 : 15;
+    } else if (/semifinal/i.test(subjLower)) {
+      playoffRound = 'Semifinals';
+      week = season && season < 2021 ? 15 : 16;
+    } else if (/championship|finals/i.test(subjLower)) {
+      playoffRound = 'Championship';
+      week = season && season < 2021 ? 16 : 17;
     }
-  } else if (/quarterfinal|wild\s*card/i.test(subjLower)) {
-    week = season && season < 2021 ? 14 : 15;
-  } else if (/semifinal/i.test(subjLower)) {
-    week = season && season < 2021 ? 15 : 16;
-  } else if (/championship|finals/i.test(subjLower)) {
-    week = season && season < 2021 ? 16 : 17;
   }
 
   const isPlayoff = Boolean(
-    /playoff|quarterfinal|semifinal|championship|finals/i.test(subjLower) ||
-    (week !== null && season !== null && week > (season >= 2021 ? 14 : 13))
+    !isAllTimeLedger &&
+    !isSeasonStats &&
+    (playoffRound ||
+      /playoff|quarterfinal|semifinal|championship|finals/i.test(subjLower) ||
+      (week !== null && season !== null && week > (season >= 2021 ? 14 : 13)))
   );
 
   // Clean display title
@@ -539,24 +605,42 @@ export function classifyFtlmEmail({ subject, body, dateIso, sourceFilename = '' 
     recap: 'Weekly Recap',
     alternate_universe: 'Alternate Universe Standings',
     playoffs: 'Playoff Dispatch',
+    season_stats: 'Season Stats & Awards',
+    all_time_ledger: 'All-Time Ledger',
     draft: 'Draft Dispatch',
     commissioner_note: "Commissioner's Note"
   }[category] || "Commissioner's Dispatch";
 
-  const displayTitle = week !== null
-    ? `Week ${week} — ${categoryLabel}`
-    : (subj || categoryLabel);
+  let displayTitle;
+  if (playoffRound) {
+    const suffix = category === 'matchup_preview'
+      ? 'Matchup Previews'
+      : (category === 'recap' ? 'Recap' : 'Dispatch');
+    displayTitle = `${playoffRound} (Wk ${week}) — ${suffix}`;
+  } else if (week !== null) {
+    displayTitle = `Week ${week} — ${categoryLabel}`;
+  } else {
+    displayTitle = subj || categoryLabel;
+  }
 
   return {
     season,
     week,
     category,
     isPlayoff,
+    playoffRound,
     displayTitle,
+    introText: category === 'matchup_preview' ? extractPreviewIntroText(body) : '',
+    outroText: category === 'alternate_universe' ? extractAlternateUniverseOutroText(body) : '',
     matchups: category === 'matchup_preview' ? parsedMatchups : [],
     standings: category === 'alternate_universe' ? parsedAltStandings : []
   };
 }
+
+const KNOWN_OWNER_FIRST_NAMES = [
+  'Alex', 'Brock', 'Dylan', 'Heather', 'Joel', 'John',
+  'Justin', 'Micah', 'Pat', 'Paul', 'Taylor', 'Tony', 'Shadd'
+];
 
 export function detectMentionedTeamsAndOwners(body, aliasMap) {
   const lower = stripEmojisAndQuotes(body).toLowerCase();
@@ -568,6 +652,15 @@ export function detectMentionedTeamsAndOwners(body, aliasMap) {
     if (lower.includes(aliasKey)) {
       owners.add(info.owner);
       teams.add(info.canonicalTeam);
+    }
+  }
+
+  // Also detect explicit manager first-name mentions (used in All-Time Standings, H2H, Stats & Tidbits, Money Counts)
+  for (const ownerName of KNOWN_OWNER_FIRST_NAMES) {
+    if (owners.has(ownerName)) continue;
+    const re = new RegExp(`\\b${ownerName.toLowerCase()}(?:\\s+c)?\\b`, 'i');
+    if (re.test(lower)) {
+      owners.add(ownerName);
     }
   }
 
@@ -731,6 +824,7 @@ export function buildFtlmEmailArchive(rawEmailItems = [], ftlmData = null) {
         week: meta.week,
         category: meta.category,
         isPlayoff: meta.isPlayoff,
+        playoffRound: meta.playoffRound || null,
         title: meta.displayTitle,
         subject: parsed.subject,
         author: 'Paul',
@@ -739,6 +833,8 @@ export function buildFtlmEmailArchive(rawEmailItems = [], ftlmData = null) {
         hasInlineImages: parsed.hasInlineImages,
         mentionedOwners,
         mentionedTeams,
+        introText: meta.introText || '',
+        outroText: meta.outroText || '',
         body,
         paragraphs,
         matchups: meta.matchups,
@@ -756,20 +852,22 @@ export function buildFtlmEmailArchive(rawEmailItems = [], ftlmData = null) {
   });
 
   const categorySortWeight = {
-    recap: 1,
-    alternate_universe: 2,
-    matchup_preview: 3,
-    playoffs: 4,
-    draft: 5,
-    commissioner_note: 6
+    all_time_ledger: 1,
+    season_stats: 2,
+    recap: 3,
+    alternate_universe: 4,
+    matchup_preview: 5,
+    playoffs: 6,
+    draft: 7,
+    commissioner_note: 8
   };
 
   const entries = [...byId.values()].sort((a, b) => {
     if ((b.season || 0) !== (a.season || 0)) return (b.season || 0) - (a.season || 0);
-    if ((b.week || 0) !== (a.week || 0)) return (b.week || 0) - (a.week || 0);
     const dA = a.dateIso ? Date.parse(a.dateIso) : 0;
     const dB = b.dateIso ? Date.parse(b.dateIso) : 0;
-    if (dB !== dA) return dB - dA;
+    if (dA && dB && dB !== dA) return dB - dA;
+    if ((b.week || 0) !== (a.week || 0)) return (b.week || 0) - (a.week || 0);
     return (categorySortWeight[a.category] || 9) - (categorySortWeight[b.category] || 9);
   });
 

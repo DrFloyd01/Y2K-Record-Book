@@ -56966,6 +56966,266 @@
     }
   ],
   "weeklyCommentary": {
+    "2025": {
+      "14": {
+        "mode": "preview",
+        "title": "📰 2025 FTLM: Week 14 (Matchup Previews)",
+        "source": "commissioner_email_archive",
+        "wireIds": {
+          "previewId": null,
+          "recapId": null,
+          "alternateUniverseId": "36b2a4c1f60f",
+          "noteIds": []
+        },
+        "recapExcerpt": "",
+        "alternateUniverseStandings": [
+          {
+            "rank": 1,
+            "team": "My Njigba!!!",
+            "owner": "Joel",
+            "record": "11-3",
+            "wins": 11,
+            "losses": 3,
+            "ties": 0
+          },
+          {
+            "rank": 2,
+            "team": "TDs and Beers",
+            "owner": "Tony",
+            "record": "11-3",
+            "wins": 11,
+            "losses": 3,
+            "ties": 0
+          },
+          {
+            "rank": 3,
+            "team": "Average Joes",
+            "owner": "Dylan",
+            "record": "9-5",
+            "wins": 9,
+            "losses": 5,
+            "ties": 0
+          },
+          {
+            "rank": 4,
+            "team": "Sam I am Hot Lanta",
+            "owner": "Pat",
+            "record": "9-5",
+            "wins": 9,
+            "losses": 5,
+            "ties": 0
+          },
+          {
+            "rank": 5,
+            "team": "Pork Chop Express",
+            "owner": "John",
+            "record": "9-5",
+            "wins": 9,
+            "losses": 5,
+            "ties": 0
+          },
+          {
+            "rank": 6,
+            "team": "Yeah man but its a dry heat!",
+            "owner": "Brock",
+            "record": "7-7",
+            "wins": 7,
+            "losses": 7,
+            "ties": 0
+          },
+          {
+            "rank": 7,
+            "team": "Crusin' for a Brusin",
+            "owner": "Taylor",
+            "record": "6-8",
+            "wins": 6,
+            "losses": 8,
+            "ties": 0
+          },
+          {
+            "rank": 8,
+            "team": "EatSleepDraftRepeat",
+            "owner": "Heather",
+            "record": "6-8",
+            "wins": 6,
+            "losses": 8,
+            "ties": 0
+          },
+          {
+            "rank": 9,
+            "team": "Josh Allen's Hot Wife",
+            "owner": "Alex",
+            "record": "5-9",
+            "wins": 5,
+            "losses": 9,
+            "ties": 0
+          },
+          {
+            "rank": 10,
+            "team": "Corn Hole",
+            "owner": "Justin",
+            "record": "5-9",
+            "wins": 5,
+            "losses": 9,
+            "ties": 0
+          },
+          {
+            "rank": 11,
+            "team": "Penguin Blackbelt",
+            "owner": "Paul",
+            "record": "3-11",
+            "wins": 3,
+            "losses": 11,
+            "ties": 0
+          },
+          {
+            "rank": 12,
+            "team": "Da Bearsss",
+            "owner": "Micah",
+            "record": "3-11",
+            "wins": 3,
+            "losses": 11,
+            "ties": 0
+          }
+        ],
+        "matchups": []
+      },
+      "15": {
+        "mode": "recap",
+        "title": "📰 2025 FTLM: Week 15 (Recap + Previews)",
+        "source": "commissioner_email_archive",
+        "wireIds": {
+          "previewId": "d9c25000e9e4",
+          "recapId": "e5644bc9d028",
+          "alternateUniverseId": null,
+          "noteIds": []
+        },
+        "recapExcerpt": "In our first match up Pork Chop Express kept his hope at a repeat alive with his win over Crusin' for a Brusin. This is the second year in a row Crusin' for a Brusin has been bounced by Pork Chop Express in the quarterfinals and the fourth time in 5 years he has failed to make it out of the first round.",
+        "alternateUniverseStandings": [],
+        "matchups": [
+          {
+            "homeTeam": "Crusin' for a Brusin",
+            "awayTeam": "Pork Chop Express",
+            "homeOwner": "Taylor",
+            "awayOwner": "John",
+            "h2h": "5-4",
+            "streak": "Pork Chop Express 3",
+            "playoffs": "1-1 championship 23, quarterfinals 24",
+            "postseasonStreak": "Pork Chop Express 1",
+            "isGameOfTheWeek": false,
+            "writeup": "Its a battle of the previous two champions!! This is the third year in a row these two have faced off in the playoffs, splitting the previous two. Can Crusin' for a Brusin break his current losing streak and avenge last years quarterfinals ousting or does Pork Chop Express keep his hopes at a repeat alive?",
+            "previewWriteup": "Its a battle of the previous two champions!! This is the third year in a row these two have faced off in the playoffs, splitting the previous two. Can Crusin' for a Brusin break his current losing streak and avenge last years quarterfinals ousting or does Pork Chop Express keep his hopes at a repeat alive?",
+            "homeRank": 6,
+            "awayRank": 3
+          },
+          {
+            "homeTeam": "TDs and Beer",
+            "awayTeam": "Sam I am Hot Lanta",
+            "homeOwner": "Tony",
+            "awayOwner": "Pat",
+            "h2h": "4-2",
+            "streak": "Sam I am Hot Lanta 1",
+            "playoffs": "0-2 quarterfinal 23, semis 24",
+            "postseasonStreak": "Sam I am Hot Lanta 2",
+            "isGameOfTheWeek": false,
+            "writeup": "These two have also faced off the past 2 years in the post season with Sam I am Hot Lanta winning them both. TDs and Beer looks to get back to a second straight final 4, while Sam I am Hot Lanta is going for his 6th straight top 3 finish.",
+            "previewWriteup": "These two have also faced off the past 2 years in the post season with Sam I am Hot Lanta winning them both. TDs and Beer looks to get back to a second straight final 4, while Sam I am Hot Lanta is going for his 6th straight top 3 finish.",
+            "homeRank": 4,
+            "awayRank": 5
+          }
+        ]
+      },
+      "16": {
+        "mode": "recap",
+        "title": "📰 2025 FTLM: Week 16 (Recap + Previews)",
+        "source": "commissioner_email_archive",
+        "wireIds": {
+          "previewId": "7dd040e735f4",
+          "recapId": "83f696085b8e",
+          "alternateUniverseId": null,
+          "noteIds": []
+        },
+        "recapExcerpt": "Neither of the match ups were barn burners when all was said and done Monday but I know there were points earlier when all the teams were putting up serious scoring where they both couldve gone either way.",
+        "alternateUniverseStandings": [],
+        "matchups": [
+          {
+            "homeTeam": "Pork Chop Express",
+            "awayTeam": "Average Joes",
+            "homeOwner": "John",
+            "awayOwner": "Dylan",
+            "h2h": "7-7",
+            "streak": "Pork Chop Express 1",
+            "playoffs": "1-0 semis 24",
+            "postseasonStreak": "Pork Chop Express 1",
+            "isGameOfTheWeek": false,
+            "writeup": "This is the third straight year Pork Chop Express has made the final four as he looks to make it back to his third title game in a row. Its the second consecutive year Average Joes has been in the semifinals and 5th time in the last five years. Both these teams have two championships under their belt. Which one will get the win and a shot at becoming the first ever 3 time champ?",
+            "previewWriteup": "This is the third straight year Pork Chop Express has made the final four as he looks to make it back to his third title game in a row. Its the second consecutive year Average Joes has been in the semifinals and 5th time in the last five years. Both these teams have two championships under their belt. Which one will get the win and a shot at becoming the first ever 3 time champ?",
+            "homeRank": 3,
+            "awayRank": 2
+          },
+          {
+            "homeTeam": "TDs and Beer",
+            "awayTeam": "My Njigba!!!",
+            "homeOwner": "Tony",
+            "awayOwner": "Joel",
+            "h2h": "4-4",
+            "streak": "My Njigba!!! 1",
+            "playoffs": "1-0 quarterfinals 2022",
+            "postseasonStreak": "TDs and Beer 1",
+            "isGameOfTheWeek": false,
+            "writeup": "TDs and Beer makes his second straight appearance in the final 4 hoping to improve on his third-place finish from last year and earn his first big game appearance. My Njigba!!! is back in the semifinals for the first time since 2018 which happens to be the year he took home his championship title.",
+            "previewWriteup": "TDs and Beer makes his second straight appearance in the final 4 hoping to improve on his third-place finish from last year and earn his first big game appearance. My Njigba!!! is back in the semifinals for the first time since 2018 which happens to be the year he took home his championship title.",
+            "homeRank": 4,
+            "awayRank": 1
+          }
+        ]
+      },
+      "17": {
+        "mode": "recap",
+        "title": "📰 2025 FTLM: Week 17 (Recap + Previews)",
+        "source": "commissioner_email_archive",
+        "wireIds": {
+          "previewId": "c0dbedc02d51",
+          "recapId": "576c5aad3d0b",
+          "alternateUniverseId": null,
+          "noteIds": []
+        },
+        "recapExcerpt": "Another fun filled year in the books!",
+        "alternateUniverseStandings": [],
+        "matchups": [
+          {
+            "homeTeam": "Average Joes",
+            "awayTeam": "My Njigba!!!",
+            "homeOwner": "Dylan",
+            "awayOwner": "Joel",
+            "h2h": "8-3",
+            "streak": "My Njigba!!! 1",
+            "playoffs": "0-0",
+            "postseasonStreak": "NA",
+            "isGameOfTheWeek": false,
+            "writeup": "My Njigba!!! comes into this game riding an 11 game win streak, he's 1-2 lifetime in the championship games and hopes to become the sixth manager to win a second title. Average Joes stumbled into the playoffs on a two game skid but turned it around when it matter most to be playing in his third title game, he's 2-0 in big game and is looking to become the leagues first three-time champ ever. These two split their regular season meetings with a contest decided by .7 in week 13. If projections hold true looks like we're in for a great final game!! Good Luck to you both!!",
+            "previewWriteup": "My Njigba!!! comes into this game riding an 11 game win streak, he's 1-2 lifetime in the championship games and hopes to become the sixth manager to win a second title. Average Joes stumbled into the playoffs on a two game skid but turned it around when it matter most to be playing in his third title game, he's 2-0 in big game and is looking to become the leagues first three-time champ ever. These two split their regular season meetings with a contest decided by .7 in week 13. If projections hold true looks like we're in for a great final game!! Good Luck to you both!!",
+            "homeRank": 2,
+            "awayRank": 1
+          },
+          {
+            "homeTeam": "TDs and Beer",
+            "awayTeam": "Pork Chop Express",
+            "homeOwner": "Tony",
+            "awayOwner": "John",
+            "h2h": "3-2",
+            "streak": "Pork Chop Express 1",
+            "playoffs": "0-0",
+            "postseasonStreak": "N/A",
+            "isGameOfTheWeek": false,
+            "writeup": "Pork Chop Express is 1-3 in this round and is hoping to not add to his league leading three 4th place finishes. TDs and Beer is 1-1 in third place games and is looking to take 3rd for a second year in a row. Pork Chop Express won their lone regular season match up back in week 5, a lot has changed since then and only one can come out of this with a better playoff percentage.",
+            "previewWriteup": "Pork Chop Express is 1-3 in this round and is hoping to not add to his league leading three 4th place finishes. TDs and Beer is 1-1 in third place games and is looking to take 3rd for a second year in a row. Pork Chop Express won their lone regular season match up back in week 5, a lot has changed since then and only one can come out of this with a better playoff percentage.",
+            "homeRank": 4,
+            "awayRank": 3
+          }
+        ]
+      }
+    },
     "2026": {
       "1": {
         "mode": "recap",
@@ -61937,7 +62197,7 @@
       "firstTeam": "Average Joes",
       "firstOwner": "Dylan",
       "secondTeam": "Edwards-HelaireHands",
-      "secondOwner": null,
+      "secondOwner": "Pat",
       "thirdTeam": "Corn Hole",
       "thirdOwner": "Justin",
       "hasFullSeasonData": false
@@ -61979,7 +62239,7 @@
       "seasonYear": 2016,
       "leagueUrl": "https://football.fantasysports.yahoo.com/league/biggamehunting/2016",
       "firstTeam": "Cult 45",
-      "firstOwner": null,
+      "firstOwner": "John",
       "secondTeam": "EatSleepDraftRepeat",
       "secondOwner": "Heather",
       "thirdTeam": "Corn Hole",
@@ -61992,7 +62252,7 @@
       "firstTeam": "EatSleepDraftRepeat",
       "firstOwner": "Heather",
       "secondTeam": "The Broken Bell",
-      "secondOwner": null,
+      "secondOwner": "Jon G",
       "thirdTeam": "Manning Attack",
       "thirdOwner": null,
       "hasFullSeasonData": false
@@ -62001,9 +62261,9 @@
       "seasonYear": 2014,
       "leagueUrl": "https://football.fantasysports.yahoo.com/league/biggamehunting/2014",
       "firstTeam": "Slob on my Cobb",
-      "firstOwner": null,
+      "firstOwner": "Pat",
       "secondTeam": "HGH",
-      "secondOwner": null,
+      "secondOwner": "John",
       "thirdTeam": "Caught Red Hernandez",
       "thirdOwner": null,
       "hasFullSeasonData": false
@@ -62014,7 +62274,7 @@
       "firstTeam": "Da Bearsss",
       "firstOwner": "Micah",
       "secondTeam": "Ghost Monkeys",
-      "secondOwner": null,
+      "secondOwner": "Joel",
       "thirdTeam": "Team Yobagoya",
       "thirdOwner": null,
       "hasFullSeasonData": false
@@ -62023,9 +62283,9 @@
       "seasonYear": 2012,
       "leagueUrl": "https://football.fantasysports.yahoo.com/league/biggamehunting/2012",
       "firstTeam": "Beer Darts",
-      "firstOwner": null,
+      "firstOwner": "Justin",
       "secondTeam": "Ghost Monkeys",
-      "secondOwner": null,
+      "secondOwner": "Joel",
       "thirdTeam": "Bushwhackers",
       "thirdOwner": null,
       "hasFullSeasonData": false
@@ -62034,7 +62294,7 @@
       "seasonYear": 2011,
       "leagueUrl": "https://football.fantasysports.yahoo.com/league/biggamehunting/2011",
       "firstTeam": "RaiderFan",
-      "firstOwner": null,
+      "firstOwner": "Dave",
       "secondTeam": "Penguin Blackbelt",
       "secondOwner": "Paul",
       "thirdTeam": "SpoCAN'T be BEAT!",
@@ -62045,7 +62305,7 @@
       "seasonYear": 2010,
       "leagueUrl": "https://football.fantasysports.yahoo.com/league/biggamehunting/2010",
       "firstTeam": "Mondosumo Warriors",
-      "firstOwner": null,
+      "firstOwner": "Mondo",
       "secondTeam": "Stiff One",
       "secondOwner": "Brock",
       "thirdTeam": "Real Dawgs",
@@ -62056,9 +62316,9 @@
       "seasonYear": 2009,
       "leagueUrl": "https://football.fantasysports.yahoo.com/league/biggamehunting/2009",
       "firstTeam": "RaiderFan",
-      "firstOwner": null,
+      "firstOwner": "Dave",
       "secondTeam": "hasselpussy",
-      "secondOwner": null,
+      "secondOwner": "Justin",
       "thirdTeam": "tohasbo",
       "thirdOwner": null,
       "hasFullSeasonData": false
@@ -62067,7 +62327,7 @@
       "seasonYear": 2008,
       "leagueUrl": "https://football.fantasysports.yahoo.com/league/biggamehunting/2008",
       "firstTeam": "Itchy Beaver",
-      "firstOwner": null,
+      "firstOwner": "Ben",
       "secondTeam": "Stiff One",
       "secondOwner": "Brock",
       "thirdTeam": "Call me Marty",
@@ -62078,7 +62338,7 @@
       "seasonYear": 2007,
       "leagueUrl": "https://football.fantasysports.yahoo.com/league/biggamehunting/2007",
       "firstTeam": "Number One",
-      "firstOwner": null,
+      "firstOwner": "Johnny P",
       "secondTeam": "Penguin Blackbelt",
       "secondOwner": "Paul",
       "thirdTeam": "Real Dawgs",
@@ -62089,9 +62349,9 @@
       "seasonYear": 2006,
       "leagueUrl": "https://football.fantasysports.yahoo.com/league/biggamehunting/2006",
       "firstTeam": "Muff Divers",
-      "firstOwner": null,
+      "firstOwner": "Johnny P",
       "secondTeam": "Stanky Fingers",
-      "secondOwner": null,
+      "secondOwner": "Alvin",
       "thirdTeam": "Da Bearsss",
       "thirdOwner": "Micah",
       "hasFullSeasonData": false

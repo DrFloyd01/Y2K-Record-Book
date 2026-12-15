@@ -15,6 +15,8 @@ export const WIRE_CATEGORY_META = {
   matchup_preview: { label: 'Matchup Previews', icon: '⚔️' },
   alternate_universe: { label: 'Alternate Universe', icon: '🌌' },
   playoffs: { label: 'Playoffs', icon: '🏆' },
+  season_stats: { label: 'Season Stats & Awards', icon: '📊' },
+  all_time_ledger: { label: 'All-Time Records', icon: '🏛️' },
   draft: { label: 'Draft', icon: '📋' },
   commissioner_note: { label: 'Commish Notes', icon: '🎩' }
 };
@@ -44,7 +46,11 @@ export function filterWireEntries(entries = [], filters = {}) {
 
   return (entries || []).filter(e => {
     if (season !== 'all' && String(e.season) !== String(season)) return false;
-    if (category !== 'all' && e.category !== category) return false;
+    if (category === 'playoffs') {
+      if (!e.isPlayoff && e.category !== 'playoffs') return false;
+    } else if (category !== 'all' && e.category !== category) {
+      return false;
+    }
     if (owner !== 'all' && !(e.mentionedOwners || []).includes(owner)) return false;
     if (q) {
       const hay = [
@@ -82,7 +88,7 @@ export function buildWireTributeBannerHtml(archive = null) {
           </h2>
           <p class="text-xs sm:text-sm text-[#c4d4c8] max-w-3xl leading-relaxed">
             For over 20 years — going all the way back to hand-calculating weekly scores from the newspaper sports section —
-            Commissioner Paul has delivered weekly previews, recaps, rivalry streaks, and Alternate Universe standings to our inboxes.
+            Commissioner Paul has delivered weekly previews, recaps, rivalry streaks, playoff dispatches, and All-Time ledgers to our inboxes.
             Every dispatch below is preserved verbatim in his authentic voice so the entire league can revisit the lore in one place.
           </p>
         </div>
@@ -138,9 +144,11 @@ export function buildWireEntryCardHtml(entry, { highlightId = null } = {}) {
           <tbody>${rowsHtml}</tbody>
         </table>
       </div>
+      ${entry.outroText ? `<p class="mt-3 text-sm text-[#2c261c] leading-relaxed whitespace-pre-line">${escapeHtml(entry.outroText)}</p>` : ''}
     `;
   } else if (entry.category === 'matchup_preview' && Array.isArray(entry.matchups) && entry.matchups.length > 0) {
     bodyHtml = `
+      ${entry.introText ? `<p class="text-sm text-[#2b251c] mb-3 leading-relaxed whitespace-pre-line">${escapeHtml(entry.introText)}</p>` : ''}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         ${entry.matchups.map(m => `
           <div class="p-3 rounded border ${m.isGameOfTheWeek ? 'border-amber-700/70 bg-[#fbf3df] ring-1 ring-amber-600/30' : 'border-[#d3c5a8] bg-[#fbf6ea]'} space-y-2">
@@ -158,6 +166,32 @@ export function buildWireEntryCardHtml(entry, { highlightId = null } = {}) {
             <p class="text-xs sm:text-sm leading-relaxed text-[#221f1a]">${escapeHtml(m.writeup)}</p>
           </div>
         `).join('')}
+      </div>
+    `;
+  } else if (entry.category === 'season_stats' || entry.category === 'all_time_ledger') {
+    const blocks = (entry.paragraphs && entry.paragraphs.length > 0)
+      ? entry.paragraphs
+      : [entry.body || ''];
+    bodyHtml = `
+      <div class="grid grid-cols-1 ${blocks.length >= 4 ? 'lg:grid-cols-2' : ''} gap-3">
+        ${blocks.map(block => {
+          const lines = block.split('\n');
+          const first = lines[0] || '';
+          const rest = lines.slice(1).join('\n');
+          const hasHeading = lines.length > 1 && (/:$/.test(first.trim()) || first.trim().length <= 48);
+          return hasHeading
+            ? `
+              <div class="rounded border border-[#cfc0a0] bg-[#fbf6ea] p-3">
+                <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#183324] border-b border-[#d9ccb2] pb-1 mb-2">${escapeHtml(first)}</div>
+                <pre class="font-mono text-[11.5px] leading-relaxed text-[#221d15] whitespace-pre-wrap break-words m-0">${escapeHtml(rest)}</pre>
+              </div>
+            `
+            : `
+              <div class="rounded border border-[#cfc0a0] bg-[#fbf6ea] p-3">
+                <pre class="font-mono text-[11.5px] leading-relaxed text-[#221d15] whitespace-pre-wrap break-words m-0">${escapeHtml(block)}</pre>
+              </div>
+            `;
+        }).join('')}
       </div>
     `;
   } else {
@@ -183,6 +217,7 @@ export function buildWireEntryCardHtml(entry, { highlightId = null } = {}) {
         <div class="space-y-0.5">
           <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#5b4d36]">
             <span class="px-2 py-0.5 rounded bg-[#183324] text-[#f3e6c8] font-bold">${meta.icon} ${escapeHtml(meta.label)}</span>
+            ${entry.isPlayoff ? `<span class="px-1.5 py-0.5 rounded bg-amber-800 text-amber-100 font-bold">🏆 PLAYOFFS</span>` : ''}
             ${entry.season ? `<span class="font-bold text-[#183324]">${entry.season}</span>` : ''}
             ${entry.week !== null && entry.week !== undefined ? `<span>• Week ${entry.week}</span>` : ''}
           </div>
@@ -222,8 +257,12 @@ export function buildWireArchiveHtml({ archive = null, filters = {}, highlightId
     query: activeQuery
   });
 
-  const categoryButtons = ['all', 'recap', 'matchup_preview', 'alternate_universe', 'playoffs', 'commissioner_note']
-    .filter(cat => cat === 'all' || entries.some(e => e.category === cat))
+  const categoryButtons = ['all', 'recap', 'matchup_preview', 'playoffs', 'alternate_universe', 'season_stats', 'all_time_ledger', 'commissioner_note']
+    .filter(cat => {
+      if (cat === 'all') return true;
+      if (cat === 'playoffs') return entries.some(e => e.isPlayoff || e.category === 'playoffs');
+      return entries.some(e => e.category === cat);
+    })
     .map(cat => {
       const m = WIRE_CATEGORY_META[cat];
       const active = activeCategory === cat;
