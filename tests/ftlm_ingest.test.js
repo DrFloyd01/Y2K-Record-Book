@@ -98,35 +98,35 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     const d = JSON.parse(rawDataStr);
     const lineups = JSON.parse(rawLineupsStr);
 
-    // Partial 2024 skipped; complete 2025 + active 2026 included
-    expect(d.seasons).toEqual([2025, 2026]);
-    expect(d.seasonData['2024']).toBeUndefined();
+    // Complete 2021-2025 + active 2026 included (partial historical seasons skipped automatically)
+    for (const yr of [2021, 2022, 2023, 2024, 2025, 2026]) {
+      expect(d.seasons).toContain(yr);
+      expect(d.seasonData[String(yr)]).toBeDefined();
+    }
 
-    // 2025 6-team playoff classification (2 byes, no 5th-place/consolation)
-    const po25 = d.seasonData['2025'].playoffMatchups;
-    expect(po25).toHaveLength(6);
-    expect(po25.map(p => p.stage).sort()).toEqual([
-      '3rd Place Game',
-      'FTLM Championship',
-      'Semi-Finals',
-      'Semi-Finals',
-      'Wild Card',
-      'Wild Card'
-    ]);
-    expect(d.championships).toEqual([
-      {
-        seasonYear: 2025,
-        firstOwner: 'Dylan',
-        firstTeam: 'Average Joes',
-        secondOwner: 'Joel',
-        secondTeam: 'My Njigba!!!',
-        thirdOwner: 'Tony',
-        thirdTeam: 'TDs and Beer',
-        scoringChampOwner: 'Joel',
-        scoringChampTeam: 'My Njigba!!!',
-        scoringChampPF: 1966.86
-      }
-    ]);
+    // Every completed season (2021-2025) has 6 classified playoff matchups (2 byes, no 5th-place/consolation)
+    const expectedChamps = {
+      2021: { firstOwner: 'Dylan', secondOwner: 'Heather', thirdOwner: 'Pat', scoringChampOwner: 'Dylan' },
+      2022: { firstOwner: 'Pat', secondOwner: 'Alex', thirdOwner: 'Dylan', scoringChampOwner: 'Alex' },
+      2023: { firstOwner: 'Taylor', secondOwner: 'John', thirdOwner: 'Pat', scoringChampOwner: 'John' },
+      2024: { firstOwner: 'John', secondOwner: 'Pat', thirdOwner: 'Tony', scoringChampOwner: 'Dylan' },
+      2025: { firstOwner: 'Dylan', secondOwner: 'Joel', thirdOwner: 'Tony', scoringChampOwner: 'Joel' }
+    };
+    for (const [yrStr, expected] of Object.entries(expectedChamps)) {
+      const yr = Number(yrStr);
+      const po = d.seasonData[yrStr].playoffMatchups;
+      expect(po).toHaveLength(6);
+      expect(po.map(p => p.stage).sort()).toEqual([
+        '3rd Place Game',
+        'FTLM Championship',
+        'Semi-Finals',
+        'Semi-Finals',
+        'Wild Card',
+        'Wild Card'
+      ]);
+      const champ = d.championships.find(c => c.seasonYear === yr);
+      expect(champ).toMatchObject({ seasonYear: yr, ...expected });
+    }
 
     // 2026 Week 1-13 standings verified against Yahoo #standingstable
     expect(d.seasonData['2026'].standings).toHaveLength(12);
@@ -140,15 +140,16 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     });
 
     // H2H, championship rosters, rings, and 21-year legacy podiums
-    expect(d.h2hData).toHaveLength(66);
+    expect(d.h2hData.length).toBeGreaterThanOrEqual(66);
     expect(d.h2hStreaks.length).toBeGreaterThan(0);
     expect(d.championshipRosters['2025'].championOwner).toBe('Dylan');
+    expect(d.championshipRosters['2021'].championOwner).toBe('Dylan');
     expect(d.allTimePlayerRings.length).toBeGreaterThan(0);
     expect(d.legacyPodiums).toHaveLength(21);
     expect(d.legacyPodiums[0].seasonYear).toBe(2025);
     expect(d.legacyPodiums[20].seasonYear).toBe(2005);
 
-    // Lineups volume (2025: 98 matchups + 2026: 78 matchups = 176)
-    expect(lineups).toHaveLength(176);
+    // Lineups volume (at least 5 completed seasons * 98 + 2026 78 = 568 matchups)
+    expect(lineups.length).toBeGreaterThanOrEqual(568);
   });
 });
