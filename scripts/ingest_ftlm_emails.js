@@ -78,7 +78,15 @@ export const BASE_FTLM_TEAM_ALIASES = {
   'all ‘bout the bosa !': 'Doug',
   'forever the stink': 'John',
   'minshews jockstrap': 'Alex',
-  'discount d-jack!': 'Pat'
+  'discount d-jack!': 'Pat',
+  'laces out dan!': 'Brock',
+  'leeroy jenkins!!!!': 'Brock',
+  'yo adrian!': 'Pat',
+  'golden grahams': 'Pat',
+  'show me the tds !!!': 'Doug',
+  'manning attack': 'Doug',
+  'ghost monkeys': 'Joel',
+  'the broken bell': 'Jon G'
 };
 
 function stripEmojisAndQuotes(str = '') {
@@ -643,8 +651,8 @@ export function classifyFtlmEmail({ subject, body, dateIso, sourceFilename = '' 
 }
 
 const KNOWN_OWNER_FIRST_NAMES = [
-  'Alex', 'Brock', 'Dylan', 'Heather', 'Joel', 'John',
-  'Justin', 'Micah', 'Pat', 'Paul', 'Taylor', 'Tony', 'Shadd'
+  'Alex', 'Brock', 'Doug', 'Dylan', 'Heather', 'Joel', 'John',
+  'Jon G', 'Justin', 'Micah', 'Pat', 'Paul', 'Taylor', 'Tony', 'Shadd'
 ];
 
 export function detectMentionedTeamsAndOwners(body, aliasMap) {

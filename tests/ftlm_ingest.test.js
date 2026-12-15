@@ -21,8 +21,16 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
 
     // New historical manager auto-normalization
     expect(normalizeFtlmManager('gregory smith', 'Number One')).toBe('Gregory');
-    // Email / hidden falls back cleanly to teamName
-    expect(normalizeFtlmManager('private@example.com', 'Stiff One')).toBe('Stiff One');
+    // Email / hidden / null manager falls back to known historical team-owner map or unmapped teamName
+    expect(normalizeFtlmManager('private@example.com', 'Stiff One')).toBe('Brock');
+    expect(normalizeFtlmManager('--hidden--Commissioner', 'Penguin Blackbelt')).toBe('Paul');
+    expect(normalizeFtlmManager(null, 'Cult 45')).toBe('John');
+    expect(normalizeFtlmManager(null, 'The Broken Bell')).toBe('Jon G');
+    expect(normalizeFtlmManager(null, 'Manning Attack')).toBe('Doug');
+    expect(normalizeFtlmManager(null, 'Golden Grahams')).toBe('Pat');
+    expect(normalizeFtlmManager(null, 'Leeroy Jenkins!!!!')).toBe('Brock');
+    expect(normalizeFtlmManager(null, 'Ghost Monkeys')).toBe('Joel');
+    expect(normalizeFtlmManager('private@example.com', 'Mystery Squad')).toBe('Mystery Squad');
     expect(normalizeFtlmManager('--hidden--', 'Muff Divers')).toBe('Muff Divers');
   });
 
@@ -94,22 +102,27 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     const rawLineupsStr = readFileSync(lineupsPath, 'utf8');
     expect(rawDataStr).not.toContain('@');
     expect(rawDataStr).not.toContain('NaN');
+    expect(rawDataStr).not.toContain('--hidden--');
     expect(rawLineupsStr).not.toContain('@');
     expect(rawLineupsStr).not.toContain('NaN');
+    expect(rawLineupsStr).not.toContain('--hidden--');
 
     const d = JSON.parse(rawDataStr);
     const lineups = JSON.parse(rawLineupsStr);
 
-    // Complete 2020-2025 + active 2026 included (partial historical seasons skipped automatically)
-    for (const yr of [2020, 2021, 2022, 2023, 2024, 2025, 2026]) {
+    // Complete 2015-2025 + active 2026 included
+    for (const yr of [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]) {
       expect(d.seasons).toContain(yr);
       expect(d.seasonData[String(yr)]).toBeDefined();
     }
-    // Partial 2019 (missing championship Wk 16) stays out of live data until Wk 16 patch arrives
-    expect(d.seasonData['2019']).toBeUndefined();
 
-    // Every completed season (2020-2025) has 6 classified playoff matchups (2 byes, no 5th-place/consolation)
+    // Every completed season (2015-2025) has 6 classified playoff matchups (2 byes, no 5th-place/consolation)
     const expectedChamps = {
+      2015: { firstOwner: 'Heather', secondOwner: 'Jon G', thirdOwner: 'Doug', scoringChampOwner: 'Doug' },
+      2016: { firstOwner: 'John', secondOwner: 'Heather', thirdOwner: 'Justin', scoringChampOwner: 'Paul' },
+      2017: { firstOwner: 'Paul', secondOwner: 'Justin', thirdOwner: 'Doug', scoringChampOwner: 'Paul' },
+      2018: { firstOwner: 'Joel', secondOwner: 'Paul', thirdOwner: 'Justin', scoringChampOwner: 'Joel' },
+      2019: { firstOwner: 'Heather', secondOwner: 'Brock', thirdOwner: 'Justin', scoringChampOwner: 'Heather' },
       2020: { firstOwner: 'Dylan', secondOwner: 'Pat', thirdOwner: 'Justin', scoringChampOwner: 'Dylan' },
       2021: { firstOwner: 'Dylan', secondOwner: 'Heather', thirdOwner: 'Pat', scoringChampOwner: 'Dylan' },
       2022: { firstOwner: 'Pat', secondOwner: 'Alex', thirdOwner: 'Dylan', scoringChampOwner: 'Alex' },
@@ -150,12 +163,17 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     expect(d.championshipRosters['2025'].championOwner).toBe('Dylan');
     expect(d.championshipRosters['2021'].championOwner).toBe('Dylan');
     expect(d.championshipRosters['2020'].championOwner).toBe('Dylan');
+    expect(d.championshipRosters['2019'].championOwner).toBe('Heather');
+    expect(d.championshipRosters['2018'].championOwner).toBe('Joel');
+    expect(d.championshipRosters['2017'].championOwner).toBe('Paul');
+    expect(d.championshipRosters['2016'].championOwner).toBe('John');
+    expect(d.championshipRosters['2015'].championOwner).toBe('Heather');
     expect(d.allTimePlayerRings.length).toBeGreaterThan(0);
     expect(d.legacyPodiums).toHaveLength(21);
     expect(d.legacyPodiums[0].seasonYear).toBe(2025);
     expect(d.legacyPodiums[20].seasonYear).toBe(2005);
 
-    // Lineups volume (2020 92 + 2021-2025 5*98 + 2026 78 = 660 matchups)
-    expect(lineups.length).toBeGreaterThanOrEqual(660);
+    // Lineups volume (2015 91 + 2016-2020 5*92 + 2021-2025 5*98 + 2026 78 = 1119 matchups)
+    expect(lineups.length).toBeGreaterThanOrEqual(1119);
   });
 });

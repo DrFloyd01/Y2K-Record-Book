@@ -25618,7 +25618,7 @@
           "slot": "BN",
           "player": "Chester Rogers",
           "playerName": "Chester Rogers",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 1.35,
           "projectedPoints": 6.75,
@@ -25823,13 +25823,13 @@
           "slot": "BN",
           "player": "Chester Rogers",
           "playerName": "Chester Rogers",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 1.35,
           "projectedPoints": 6.75,
           "injuryStatus": "ACTIVE",
           "isBench": true,
-          "normPos": "FLEX"
+          "normPos": "WR"
         },
         {
           "slot": "BN",
@@ -31834,9 +31834,9 @@
       "seasonYear": 2021,
       "week": 7,
       "actualScore": 64.72,
-      "optimalScore": 64.72,
-      "coachingEfficiency": 100,
-      "pointsLeftOnBench": 0,
+      "optimalScore": 70.25,
+      "coachingEfficiency": 92.1,
+      "pointsLeftOnBench": 5.53,
       "starters": [
         {
           "slot": "QB",
@@ -31919,7 +31919,7 @@
           "slot": "W/R/T",
           "player": "Ricky Seals-Jones",
           "playerName": "Ricky Seals-Jones",
-          "position": "FLEX",
+          "position": "TE",
           "nflTeam": "",
           "points": 8.55,
           "projectedPoints": 7.89,
@@ -32091,13 +32091,13 @@
           "normPos": "WR"
         },
         {
-          "slot": "TE",
-          "player": "Tyler Higbee",
-          "playerName": "Tyler Higbee",
+          "slot": "W/R/T",
+          "player": "Ricky Seals-Jones",
+          "playerName": "Ricky Seals-Jones",
           "position": "TE",
           "nflTeam": "",
-          "points": 7.3,
-          "projectedPoints": 9.67,
+          "points": 8.55,
+          "projectedPoints": 7.89,
           "injuryStatus": "ACTIVE",
           "isBench": false,
           "normPos": "TE"
@@ -32127,16 +32127,16 @@
           "normPos": "DEF"
         },
         {
-          "slot": "BN",
-          "player": "Keenan Allen",
-          "playerName": "Keenan Allen",
-          "position": "WR",
+          "slot": "TE",
+          "player": "Tyler Higbee",
+          "playerName": "Tyler Higbee",
+          "position": "TE",
           "nflTeam": "",
-          "points": 0,
-          "projectedPoints": 0,
+          "points": 7.3,
+          "projectedPoints": 9.67,
           "injuryStatus": "ACTIVE",
-          "isBench": true,
-          "normPos": "WR",
+          "isBench": false,
+          "normPos": "TE",
           "isFlexOptimal": true
         }
       ],
@@ -32154,16 +32154,16 @@
           "normPos": "QB"
         },
         {
-          "slot": "W/R/T",
-          "player": "Ricky Seals-Jones",
-          "playerName": "Ricky Seals-Jones",
-          "position": "FLEX",
+          "slot": "BN",
+          "player": "Keenan Allen",
+          "playerName": "Keenan Allen",
+          "position": "WR",
           "nflTeam": "",
-          "points": 8.55,
-          "projectedPoints": 7.89,
+          "points": 0,
+          "projectedPoints": 0,
           "injuryStatus": "ACTIVE",
-          "isBench": false,
-          "normPos": "FLEX"
+          "isBench": true,
+          "normPos": "WR"
         },
         {
           "slot": "BN",
@@ -35394,7 +35394,7 @@
           "slot": "BN",
           "player": "Ricky Seals-Jones",
           "playerName": "Ricky Seals-Jones",
-          "position": "FLEX",
+          "position": "TE",
           "nflTeam": "",
           "points": 2.6,
           "projectedPoints": 8.13,
@@ -35622,13 +35622,13 @@
           "slot": "BN",
           "player": "Ricky Seals-Jones",
           "playerName": "Ricky Seals-Jones",
-          "position": "FLEX",
+          "position": "TE",
           "nflTeam": "",
           "points": 2.6,
           "projectedPoints": 8.13,
           "injuryStatus": "ACTIVE",
           "isBench": true,
-          "normPos": "FLEX"
+          "normPos": "TE"
         },
         {
           "slot": "BN",
@@ -43145,7 +43145,7 @@
           "slot": "BN",
           "player": "Tajae Sharpe",
           "playerName": "Tajae Sharpe",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 1.6,
           "projectedPoints": 6.91,
@@ -43328,13 +43328,13 @@
           "slot": "BN",
           "player": "Tajae Sharpe",
           "playerName": "Tajae Sharpe",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 1.6,
           "projectedPoints": 6.91,
           "injuryStatus": "ACTIVE",
           "isBench": true,
-          "normPos": "FLEX"
+          "normPos": "WR"
         },
         {
           "slot": "BN",
@@ -49097,7 +49097,7 @@
           "slot": "BN",
           "player": "Tajae Sharpe",
           "playerName": "Tajae Sharpe",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 1,
           "projectedPoints": 7.31,
@@ -49302,13 +49302,13 @@
           "slot": "BN",
           "player": "Tajae Sharpe",
           "playerName": "Tajae Sharpe",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 1,
           "projectedPoints": 7.31,
           "injuryStatus": "ACTIVE",
           "isBench": true,
-          "normPos": "FLEX"
+          "normPos": "WR"
         },
         {
           "slot": "BN",
@@ -65506,7 +65506,7 @@
           "slot": "W/R/T",
           "player": "Ricky Seals-Jones",
           "playerName": "Ricky Seals-Jones",
-          "position": "FLEX",
+          "position": "TE",
           "nflTeam": "",
           "points": 1.4,
           "projectedPoints": 6.66,
@@ -65777,13 +65777,13 @@
           "slot": "W/R/T",
           "player": "Ricky Seals-Jones",
           "playerName": "Ricky Seals-Jones",
-          "position": "FLEX",
+          "position": "TE",
           "nflTeam": "",
           "points": 1.4,
           "projectedPoints": 6.66,
           "injuryStatus": "ACTIVE",
           "isBench": false,
-          "normPos": "FLEX"
+          "normPos": "TE"
         },
         {
           "slot": "BN",
