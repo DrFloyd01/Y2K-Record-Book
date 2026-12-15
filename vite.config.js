@@ -130,6 +130,7 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         pride_guys: resolve(__dirname, 'pride_guys.html'),
+        ftlm: resolve(__dirname, 'ftlm.html'),
       },
       output: {
         manualChunks: {

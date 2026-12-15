@@ -48,6 +48,7 @@ import {
   buildDraftOrderRowHtml,
   buildPlayerDraftRowsHtml
 } from '../components/draftView.js';
+import { buildWireArchiveHtml, buildMatchupWireStripHtml } from '../components/wireView.js';
 
 // Setup Lucide icons wrapper
 function renderLucideIcons() {
@@ -56,12 +57,14 @@ function renderLucideIcons() {
 
 export function createLeagueApp(config) {
     const theme = config.theme;
-    const isCrt = theme.name === 'crt' || theme.name === 'CRT';
     const isPride = theme.name === 'pride' || theme.name === 'PRIDE';
+    const isFtlm = theme.name === 'ftlm' || theme.name === 'FTLM';
+    const isCrt = !isPride;
+    const eraFilterEnabled = config.features?.eraFilter !== false;
     const leagueDisplayName = config.leagueName || config.name || 'League';
 
     const renderedTabs = new Set(['seasons']);
-    let currentTab = 'seasons';
+    let currentTab = config.defaultTab || 'seasons';
     let currentSeason = 2026;
     let currentDraftSeason = '2026';
     let currentMatchupSeason = 2026;
@@ -70,8 +73,87 @@ export function createLeagueApp(config) {
     let standingsSortAsc = true;
     let luckChartInstance = null;
     let pfPaChartInstance = null;
-    let isModernEraFilter = localStorage.getItem('fantasy_era_filter_2022_plus') !== 'false';
+    let isModernEraFilter = eraFilterEnabled
+      ? localStorage.getItem('fantasy_era_filter_2022_plus') !== 'false'
+      : false;
     let currentRecordCategory = 'all';
+    let ftlmArchiveData = null;
+    let wireHighlightId = null;
+    const wireFilters = {
+      season: 'all',
+      category: 'all',
+      owner: 'all',
+      query: ''
+    };
+
+    async function loadWireArchive() {
+      if (ftlmArchiveData) return ftlmArchiveData;
+      if (!config.archivePath) return null;
+      try {
+        ftlmArchiveData = await loadLeagueData(config.archivePath);
+        window.FTLM_ARCHIVE_DATA = ftlmArchiveData;
+        return ftlmArchiveData;
+      } catch (err) {
+        console.warn('Could not load FTLM Wire archive:', err);
+        return null;
+      }
+    }
+
+    function renderWireTab() {
+      const container = document.getElementById('wire-archive-container');
+      if (!container) return;
+      if (!ftlmArchiveData && config.archivePath) {
+        container.innerHTML = `<div class="crt-box rounded p-6 text-center text-xs font-mono text-amber-300">🗞️ Loading Commissioner's Broadsheet Archive...</div>`;
+        loadWireArchive().then(loaded => {
+          if (loaded) renderWireTab();
+        });
+        return;
+      }
+      container.innerHTML = buildWireArchiveHtml({
+        archive: ftlmArchiveData,
+        filters: wireFilters,
+        highlightId: wireHighlightId
+      });
+      if (wireHighlightId) {
+        const el = document.getElementById(`wire-entry-${wireHighlightId}`);
+        if (el && typeof el.scrollIntoView === 'function') {
+          setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+        }
+      }
+    }
+
+    function setWireCategoryFilter(cat) {
+      wireFilters.category = cat || 'all';
+      wireHighlightId = null;
+      renderWireTab();
+    }
+
+    function setWireSeasonFilter(season) {
+      wireFilters.season = season || 'all';
+      wireHighlightId = null;
+      renderWireTab();
+    }
+
+    function setWireOwnerFilter(owner) {
+      wireFilters.owner = owner || 'all';
+      wireHighlightId = null;
+      renderWireTab();
+    }
+
+    function setWireSearchQuery(q) {
+      wireFilters.query = q || '';
+      wireHighlightId = null;
+      renderWireTab();
+    }
+
+    function openWireEntry(entryId) {
+      wireFilters.season = 'all';
+      wireFilters.category = 'all';
+      wireFilters.owner = 'all';
+      wireFilters.query = '';
+      wireHighlightId = entryId || null;
+      switchTab('wire');
+    }
 
     function updateEraToggleUI() {
       const btnModern = document.getElementById('era-btn-modern');
@@ -174,8 +256,12 @@ export function createLeagueApp(config) {
 
     async function initApp() {
       try {
-        window.RAW_LEAGUE_DATA = await loadLeagueData(config.dataPath);
-        window.LEAGUE_DATA = isModernEraFilter
+        const [rawLeagueData] = await Promise.all([
+          loadLeagueData(config.dataPath),
+          config.archivePath ? loadWireArchive() : Promise.resolve(null)
+        ]);
+        window.RAW_LEAGUE_DATA = rawLeagueData;
+        window.LEAGUE_DATA = (eraFilterEnabled && isModernEraFilter)
           ? filterLeagueDataByMinYear(window.RAW_LEAGUE_DATA, 2022)
           : window.RAW_LEAGUE_DATA;
         updateEraToggleUI();
@@ -212,6 +298,8 @@ export function createLeagueApp(config) {
             const targetTab = (initialHash === 'bounties') ? 'challenges' : initialHash;
             switchTab(targetTab);
           }
+        } else if (config.defaultTab && config.defaultTab !== 'seasons' && document.getElementById(`tab-${config.defaultTab}`)) {
+          switchTab(config.defaultTab);
         } else {
           renderLucideIcons();
         }
@@ -266,6 +354,8 @@ export function createLeagueApp(config) {
     });
 
     function switchTab(tabId, options = {}) {
+      const targetTabEl = document.getElementById(`tab-${tabId}`);
+      if (!targetTabEl) return;
       setTimeout(renderLucideIcons, 0);
       currentTab = tabId;
       window.scrollTo(0, 0);
@@ -280,7 +370,7 @@ export function createLeagueApp(config) {
         updateMatchupReturnUI();
       }
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      targetTabEl.classList.remove('hidden');
 
       if (isCrt) {
         document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -322,7 +412,9 @@ export function createLeagueApp(config) {
         }
       }
 
-      if (tabId === 'h2h') {
+      if (tabId === 'wire') {
+        renderWireTab();
+      } else if (tabId === 'h2h') {
         renderH2HComparison();
         renderH2HMatrix();
         renderH2HStreaks('all', 'active');
@@ -2435,6 +2527,28 @@ export function createLeagueApp(config) {
         });
       }
 
+      // FTLM 20+ Year Classic Era / Legacy Ledger (2005–present Yahoo Podiums)
+      const legacyBody = document.getElementById('ftlm-legacy-podiums-body');
+      if (legacyBody && Array.isArray(window.LEAGUE_DATA.legacyPodiums)) {
+        legacyBody.innerHTML = window.LEAGUE_DATA.legacyPodiums.map(p => {
+          const fmt = (team, owner) => owner
+            ? `<span class="font-bold text-[#f3ead8]">${escapeHtml(team)}</span> <span class="text-[10px] text-[#c9a24b]">(${escapeHtml(owner)})</span>`
+            : `<span class="text-[#d4cab5]">${escapeHtml(team || '—')}</span>`;
+          const badge = p.hasFullSeasonData
+            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-600">FULL STATS</span>`
+            : `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#1b170e] text-[#c9a24b] border border-[#6e5523]">CLASSIC ERA</span>`;
+          return `
+            <tr class="border-b border-[#1c3227] hover:bg-[#13251c]/70 transition-colors">
+              <td class="p-2 text-center font-mono font-bold text-[#e6c87a]">${p.seasonYear}</td>
+              <td class="p-2">${fmt(p.firstTeam, p.firstOwner)}</td>
+              <td class="p-2">${fmt(p.secondTeam, p.secondOwner)}</td>
+              <td class="p-2">${fmt(p.thirdTeam, p.thirdOwner)}</td>
+              <td class="p-2 text-center">${badge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
       // Yearly Cards with Title Roster and Ring Recipients
       if (grid) {
         const champs = [...window.LEAGUE_DATA.championships].reverse();
@@ -2848,6 +2962,7 @@ export function createLeagueApp(config) {
     // TAB 6: DRAFT ORDER PAGE
     function initDraftTab() {
       const container = document.getElementById('draft-season-selector');
+      if (!container) return;
       container.innerHTML = '';
       const availableDraftYears = Array.from(new Set([
         ...Object.keys(window.LEAGUE_DATA.draftOrders).map(Number),
@@ -3676,7 +3791,8 @@ export function createLeagueApp(config) {
           );
         }
 
-        container.innerHTML = buildWeeklyMatchupsGridHtml({
+        const wireStripHtml = customComm?.wireIds ? buildMatchupWireStripHtml(customComm) : '';
+        container.innerHTML = wireStripHtml + buildWeeklyMatchupsGridHtml({
           matchups: mList,
           rankMap,
           season: currentMatchupSeason,
@@ -3955,6 +4071,12 @@ if (typeof copyMatchupsReportText === "function") window.copyMatchupsReportText 
 if (typeof setModernEraFilter === "function") window.setModernEraFilter = setModernEraFilter;
 if (typeof toggleModernEra === "function") window.toggleModernEra = toggleModernEra;
 if (typeof selectRecordCategory === "function") window.selectRecordCategory = selectRecordCategory;
+if (typeof renderWireTab === "function") window.renderWireTab = renderWireTab;
+if (typeof openWireEntry === "function") window.openWireEntry = openWireEntry;
+if (typeof setWireCategoryFilter === "function") window.setWireCategoryFilter = setWireCategoryFilter;
+if (typeof setWireSeasonFilter === "function") window.setWireSeasonFilter = setWireSeasonFilter;
+if (typeof setWireOwnerFilter === "function") window.setWireOwnerFilter = setWireOwnerFilter;
+if (typeof setWireSearchQuery === "function") window.setWireSearchQuery = setWireSearchQuery;
 
     // Bootstrap when ready
     if (typeof document !== 'undefined') {
@@ -3971,7 +4093,9 @@ if (typeof selectRecordCategory === "function") window.selectRecordCategory = se
       selectSeason,
       setModernEraFilter,
       toggleStreakScope,
-      toggleMatrixScope
+      toggleMatrixScope,
+      renderWireTab,
+      openWireEntry
     };
 
 }

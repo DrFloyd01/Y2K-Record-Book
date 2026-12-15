@@ -173,3 +173,70 @@ export const PRIDE_THEME = {
     font: 'Plus Jakarta Sans'
   }
 };
+
+export const FTLM_THEME = {
+  name: 'ftlm',
+  fontFamily: 'font-mono',
+
+  // Stat Card Popover (Speakeasy Charcoal & Burnished Gold)
+  statPopover: {
+    containerClass: 'p-2.5 bg-[#0a120e] text-[#efe6d2] rounded border-2 border-[#c9a24b] text-xs shadow-2xl p-3 text-left font-mono z-50 w-72',
+    headerClass: 'font-bold text-[#e6c87a] border-b border-[#254434] pb-1 mb-1',
+    rowClass: 'py-1 border-b border-[#1c3327]/80 flex items-center justify-between text-[11px] font-mono',
+    ownerClass: 'font-bold text-[#f3ead8]',
+    subClass: 'text-[10px] text-[#8fad9c] block',
+    valClass: 'font-extrabold text-[#e6c87a] bg-[#12241b] px-1.5 py-0.5 border border-[#c9a24b]/60 text-[10px]',
+    emptyClass: 'text-[#6c8577] italic'
+  },
+
+  // Ring Badge & Popover
+  ring: {
+    badgeClass: 'px-1.5 py-0.5 bg-[#2a210f] text-[#e8c97b] font-bold border border-[#c9a24b] rounded text-[10px] hover:bg-[#3a2d14] shadow-sm',
+    containerClass: 'p-3 bg-[#0a120e] text-[#efe6d2] rounded border-2 border-[#c9a24b] text-xs shadow-2xl text-left font-mono z-50 w-72',
+    headerClass: 'font-bold text-[#e6c87a] border-b border-[#6e5523] pb-1 mb-1.5 flex items-center justify-between',
+    countBadgeClass: 'text-[10px] text-[#e6c87a] font-bold',
+    subtitleClass: 'text-[10px] text-[#8fad9c] mb-1 font-bold',
+    rowClass: 'py-1 border-b border-[#5e481e]/40 flex items-center justify-between text-[11px] font-mono',
+    titleClass: 'font-bold text-[#f0d78c]',
+    roleClass: 'text-[10px] text-[#c9a24b] block',
+    ownerClass: 'font-bold text-[#d5e5da]',
+    teamClass: 'text-[9px] text-[#8fad9c] block'
+  },
+
+  // Player Draft Popover (unused when Draft tab is dropped, kept for safe parity)
+  draftPopover: {
+    containerClass: 'p-2.5 bg-[#0a120e] text-[#efe6d2] rounded border-2 border-[#c9a24b] text-xs shadow-2xl p-3 text-left font-mono z-50 w-72',
+    headerClass: 'font-bold text-[#e6c87a] border-b border-[#254434] pb-1 mb-1 flex items-center justify-between',
+    countBadgeClass: 'text-[10px] text-[#e6c87a] font-bold',
+    subtitleClass: 'text-[10px] text-[#8fad9c] mb-1',
+    rowClass: 'py-1 border-b border-[#1c3327]/70 flex items-center justify-between text-[11px]',
+    yearRoundClass: 'font-bold text-[#e6c87a]',
+    pickSubClass: 'text-[10px] text-[#8fad9c] block',
+    ownerClass: 'font-bold text-[#f3ead8]',
+    teamClass: 'text-[9px] text-[#8fad9c] block'
+  },
+
+  // Dynasty Leaderboard & Standings
+  dynasty: {
+    bins: {
+      '1st': { badge: 'bg-[#2b2210] text-[#f2d482]', border: 'border-[#c9a24b]' },
+      '2nd': { badge: 'bg-[#13221b] text-slate-200', border: 'border-slate-400' },
+      '3rd': { badge: 'bg-[#1c1a14] text-[#d69f61]', border: 'border-[#9a6b35]' },
+      '4th': { badge: 'bg-[#102119] text-emerald-300', border: 'border-emerald-700' },
+      '5th_6th': { badge: 'bg-[#0e1c15] text-[#8fad9c]', border: 'border-[#254434]' },
+      '7th_12th': { badge: 'bg-[#080f0c] text-[#5e786a]', border: 'border-[#182e23]' }
+    },
+    scoringTitles: {
+      badge: 'bg-[#13261d] text-[#e6c87a] font-black border border-[#c9a24b] rounded text-xs shadow-sm',
+      container: 'bg-[#0a120e] text-[#efe6d2] rounded border-2 border-[#c9a24b] text-xs shadow-2xl p-3 text-left min-w-[220px] z-50'
+    },
+    playoffApps: {
+      badge: 'bg-[#11241b] text-[#cce3d4] font-bold border border-[#2d5943] rounded text-xs shadow-sm',
+      container: 'bg-[#0a120e] text-[#efe6d2] rounded border-2 border-[#c9a24b] text-xs shadow-2xl p-3 z-50'
+    },
+    rowClass: 'border-b border-[#1a3025] hover:bg-[#13241b]/70 transition-colors',
+    ownerClass: 'font-bold text-[#f3ead8]',
+    rankClass: 'text-[#c9a24b] font-mono',
+    accentText: 'text-[#e6c87a] font-mono'
+  }
+};

@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+/* ==========================================================================
+   For the Love of Money — Dark Bookie's Ledger + Aged Newsprint Clippings
+   Deep speakeasy charcoal & dollar-bill hunter green chrome, burnished gold
+   highlights, and warm broadsheet newsprint cards for Paul's archived emails.
+   ========================================================================== */
+
+body.ftlm-ledger {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  background-color: #080d0a;
+  color: #ebe3d2;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(22, 68, 45, 0.42) 0%, rgba(8, 13, 10, 0.96) 62%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(201, 162, 75, 0.025) 0px,
+      rgba(201, 162, 75, 0.025) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+  font-feature-settings: "tnum";
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.5;
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+
+.font-editorial {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+/* Page Layout Containment */
+#main-content {
+  width: 100%;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.tab-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Gold Leaf Editorial Headings (overrides CRT neon glow cleanly) */
+body.ftlm-ledger .crt-glow,
+body.ftlm-ledger .ftlm-gold-glow {
+  color: #f0d78c !important;
+  text-shadow: 0 1px 10px rgba(201, 162, 75, 0.25);
+}
+
+body.ftlm-ledger h1,
+body.ftlm-ledger h2 {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.01em;
+}
+
+/* Speakeasy Ledger Panels (restyling shared .crt-box surfaces) */
+body.ftlm-ledger .crt-box {
+  border: 1px solid rgba(201, 162, 75, 0.38);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(230, 200, 122, 0.08);
+  background: linear-gradient(180deg, rgba(16, 30, 23, 0.96) 0%, rgba(10, 19, 15, 0.98) 100%);
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+body.ftlm-ledger .crt-box-header {
+  background: linear-gradient(90deg, #13281d 0%, #0e1f17 100%);
+  border-bottom: 1px solid rgba(201, 162, 75, 0.45);
+  color: #e6c87a;
+  font-weight: 700;
+}
+
+/* Vintage Aged Broadsheet Newspaper Clippings (The Wire) */
+.ftlm-clipping {
+  font-family: Georgia, 'Times New Roman', serif;
+  background-color: #f4ecd8;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255, 252, 240, 0.65), transparent 55%),
+    linear-gradient(180deg, #f6efe0 0%, #eee3ca 100%);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    inset 0 0 24px rgba(139, 108, 56, 0.14);
+  position: relative;
+}
+
+.ftlm-clipping h3 {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+/* Responsive Table Scroll Containers */
+.table-scroll-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.table-scroll-container::-webkit-scrollbar,
+.custom-scrollbar::-webkit-scrollbar,
+.popover-scrollbar::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.table-scroll-container > table {
+  width: 100%;
+  margin: 0;
+}
+
+.custom-scrollbar,
+.popover-scrollbar,
+.no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+/* H2H Matrix Container */
+.h2h-matrix-container {
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+/* Tooltip / Popover Mechanics (shared across all league views) */
+.tooltip-trigger {
+  position: relative;
+}
+
+.tooltip-content {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+  z-index: 60;
+}
+
+.tooltip-content.tooltip-content-bottom {
+  bottom: auto;
+  top: calc(100% + 6px);
+}
+
+.tooltip-content.tooltip-content-right {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.tooltip-trigger:hover > .tooltip-content,
+.tooltip-trigger:focus-within > .tooltip-content {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Bookie Greenback Seal Badge */
+.ftlm-seal {
+  background: radial-gradient(circle at 30% 30%, #26543d 0%, #0d2117 100%);
+  border: 1.5px solid #c9a24b;
+  box-shadow: 0 0 14px rgba(201, 162, 75, 0.22), inset 0 0 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Gold active nav highlight override inside FTLM header */
+body.ftlm-ledger .nav-btn.bg-emerald-900\/60 {
+  background-color: rgba(201, 162, 75, 0.22) !important;
+  color: #f3d98b !important;
+  border-color: #c9a24b !important;
+}
+
+body.ftlm-ledger .nav-btn.text-emerald-500 {
+  color: #9cb5a4 !important;
+}
+
+body.ftlm-ledger .nav-btn.text-emerald-500:hover {
+  color: #f0d78c !important;
+  background-color: rgba(20, 44, 32, 0.65) !important;
+}
+
+body.ftlm-ledger .mobile-nav-btn.text-emerald-400 {
+  color: #f0d78c !important;
+}
+
+body.ftlm-ledger .mobile-nav-btn.text-emerald-700 {
+  color: #7b9685 !important;
+}

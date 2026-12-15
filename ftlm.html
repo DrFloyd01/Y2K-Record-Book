@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self';">
+  <title>FOR THE LOVE OF MONEY // FANTASY RECORD BOOK &amp; ARCHIVE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/ftlm.css">
+</head>
+
+<body class="ftlm-ledger min-h-screen flex flex-col selection:bg-amber-900/60 selection:text-amber-100">
+
+  <!-- Speakeasy Bookie's Ledger Top Header Bar (Standalone — Zero Cross-Links) -->
+  <header class="bg-[#070d0a]/95 border-b border-[#c9a24b]/50 shadow-[0_6px_28px_rgba(0,0,0,0.85)] sticky top-0 z-40 backdrop-blur-md w-full">
+    <div class="max-w-[1600px] w-full mx-auto px-4 py-2.5 flex items-center justify-between font-mono gap-3">
+
+      <!-- FTLM Brand Identity with Bookie Greenback Seal -->
+      <a href="ftlm.html" class="flex items-center gap-3 group shrink-0">
+        <div class="w-9 h-9 rounded-full ftlm-seal flex items-center justify-center shrink-0 transition-transform group-hover:scale-105">
+          <span class="font-editorial font-black text-lg text-[#f0d78c] leading-none">$</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-editorial text-sm sm:text-base font-black text-[#f0d78c] tracking-wide leading-tight group-hover:text-amber-200 transition-colors">
+            FOR THE LOVE OF MONEY
+          </span>
+          <span class="text-[10px] text-[#9cb5a4] font-mono tracking-widest leading-none mt-0.5 uppercase">
+            EST. 2005 // COMMISSIONER'S LEDGER &amp; ARCHIVE
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Tabs (8 Tabs — Landing on The Wire) -->
+      <nav class="hidden xl:flex items-center space-x-1 bg-[#0b1510]/90 p-1 border border-[#c9a24b]/30 rounded" id="desktop-nav">
+        <button onclick="switchTab('wire')" id="nav-wire"
+          class="nav-btn px-3 py-1 text-xs font-bold border border-emerald-500 bg-emerald-900/60 text-emerald-300 rounded-sm transition-all">THE WIRE</button>
+        <button onclick="switchTab('seasons')" id="nav-seasons"
+          class="nav-btn px-3 py-1 text-xs font-bold border border-transparent text-emerald-500 hover:bg-emerald-950 hover:text-emerald-300 rounded-sm transition-all">THE LEDGER</button>
+        <button onclick="switchTab('matchups')" id="nav-matchups"
+          class="nav-btn px-3 py-1 text-xs font-bold border border-transparent text-emerald-500 hover:bg-emerald-950 hover:text-emerald-300 rounded-sm transition-all">MATCHUPS</button>
+        <button onclick="switchTab('stats')" id="nav-stats"
+          class="nav-btn px-3 py-1 text-xs font-bold border border-transparent text-emerald-500 hover:bg-emerald-950 hover:text-emerald-300 rounded-sm transition-all">THE BOOKS</button>
+        <button onclick="switchTab('h2h')" id="nav-h2h"
+          class="nav-btn px-3 py-1 text-xs font-bold border border-transparent text-emerald-500 hover:bg-emerald-950 hover:text-emerald-300 rounded-sm transition-all">H2H</button>
+        <button onclick="switchTab('champs')" id="nav-champs"
+          class="nav-btn px-3 py-1 text-xs font-bold border border-transparent text-emerald-500 hover:bg-emerald-950 hover:text-emerald-300 rounded-sm transition-all">THE VAULT</button>
+        <button onclick="switchTab('teams')" id="nav-teams"
+          class="nav-btn px-3 py-1 text-xs font-bold border border-transparent text-emerald-500 hover:bg-emerald-950 hover:text-emerald-300 rounded-sm transition-all">FRANCHISES</button>
+        <button onclick="switchTab('analytics')" id="nav-analytics"
+          class="nav-btn px-3 py-1 text-xs font-bold border border-transparent text-emerald-500 hover:bg-emerald-950 hover:text-emerald-300 rounded-sm transition-all">ANALYTICS</button>
+      </nav>
+
+      <!-- Right Header Stamp -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="header-era-badge" class="hidden sm:flex text-[11px] text-[#e6c87a] font-mono px-2.5 py-1 bg-[#102018] border border-[#c9a24b]/45 rounded items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#e6c87a]"></span>
+          <span class="font-bold tracking-wider" id="header-era-text">EST. 2005 • ARCHIVE</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main id="main-content" class="max-w-[1600px] w-full mx-auto px-4 py-5 grow pb-24 xl:pb-10 font-mono">
+
+    <!-- TAB 1 (DEFAULT LANDING): THE WIRE — COMMISSIONER'S BROADSHEET ARCHIVE -->
+    <div id="tab-wire" class="tab-content block">
+      <div id="wire-archive-container">
+        <div class="crt-box rounded p-6 text-center text-xs font-mono text-[#e6c87a]">
+          🗞️ Loading Commissioner Paul's Broadsheet Archive...
+        </div>
+      </div>
+    </div>
+
+
+    <!-- TAB 2: THE LEDGER (SEASONS, STANDINGS & PLAYOFF BRACKET) -->
+    <div id="tab-seasons" class="tab-content hidden">
+      <div class="crt-box rounded p-4 mb-6">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div>
+            <div class="text-xs text-[#c9a24b] tracking-widest font-bold uppercase mb-1">THE LEDGER // SEASON STANDINGS</div>
+            <h2 class="text-2xl font-black ftlm-gold-glow">LEAGUE STANDINGS &amp; PLAYOFF PICTURE</h2>
+            <p class="text-xs text-[#c6d6cb] mt-1" id="champion-banner">
+              &gt; ACTIVE_CHAMPION: <span class="font-bold text-[#f0d78c]">Average Joes</span> (2025 FTLM Championship Winner - Dylan)
+            </p>
+          </div>
+
+          <!-- Season Selector Pills -->
+          <div class="flex items-center gap-1 flex-wrap justify-center" id="season-selector-container"></div>
+        </div>
+      </div>
+
+      <!-- Sub-Navigation Toggles (Actual Standings / Playoff Bracket) -->
+      <div class="flex justify-center mb-4">
+        <div class="inline-flex bg-[#070d0a] p-1 border border-[#c9a24b]/50 rounded">
+          <button onclick="switchSeasonsSubTab('actual')" id="subnav-actual"
+            class="subnav-btn px-5 py-1.5 text-xs font-bold transition-all bg-emerald-900 text-emerald-300 border border-emerald-500">
+            [+] ACTUAL STANDINGS
+          </button>
+          <button onclick="switchSeasonsSubTab('playoff')" id="subnav-playoff"
+            class="subnav-btn px-5 py-1.5 text-xs font-bold transition-all text-emerald-600 hover:text-emerald-300">
+            [+] PLAYOFF BRACKET
+          </button>
+        </div>
+      </div>
+
+      <div id="seasons-view-container">
+        <div class="crt-box rounded overflow-visible mb-8">
+          <div class="table-scroll-container">
+            <table class="w-full min-w-[680px] text-xs text-left border-collapse font-mono">
+              <thead class="crt-box-header font-bold border-b border-[#c9a24b]/50">
+                <tr id="standings-table-header"></tr>
+              </thead>
+              <tbody id="standings-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stat Records Section -->
+      <div id="stat-records-section" class="crt-box rounded overflow-visible mb-8">
+        <div class="crt-box-header px-4 py-2.5 font-bold text-sm flex items-center justify-between">
+          <span>SEASONAL RECORDS LOG</span>
+          <span class="text-xs text-[#e6c87a] font-normal" id="records-season-label">2026 Season</span>
+        </div>
+        <div class="p-4 space-y-4">
+          <div id="stat-cards-grid"></div>
+        </div>
+      </div>
+
+      <div class="text-center mt-6 mb-4" id="standings-rule-note">
+        <span class="text-xs text-[#c9a24b] bg-[#0e1b14] px-3.5 py-1.5 border border-[#c9a24b]/40 inline-block rounded shadow-sm">
+          PLAYOFF FORMAT: 6-Team, 3-Week Playoff • Top 2 Seeds on Round 1 Bye • No Re-Seeding • No Consolation/5th-Place Game
+        </span>
+      </div>
+    </div>
+
+
+    <!-- TAB 3: THE BOOKS (STAT LEADERBOARDS) -->
+    <div id="tab-stats" class="tab-content hidden">
+      <div class="crt-box rounded p-4 mb-6">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div>
+            <div class="text-xs text-[#c9a24b] tracking-widest font-bold uppercase mb-1">THE BOOKS // LEAGUE RECORD QUERIES</div>
+            <h2 class="text-2xl font-black ftlm-gold-glow">ALL-TIME STAT LEADERBOARDS</h2>
+            <p class="text-xs text-[#c6d6cb] mt-1">Single-game explosions, low-scoring disasters, blowouts, and nailbiters across archived FTLM seasons.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-3 bg-[#0a140f] p-2.5 border border-[#c9a24b]/40 rounded">
+            <div class="flex items-center gap-1.5">
+              <label class="text-xs font-bold uppercase text-[#e6c87a] whitespace-nowrap">STAGE:</label>
+              <select id="stats-stage-select" onchange="renderStatsTable()"
+                class="bg-[#070d0a] border border-[#c9a24b]/50 text-[#f3ead8] text-xs p-1 font-mono font-bold rounded">
+                <option value="combined" selected>COMBINED (ALL GAMES)</option>
+                <option value="regular">REGULAR SEASON ONLY</option>
+                <option value="playoffs">PLAYOFFS ONLY</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <label class="text-xs font-bold uppercase text-[#e6c87a] whitespace-nowrap">YEAR:</label>
+              <select id="stats-season-select" onchange="onStatsSeasonChange()"
+                class="bg-[#070d0a] border border-[#c9a24b]/50 text-[#f3ead8] text-xs p-1 font-mono font-bold rounded">
+                <option value="allTime" selected>ALL ARCHIVED SEASONS</option>
+                <option value="custom">CUSTOM RANGE...</option>
+              </select>
+
+              <div id="stats-custom-range" class="hidden items-center gap-1 text-xs text-[#e6c87a]">
+                <select id="stats-from-year" onchange="renderStatsTable()"
+                  class="bg-[#070d0a] border border-[#c9a24b]/50 text-[#f3ead8] text-xs p-1 font-mono rounded"></select>
+                <span>to</span>
+                <select id="stats-to-year" onchange="renderStatsTable()"
+                  class="bg-[#070d0a] border border-[#c9a24b]/50 text-[#f3ead8] text-xs p-1 font-mono rounded"></select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap mb-5">
+        <button onclick="filterStats('singleGameHigh')" id="stat-filter-singleGameHigh"
+          class="stat-filter-btn px-3 py-1.5 border border-emerald-500 bg-emerald-900 text-emerald-300 font-bold text-xs rounded-sm">SINGLE-GAME HIGHS</button>
+        <button onclick="filterStats('singleGameLow')" id="stat-filter-singleGameLow"
+          class="stat-filter-btn px-3 py-1.5 border border-emerald-800 text-emerald-500 hover:bg-emerald-950 font-bold text-xs rounded-sm">SINGLE-GAME LOWS</button>
+        <button onclick="filterStats('seasonHigh')" id="stat-filter-seasonHigh"
+          class="stat-filter-btn px-3 py-1.5 border border-emerald-800 text-emerald-500 hover:bg-emerald-950 font-bold text-xs rounded-sm">MOST POINTS SEASON</button>
+        <button onclick="filterStats('margins')" id="stat-filter-margins"
+          class="stat-filter-btn px-3 py-1.5 border border-emerald-800 text-emerald-500 hover:bg-emerald-950 font-bold text-xs rounded-sm">BLOWOUTS &amp; NAILBITERS</button>
+      </div>
+
+      <div id="stats-leaderboard-container"></div>
+    </div>
+
+
+    <!-- TAB 4: MATCHUPS & BOX SCORES (LINKED TO THE WIRE) -->
+    <div id="tab-matchups" class="tab-content hidden">
+      <div class="crt-box rounded p-4 mb-6">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+          <div>
+            <div class="text-xs text-[#c9a24b] tracking-widest font-bold uppercase mb-1">WEEKLY MATCHUP ARCHIVE</div>
+            <h2 class="text-2xl font-black ftlm-gold-glow">WEEKLY MATCHUPS &amp; BOX SCORES</h2>
+            <p class="text-xs text-[#c6d6cb] mt-1">Box scores, starter/bench breakdowns, and direct links to Paul's weekly dispatches in The Wire.</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-3 bg-[#0a140f] p-2.5 border border-[#c9a24b]/40 rounded">
+            <div class="inline-flex bg-[#070d0a] p-1 border border-[#c9a24b]/40 rounded">
+              <button onclick="switchMatchupMode('preview')" id="matchup-mode-preview"
+                class="matchup-mode-btn px-4 py-1 text-xs font-bold transition-all bg-emerald-900 text-emerald-300 border border-emerald-500">
+                🏈 PREVIEW
+              </button>
+              <button onclick="switchMatchupMode('recap')" id="matchup-mode-recap"
+                class="matchup-mode-btn px-4 py-1 text-xs font-bold transition-all text-emerald-600 hover:text-emerald-300">
+                📊 RECAP
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <label class="text-xs font-bold uppercase text-[#e6c87a] whitespace-nowrap">MANAGER:</label>
+              <select id="matchup-manager-select" onchange="window.onMatchupManagerChange()"
+                class="bg-[#070d0a] border border-[#c9a24b]/50 text-[#f3ead8] text-xs p-1 font-mono font-bold rounded">
+                <option value="all" selected>ALL MANAGERS (WEEKLY GRID)</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <label class="text-xs font-bold uppercase text-[#e6c87a] whitespace-nowrap">SEASON:</label>
+              <select id="matchup-season-select" onchange="onMatchupSeasonChange()"
+                class="bg-[#070d0a] border border-[#c9a24b]/50 text-[#f3ead8] text-xs p-1 font-mono font-bold rounded">
+                <option value="2026" selected>2026 SEASON</option>
+                <option value="2025">2025 SEASON</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-[#c9a24b]/25 flex items-center gap-1.5 flex-wrap justify-center"
+          id="matchup-week-pills-container"></div>
+      </div>
+
+      <div id="matchup-header-banner"
+        class="crt-box rounded p-3 mb-4 flex justify-between items-center flex-wrap gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="matchup-title-heading" class="text-sm font-black ftlm-gold-glow"></span>
+          <span id="matchup-mode-badge"
+            class="px-2 py-0.5 bg-[#070d0a] border border-[#c9a24b]/50 text-[#e6c87a] font-bold text-xs rounded"></span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="matchup-toggle-report" onclick="window.toggleMatchupReportDetails()"
+            class="px-2.5 py-1 bg-[#070d0a] hover:bg-[#13251c] border border-[#c9a24b]/40 text-[#f0d78c] font-mono text-xs font-bold rounded transition-all cursor-pointer flex items-center gap-1.5 shadow-sm"
+            title="Toggle scores in badge chips">
+            <span>📄 Details: <span id="matchup-toggle-report-label">OFF</span></span>
+          </button>
+          <button id="matchup-copy-report" onclick="window.copyMatchupsReportText()"
+            class="px-2.5 py-1 bg-[#163124] hover:bg-[#1e4331] border border-[#c9a24b]/60 text-[#f3ead8] font-mono text-xs font-bold rounded transition-all cursor-pointer flex items-center gap-1.5 shadow-sm"
+            title="Copy weekly matchup summary to clipboard">
+            <span>📋 Copy Summary</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="matchups-cards-container" class="space-y-4"></div>
+    </div>
+
+
+    <!-- TAB 5: HEAD-TO-HEAD RIVALRY MATRIX -->
+    <div id="tab-h2h" class="tab-content hidden">
+      <div class="crt-box rounded p-4 mb-6">
+        <div class="text-xs text-[#c9a24b] tracking-widest font-bold uppercase mb-1">RIVALRY LEDGER</div>
+        <h2 class="text-2xl font-black ftlm-gold-glow">HEAD-TO-HEAD RECORDS &amp; STREAKS</h2>
+        <p class="text-xs text-[#c6d6cb] mt-1">All-time archived matchup history and rivalry grid. Click any cell or streak to inspect game logs.</p>
+      </div>
+
+      <div class="crt-box rounded overflow-visible mb-6">
+        <div class="crt-box-header px-4 py-2 font-bold text-xs flex flex-col md:flex-row items-center justify-between gap-2">
+          <span>H2H WINNING STREAKS LEADERBOARD</span>
+          <div class="flex items-center gap-2 flex-wrap justify-center">
+            <div class="flex items-center gap-1 flex-wrap justify-center" id="h2h-streak-filter-buttons">
+              <button onclick="filterH2HStreaks('all')" id="streak-filter-all"
+                class="streak-filter-btn px-2.5 py-1 border border-emerald-400 bg-emerald-900 text-emerald-300 font-bold text-xs">ALL STREAKS</button>
+              <button onclick="filterH2HStreaks('active')" id="streak-filter-active"
+                class="streak-filter-btn px-2.5 py-1 border border-emerald-900 text-emerald-500 hover:border-emerald-700 bg-black font-bold text-xs">🔥 ACTIVE ONLY</button>
+              <button onclick="filterH2HStreaks('regular')" id="streak-filter-regular"
+                class="streak-filter-btn px-2.5 py-1 border border-emerald-900 text-emerald-500 hover:border-emerald-700 bg-black font-bold text-xs">REGULAR SEASON</button>
+              <button onclick="filterH2HStreaks('playoff')" id="streak-filter-playoff"
+                class="streak-filter-btn px-2.5 py-1 border border-emerald-900 text-emerald-500 hover:border-emerald-700 bg-black font-bold text-xs">PLAYOFFS</button>
+            </div>
+            <div class="flex gap-1 ml-1 border-l border-[#c9a24b]/30 pl-2" id="h2h-streak-scope-buttons">
+              <button id="streak-scope-active" onclick="toggleStreakScope('active')"
+                class="streak-scope-btn px-2 py-0.5 border border-emerald-400 bg-emerald-900 text-emerald-300 font-bold text-[10px] rounded">ACTIVE MANAGERS</button>
+              <button id="streak-scope-all" onclick="toggleStreakScope('all')"
+                class="streak-scope-btn px-2 py-0.5 border border-emerald-900 text-emerald-500 hover:border-emerald-700 bg-black font-bold text-[10px] rounded">ALL MANAGERS</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-scroll-container">
+          <table class="w-full min-w-[680px] text-xs text-left border-collapse font-mono">
+            <thead class="bg-[#0e1e16] text-[#e6c87a] font-bold border-b border-[#c9a24b]/40">
+              <tr>
+                <th class="p-2.5 text-center">Rank</th>
+                <th class="p-2.5">Dominant Manager</th>
+                <th class="p-2.5">Opponent</th>
+                <th class="p-2.5 text-center">Consecutive Wins</th>
+                <th class="p-2.5 text-center">Timeframe Span</th>
+                <th class="p-2.5 text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="h2h-streaks-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="crt-box rounded overflow-visible mb-6">
+        <div class="crt-box-header px-4 py-2 font-bold text-xs flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span>LIFETIME H2H GRID MATRIX</span>
+          <div class="flex items-center gap-2 flex-wrap justify-center">
+            <div class="flex items-center gap-1.5" id="h2h-matrix-filter-buttons">
+              <button id="matrix-filter-all" onclick="filterH2HMatrix('all')"
+                class="matrix-filter-btn px-2 py-0.5 border border-emerald-400 bg-emerald-900 text-emerald-300 font-bold text-[10px]">ALL</button>
+              <button id="matrix-filter-regular" onclick="filterH2HMatrix('regular')"
+                class="matrix-filter-btn px-2 py-0.5 border border-emerald-900 text-emerald-500 hover:border-emerald-700 bg-black font-bold text-[10px]">REGULAR</button>
+              <button id="matrix-filter-playoff" onclick="filterH2HMatrix('playoff')"
+                class="matrix-filter-btn px-2 py-0.5 border border-emerald-900 text-emerald-500 hover:border-emerald-700 bg-black font-bold text-[10px]">PLAYOFFS</button>
+            </div>
+            <div class="flex gap-1 ml-1 border-l border-[#c9a24b]/30 pl-2" id="h2h-matrix-scope-buttons">
+              <button id="matrix-scope-active" onclick="toggleMatrixScope('active')"
+                class="matrix-scope-btn px-2 py-0.5 border border-emerald-400 bg-emerald-900 text-emerald-300 font-bold text-[10px] rounded">ACTIVE MANAGERS</button>
+              <button id="matrix-scope-all" onclick="toggleMatrixScope('all')"
+                class="matrix-scope-btn px-2 py-0.5 border border-emerald-900 text-emerald-500 hover:border-emerald-700 bg-black font-bold text-[10px] rounded">ALL MANAGERS</button>
+            </div>
+          </div>
+        </div>
+        <div class="p-2 sm:p-3 h2h-matrix-container no-scrollbar">
+          <table class="w-full text-xs text-center border-collapse">
+            <thead id="h2h-matrix-header"></thead>
+            <tbody id="h2h-matrix-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="h2h-compare-section" class="crt-box rounded p-4 mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div>
+            <label class="block text-xs font-bold text-[#e6c87a] mb-1">SELECT OWNER 1:</label>
+            <select id="h2h-owner-1" onchange="renderH2HComparison()"
+              class="w-full bg-[#070d0a] border border-[#c9a24b]/50 p-2 text-xs font-bold text-[#f3ead8] rounded"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#e6c87a] mb-1">SELECT OWNER 2:</label>
+            <select id="h2h-owner-2" onchange="renderH2HComparison()"
+              class="w-full bg-[#070d0a] border border-[#c9a24b]/50 p-2 text-xs font-bold text-[#f3ead8] rounded"></select>
+          </div>
+        </div>
+
+        <div id="h2h-summary-banner" class="mt-4 p-4 bg-[#070d0a] border border-[#c9a24b]/40 rounded"></div>
+      </div>
+
+      <div class="crt-box rounded overflow-visible">
+        <div class="crt-box-header px-4 py-2 font-bold text-xs flex items-center justify-between">
+          <span>MATCHUP HISTORY LOG</span>
+          <span class="text-xs font-normal" id="h2h-matchup-count-label">0 Games</span>
+        </div>
+        <div class="table-scroll-container">
+          <table class="w-full min-w-[680px] text-xs text-left border-collapse font-mono">
+            <thead class="bg-[#0e1e16] text-[#e6c87a] font-bold border-b border-[#c9a24b]/40">
+              <tr>
+                <th class="p-2 text-center">Season</th>
+                <th class="p-2 text-center">Week</th>
+                <th class="p-2 text-center">Type</th>
+                <th class="p-2 text-right">Home Team</th>
+                <th class="p-2 text-center">Score</th>
+                <th class="p-2 text-left">Away Team</th>
+                <th class="p-2 text-center">Winner</th>
+              </tr>
+            </thead>
+            <tbody id="h2h-game-log-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- TAB 6: THE VAULT (HALL OF FAME & 20-YEAR LEGACY LEDGER) -->
+    <div id="tab-champs" class="tab-content hidden">
+      <div class="crt-box rounded p-4 sm:p-5 mb-6">
+        <div class="text-xs text-[#c9a24b] tracking-widest font-bold uppercase mb-1">THE VAULT // HALL OF CHAMPIONS &amp; 20-YEAR LEGACY</div>
+        <h2 class="text-2xl font-black ftlm-gold-glow">FTLM CHAMPIONSHIP ARCHIVES</h2>
+        <p class="text-xs text-[#c6d6cb] mt-1 font-mono" id="champs-subtitle">FTLM Champions, Dynasty Finishes, and All-Time Franchise Records.</p>
+        <div class="mt-3 pt-3 border-t border-[#c9a24b]/25 text-xs text-[#d6cbb4] leading-relaxed">
+          <strong class="text-[#f0d78c]">Commissioner's Tribute:</strong> Built in honor of Paul Buxton's 20+ years running
+          <em>For the Love of Money</em> — from hand-scoring box scores out of the Sunday newspaper sports section to over two decades of weekly emails, stat tracking, and league lore.
+        </div>
+      </div>
+
+      <!-- 1. Dynasty Leaderboard (Full Archived Yahoo Seasons) -->
+      <div class="crt-box rounded overflow-visible mb-6">
+        <div class="crt-box-header px-4 py-2 font-bold text-xs flex items-center justify-between font-mono">
+          <span>DYNASTY LEADERBOARD (ARCHIVED SEASONS)</span>
+          <span class="text-[10px] font-normal text-[#c9a24b]">Sorted by 1st ➔ 2nd ➔ 3rd ➔ 4th ➔ Playoff Wins</span>
+        </div>
+        <div class="w-full overflow-x-auto md:overflow-visible no-scrollbar">
+          <table class="w-full text-xs text-left border-collapse font-mono">
+            <thead class="bg-[#0e1e16] text-[#e6c87a] font-bold border-b border-[#c9a24b]/40 text-xs">
+              <tr>
+                <th class="p-2 text-center">RANK</th>
+                <th onclick="window.sortDynastyLeaderboard('ownerName')" class="p-2 text-left cursor-pointer hover:bg-emerald-900/50">MANAGER</th>
+                <th class="p-2 text-center">ACTIVE</th>
+                <th onclick="window.sortDynastyLeaderboard('playoffWins')" class="p-2 text-center cursor-pointer hover:bg-emerald-900/50">PLAYOFF W-L</th>
+                <th onclick="window.sortDynastyLeaderboard('playoffPct')" class="p-2 text-center cursor-pointer hover:bg-emerald-900/50">PLAYOFF %</th>
+                <th onclick="window.sortDynastyLeaderboard('1st')" class="p-2 text-center cursor-pointer hover:bg-emerald-900/50">🥇 1st</th>
+                <th onclick="window.sortDynastyLeaderboard('2nd')" class="p-2 text-center cursor-pointer hover:bg-emerald-900/50">🥈 2nd</th>
+                <th onclick="window.sortDynastyLeaderboard('3rd')" class="p-2 text-center cursor-pointer hover:bg-emerald-900/50">🥉 3rd</th>
+                <th onclick="window.sortDynastyLeaderboard('4th')" class="p-2 text-center cursor-pointer hover:bg-emerald-900/50">4th</th>
+                <th onclick="window.sortDynastyLeaderboard('5th_6th')" class="p-2 text-center cursor-pointer hover:bg-emerald-900/50">5th-6th</th>
+                <th onclick="window.sortDynastyLeaderboard('7th_12th')" class="p-2 text-center cursor-pointer hover:bg-emerald-900/50">7th-12th</th>
+                <th onclick="window.sortDynastyLeaderboard('scoringTitles')" class="p-2 text-center cursor-pointer hover:bg-emerald-900/50">🎯 SCORING TITLES</th>
+                <th onclick="window.sortDynastyLeaderboard('coachingEfficiency')" class="p-2 text-center cursor-pointer hover:bg-emerald-900/50">🧠 COACHING EFF</th>
+                <th onclick="window.sortDynastyLeaderboard('dOhs')" class="p-2 text-center cursor-pointer hover:bg-emerald-900/50">🤦‍♂️ D'OHS</th>
+              </tr>
+            </thead>
+            <tbody id="champs-leaderboard-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. Yearly Champions Timeline Grid (With Championship Rosters) -->
+      <div class="mb-6">
+        <div class="text-xs text-[#c9a24b] tracking-widest font-bold uppercase mb-2 font-mono">CHAMPIONSHIP ROSTERS &amp; TITLE TIMELINE</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="champs-timeline-grid"></div>
+      </div>
+
+      <!-- 3. 20+ Year Classic Era / Legacy Ledger (2005–Present Yahoo All-Time Podiums) -->
+      <div class="crt-box rounded overflow-visible mb-6">
+        <div class="crt-box-header px-4 py-2.5 font-bold text-xs flex flex-wrap items-center justify-between gap-2 font-mono">
+          <span>🏛️ CLASSIC ERA &amp; 20-YEAR LEGACY LEDGER (2005–PRESENT)</span>
+          <span class="text-[10px] font-normal text-[#c9a24b]">Verified Yahoo All-Time Podium Roll</span>
+        </div>
+        <div class="table-scroll-container">
+          <table class="w-full min-w-[640px] text-xs text-left border-collapse font-mono">
+            <thead class="bg-[#0e1e16] text-[#e6c87a] font-bold border-b border-[#c9a24b]/40">
+              <tr>
+                <th class="p-2.5 text-center w-20">Season</th>
+                <th class="p-2.5">🥇 Champion</th>
+                <th class="p-2.5">🥈 Runner-Up</th>
+                <th class="p-2.5">🥉 3rd Place</th>
+                <th class="p-2.5 text-center w-28">Archive Tier</th>
+              </tr>
+            </thead>
+            <tbody id="ftlm-legacy-podiums-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 4. All-Time Playoff Single-Game & Streak Records -->
+      <div class="crt-box rounded p-4 mb-6">
+        <div class="text-xs text-[#c9a24b] tracking-widest font-bold uppercase mb-2 font-mono" id="champs-playoff-records-label">ALL-TIME PLAYOFF RECORDS</div>
+        <h3 class="text-lg font-black ftlm-gold-glow font-editorial mb-3" id="champs-playoff-records-title">PLAYOFF SINGLE-GAME &amp; STREAK RECORD HOLDERS</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="champs-stat-records-grid"></div>
+      </div>
+    </div>
+
+
+    <!-- TAB 7: FRANCHISES -->
+    <div id="tab-teams" class="tab-content hidden">
+      <div class="crt-box rounded p-4 mb-6">
+        <div class="text-xs text-[#c9a24b] tracking-widest font-bold uppercase mb-1">FRANCHISE DOSSIERS</div>
+        <h2 class="text-2xl font-black ftlm-gold-glow">FRANCHISE PROFILES &amp; HISTORY</h2>
+        <p class="text-xs text-[#c6d6cb] mt-1">Career statistics, team name evolution, scoring titles, and season-by-season records.</p>
+      </div>
+
+      <div class="crt-box rounded p-4 mb-6 font-mono">
+        <label class="block text-xs font-bold text-[#e6c87a] mb-2">SELECT FRANCHISE MANAGER:</label>
+        <div id="team-owner-buttons" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="franchise-profile-card"></div>
+    </div>
+
+
+    <!-- TAB 8: MANAGERIAL ANALYTICS -->
+    <div id="tab-analytics" class="tab-content hidden">
+      <div class="crt-box rounded p-4 mb-6">
+        <div class="text-xs text-[#c9a24b] tracking-widest font-bold uppercase mb-1">BOOKIE'S EDGE // ANALYTICS</div>
+        <h2 class="text-2xl font-black ftlm-gold-glow">MANAGERIAL PROWESS, LUCK &amp; D'OH! INDEX</h2>
+        <p class="text-xs text-[#c6d6cb] mt-1">Expected vs. Actual Wins, Optimal Best Ball Lineup Efficiency, and single-swap D'Oh! blunders.</p>
+      </div>
+
+      <div id="managerial-prowess-container" class="mb-6"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+        <div class="crt-box rounded p-4">
+          <h3 class="text-base font-bold ftlm-gold-glow mb-2">ALL-TIME LUCK INDEX</h3>
+          <p class="text-xs text-[#9cb5a4] mb-3">Positive luck rating = actual wins exceeding expected wins based on weekly score rank.</p>
+          <div class="w-full overflow-x-auto no-scrollbar">
+            <table class="w-full text-xs text-left border-collapse font-mono">
+              <thead class="bg-[#0e1e16] text-[#e6c87a] font-bold border-b border-[#c9a24b]/40">
+                <tr>
+                  <th class="p-2">Owner</th>
+                  <th class="p-2 text-center">Actual W</th>
+                  <th class="p-2 text-center">Exp W</th>
+                  <th class="p-2 text-center">Luck Rating</th>
+                </tr>
+              </thead>
+              <tbody id="luck-index-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="crt-box rounded p-4 flex flex-col justify-center">
+          <h3 class="text-base font-bold ftlm-gold-glow mb-2">LUCK RATING BAR CHART</h3>
+          <div class="relative h-64">
+            <canvas id="luckChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="crt-box rounded p-4">
+        <h3 class="text-base font-bold ftlm-gold-glow mb-1">PER-GAME SCORING SCATTER (PF/G vs PA/G)</h3>
+        <p class="text-xs text-[#9cb5a4] mb-3">Standardized by total regular-season games played across archived seasons.</p>
+        <div class="relative h-80">
+          <canvas id="pfPaChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="xl:hidden fixed bottom-0 left-0 right-0 bg-[#070d0a]/95 border-t border-[#c9a24b]/50 shadow-2xl z-40 backdrop-blur-sm">
+    <div class="flex justify-between items-center h-14 font-mono text-[9px] sm:text-[10px] tracking-tight px-1 overflow-x-auto no-scrollbar">
+      <button onclick="switchTab('wire')" id="mobile-nav-wire"
+        class="mobile-nav-btn flex flex-col items-center justify-center flex-1 min-w-[52px] py-1 text-emerald-400 font-bold">
+        <span>WIRE</span>
+      </button>
+      <button onclick="switchTab('seasons')" id="mobile-nav-seasons"
+        class="mobile-nav-btn flex flex-col items-center justify-center flex-1 min-w-[52px] py-1 text-emerald-700">
+        <span>LEDGER</span>
+      </button>
+      <button onclick="switchTab('matchups')" id="mobile-nav-matchups"
+        class="mobile-nav-btn flex flex-col items-center justify-center flex-1 min-w-[52px] py-1 text-emerald-700">
+        <span>GAMES</span>
+      </button>
+      <button onclick="switchTab('stats')" id="mobile-nav-stats"
+        class="mobile-nav-btn flex flex-col items-center justify-center flex-1 min-w-[52px] py-1 text-emerald-700">
+        <span>BOOKS</span>
+      </button>
+      <button onclick="switchTab('h2h')" id="mobile-nav-h2h"
+        class="mobile-nav-btn flex flex-col items-center justify-center flex-1 min-w-[52px] py-1 text-emerald-700">
+        <span>H2H</span>
+      </button>
+      <button onclick="switchTab('champs')" id="mobile-nav-champs"
+        class="mobile-nav-btn flex flex-col items-center justify-center flex-1 min-w-[52px] py-1 text-emerald-700">
+        <span>VAULT</span>
+      </button>
+      <button onclick="switchTab('teams')" id="mobile-nav-teams"
+        class="mobile-nav-btn flex flex-col items-center justify-center flex-1 min-w-[52px] py-1 text-emerald-700">
+        <span>TEAMS</span>
+      </button>
+      <button onclick="switchTab('analytics')" id="mobile-nav-analytics"
+        class="mobile-nav-btn flex flex-col items-center justify-center flex-1 min-w-[52px] py-1 text-emerald-700">
+        <span>EDGE</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Load FTLM App -->
+  <script type="module" src="/src/ftlm_app.js"></script>
+</body>
+</html>
