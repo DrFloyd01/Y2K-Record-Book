@@ -16,7 +16,7 @@
  *  - public/data/lineups/ftlm_<year>_lineups.json
  */
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, unlinkSync } from 'fs';
 import { resolve, extname } from 'path';
 import { execFileSync } from 'child_process';
 import { parseRosterConstraints, computeOptimalLineup, analyzeDOhMoment } from '../src/analytics/managerial.js';
@@ -68,6 +68,30 @@ export const FTLM_TEAM_OWNER_FALLBACKS = {
   'yo adrian!': 'Pat',
   'show me the tds !!!': 'Doug',
   'average joes': 'Dylan'
+};
+
+export const VERIFIED_LEGACY_CHAMP_ROLL = {
+  2005: { first: 'Brock', second: 'Paul' },
+  2006: { first: 'Johnny P', second: 'Alvin' },
+  2007: { first: 'Johnny P', second: 'Paul' },
+  2008: { first: 'Ben', second: 'Brock' },
+  2009: { first: 'Dave', second: 'Justin' },
+  2010: { first: 'Mondo', second: 'Brock' },
+  2011: { first: 'Dave', second: 'Paul' },
+  2012: { first: 'Justin', second: 'Joel' },
+  2013: { first: 'Micah', second: 'Joel' },
+  2014: { first: 'Pat', second: 'John' },
+  2015: { first: 'Heather', second: 'Jon G' },
+  2016: { first: 'John', second: 'Heather' },
+  2017: { first: 'Paul', second: 'Justin' },
+  2018: { first: 'Joel', second: 'Paul' },
+  2019: { first: 'Heather', second: 'Brock' },
+  2020: { first: 'Dylan', second: 'Pat' },
+  2021: { first: 'Dylan', second: 'Heather' },
+  2022: { first: 'Pat', second: 'Alex' },
+  2023: { first: 'Taylor', second: 'John' },
+  2024: { first: 'John', second: 'Pat' },
+  2025: { first: 'Dylan', second: 'Joel' }
 };
 
 export function normalizeText(str = '') {
@@ -301,14 +325,17 @@ function buildStarterPositionRegistry(seasonsObj) {
   return map;
 }
 
-function buildSeasonOwnerResolver(season, unknownCollector) {
+function buildSeasonOwnerResolver(season, unknownCollector, confirmedByTeam = {}) {
   const byTeamId = {};
   const byTeamName = {};
 
   (season.teams || []).forEach(t => {
-    const owner = normalizeFtlmManager(t.managerName, t.teamName, unknownCollector);
+    const cleanTeam = normalizeText(t.teamName || '');
+    const lowerKey = cleanTeam.toLowerCase();
+    const confirmed = lowerKey && confirmedByTeam[lowerKey] ? confirmedByTeam[lowerKey] : null;
+    const owner = confirmed || normalizeFtlmManager(t.managerName, t.teamName, unknownCollector);
     if (t.teamId !== null && t.teamId !== undefined) byTeamId[String(t.teamId)] = owner;
-    if (t.teamName) byTeamName[normalizeText(t.teamName)] = owner;
+    if (cleanTeam) byTeamName[cleanTeam] = owner;
   });
 
   (season.lineups || []).forEach(l => {
@@ -316,7 +343,12 @@ function buildSeasonOwnerResolver(season, unknownCollector) {
       if (!side) return;
       const tidKey = side.teamId !== null && side.teamId !== undefined ? String(side.teamId) : null;
       const nameKey = normalizeText(side.teamName || '');
-      if (side.managerName && !isPiiLike(side.managerName)) {
+      const lowerKey = nameKey.toLowerCase();
+      if (lowerKey && confirmedByTeam[lowerKey]) {
+        const owner = confirmedByTeam[lowerKey];
+        if (tidKey) byTeamId[tidKey] = owner;
+        if (nameKey) byTeamName[nameKey] = owner;
+      } else if (side.managerName && !isPiiLike(side.managerName)) {
         const owner = normalizeFtlmManager(side.managerName, nameKey, unknownCollector);
         if (tidKey) byTeamId[tidKey] = owner;
         if (nameKey) byTeamName[nameKey] = owner;
@@ -325,10 +357,14 @@ function buildSeasonOwnerResolver(season, unknownCollector) {
   });
 
   const resolveOwner = (teamId, teamName) => {
+    const clean = normalizeText(teamName || '');
+    const lowerKey = clean.toLowerCase();
+    if (lowerKey && confirmedByTeam[lowerKey]) {
+      return confirmedByTeam[lowerKey];
+    }
     if (teamId !== null && teamId !== undefined && byTeamId[String(teamId)]) {
       return byTeamId[String(teamId)];
     }
-    const clean = normalizeText(teamName || '');
     if (clean && byTeamName[clean]) return byTeamName[clean];
     return clean || 'Unknown';
   };
@@ -634,10 +670,358 @@ function classifyFtlm6TeamPlayoffs({
   return { playoffMatchups: classified, championship };
 }
 
+export function isPreSeasonFullyConfirmed(seasonOwnerEntry, rawTeams = []) {
+  const teams = Array.isArray(rawTeams) ? rawTeams : [];
+  if (teams.length === 0) {
+    return { confirmed: false, confirmedCount: 0, totalTeams: 0, confirmedByTeam: {} };
+  }
+
+  const confirmedByTeam = {};
+  (seasonOwnerEntry?.teams || []).forEach(t => {
+    const key = normalizeText(t?.teamName || '').toLowerCase();
+    const val = normalizeText(t?.confirmedOwner || '');
+    if (key && val && !isPiiLike(val)) {
+      confirmedByTeam[key] = val;
+    }
+  });
+
+  let confirmedCount = 0;
+  teams.forEach(t => {
+    const key = normalizeText(t?.teamName || '').toLowerCase();
+    if (key && confirmedByTeam[key]) {
+      confirmedCount += 1;
+    }
+  });
+
+  return {
+    confirmed: confirmedCount === teams.length,
+    confirmedCount,
+    totalTeams: teams.length,
+    confirmedByTeam
+  };
+}
+
+export function buildPre2017ArchiveAndLinkSheet(mergedHarvest, existingOwnerMap = {}, { minYear = 2017 } = {}) {
+  const allTimePodiums = mergedHarvest?.allTimePodiums || [];
+  const podiumByYear = Object.fromEntries(allTimePodiums.map(p => [Number(p.seasonYear), p]));
+  const seasonsObj = mergedHarvest?.seasons || {};
+
+  // Collect verified across-season team-to-owner clues (never reading PII / hidden strings)
+  const crossSeasonRollByTeam = {};
+  allTimePodiums.forEach(p => {
+    const yr = Number(p.seasonYear);
+    const verified = VERIFIED_LEGACY_CHAMP_ROLL[yr];
+    if (!verified) return;
+    const t1 = normalizeText(p.first?.teamName || '').toLowerCase();
+    const t2 = normalizeText(p.second?.teamName || '').toLowerCase();
+    if (t1 && verified.first && !crossSeasonRollByTeam[t1]) {
+      crossSeasonRollByTeam[t1] = verified.first;
+    }
+    if (t2 && verified.second && !crossSeasonRollByTeam[t2]) {
+      crossSeasonRollByTeam[t2] = verified.second;
+    }
+  });
+
+  const laterSeasonOwnersByTeam = {};
+  Object.entries(seasonsObj).forEach(([yrStr, s]) => {
+    if (Number(yrStr) < minYear) return;
+    (s?.teams || []).forEach(t => {
+      const tKey = normalizeText(t.teamName || '').toLowerCase();
+      if (!tKey) return;
+      if (t.managerName && !isPiiLike(t.managerName)) {
+        laterSeasonOwnersByTeam[tKey] = normalizeFtlmManager(t.managerName, t.teamName);
+      } else if (FTLM_TEAM_OWNER_FALLBACKS[tKey]) {
+        laterSeasonOwnersByTeam[tKey] = FTLM_TEAM_OWNER_FALLBACKS[tKey];
+      }
+    });
+  });
+
+  const preYears = Object.keys(seasonsObj)
+    .map(Number)
+    .filter(yr => yr < minYear)
+    .sort((a, b) => b - a);
+
+  const ownerMapSeasons = {};
+  const archivedSeasons = {};
+
+  preYears.forEach(yr => {
+    const yrStr = String(yr);
+    const rawSeason = seasonsObj[yrStr] || {};
+    const regularSeasonWeeks = rawSeason.settings?.regularSeasonWeeks || 13;
+    const weeklyMatchupsObj = rawSeason.weeklyMatchups || {};
+    const pod = podiumByYear[yr] || {};
+    const verifiedRoll = VERIFIED_LEGACY_CHAMP_ROLL[yr] || {};
+
+    const existingTeamConfirmed = {};
+    const existingTeamNotes = {};
+    (existingOwnerMap?.seasons?.[yrStr]?.teams || []).forEach(et => {
+      const k = normalizeText(et?.teamName || '').toLowerCase();
+      if (!k) return;
+      if (et.confirmedOwner && !isPiiLike(et.confirmedOwner)) {
+        existingTeamConfirmed[k] = normalizeText(et.confirmedOwner);
+      }
+      if (et.notes) existingTeamNotes[k] = normalizeText(et.notes);
+    });
+
+    const teamStats = {};
+    (rawSeason.teams || []).forEach(t => {
+      const name = normalizeText(t.teamName || '');
+      if (!name) return;
+      teamStats[name] = { teamId: t.teamId ?? null, teamName: name, wins: 0, losses: 0, ties: 0, pointsFor: 0 };
+    });
+
+    const sanitizedMatchups = [];
+    const harvestedWeekNums = Object.keys(weeklyMatchupsObj).map(Number).sort((a, b) => a - b);
+    let completedRegWeeksCount = 0;
+
+    harvestedWeekNums.forEach(wk => {
+      const games = weeklyMatchupsObj[String(wk)] || [];
+      let wkHasCompleted = false;
+
+      games.forEach(m => {
+        const homeTeam = normalizeText(m.homeTeam || '');
+        const awayTeam = normalizeText(m.awayTeam || '');
+        const hs = round2(m.homeScore || 0);
+        const as = round2(m.awayScore || 0);
+        const isFinal = Boolean(m.isFinal || hs > 0 || as > 0);
+        if (isFinal) wkHasCompleted = true;
+
+        if (wk <= regularSeasonWeeks && isFinal) {
+          if (!teamStats[homeTeam]) teamStats[homeTeam] = { teamId: m.homeTeamId ?? null, teamName: homeTeam, wins: 0, losses: 0, ties: 0, pointsFor: 0 };
+          if (!teamStats[awayTeam]) teamStats[awayTeam] = { teamId: m.awayTeamId ?? null, teamName: awayTeam, wins: 0, losses: 0, ties: 0, pointsFor: 0 };
+          teamStats[homeTeam].pointsFor = round2(teamStats[homeTeam].pointsFor + hs);
+          teamStats[awayTeam].pointsFor = round2(teamStats[awayTeam].pointsFor + as);
+          if (hs > as) {
+            teamStats[homeTeam].wins += 1;
+            teamStats[awayTeam].losses += 1;
+          } else if (as > hs) {
+            teamStats[awayTeam].wins += 1;
+            teamStats[homeTeam].losses += 1;
+          } else {
+            teamStats[homeTeam].ties += 1;
+            teamStats[awayTeam].ties += 1;
+          }
+        }
+
+        const winnerTeam = isFinal ? (hs > as ? homeTeam : (as > hs ? awayTeam : 'Tie')) : 'TBD';
+        sanitizedMatchups.push({
+          week: wk,
+          isPlayoff: wk > regularSeasonWeeks,
+          bracketGroup: m.bracketGroup || null,
+          homeTeamId: m.homeTeamId ?? null,
+          homeTeam,
+          homeScore: hs,
+          awayTeamId: m.awayTeamId ?? null,
+          awayTeam,
+          awayScore: as,
+          isFinal,
+          winnerTeam
+        });
+      });
+
+      if (wk <= regularSeasonWeeks && wkHasCompleted) {
+        completedRegWeeksCount += 1;
+      }
+    });
+
+    const champWeekExpected = regularSeasonWeeks + 3;
+    const hasFinalChampWeek = (weeklyMatchupsObj[String(champWeekExpected)] || []).some(
+      m => m.isFinal || Number(m.homeScore || 0) > 0 || Number(m.awayScore || 0) > 0
+    );
+    const isCompleteSeason = completedRegWeeksCount >= regularSeasonWeeks && hasFinalChampWeek;
+
+    const lineupsCount = (rawSeason.lineups || []).length;
+    const harvestNotes = yr === 2011
+      ? `Partial harvest: Weeks 1–5 captured (${sanitizedMatchups.length} matchups, ${lineupsCount} lineups); Week 5 box 2_5 hit Yahoo HTTP 999; Weeks 6–${champWeekExpected} not yet harvested.`
+      : (isCompleteSeason
+        ? `Complete season harvested (${harvestedWeekNums.length} weeks, ${sanitizedMatchups.length} matchups, ${lineupsCount} lineups); archived pending Paul's manager confirmation.`
+        : `Partial season harvested (${completedRegWeeksCount}/${regularSeasonWeeks} regular weeks, ${sanitizedMatchups.length} matchups).`);
+
+    const teamEntries = Object.values(teamStats)
+      .sort((a, b) => b.wins - a.wins || b.pointsFor - a.pointsFor || a.teamName.localeCompare(b.teamName))
+      .map(st => {
+        const key = st.teamName.toLowerCase();
+        let finish = '';
+        if (pod.first?.teamName && normalizeText(pod.first.teamName).toLowerCase() === key) finish = '1st';
+        else if (pod.second?.teamName && normalizeText(pod.second.teamName).toLowerCase() === key) finish = '2nd';
+        else if (pod.third?.teamName && normalizeText(pod.third.teamName).toLowerCase() === key) finish = '3rd';
+
+        let suggestedOwner = null;
+        let suggestionSource = 'Unmatched';
+
+        if (finish === '1st' && verifiedRoll.first) {
+          suggestedOwner = verifiedRoll.first;
+          suggestionSource = 'Champ Roll Verified';
+        } else if (finish === '2nd' && verifiedRoll.second) {
+          suggestedOwner = verifiedRoll.second;
+          suggestionSource = 'Champ Roll Verified';
+        } else if (FTLM_TEAM_OWNER_FALLBACKS[key]) {
+          suggestedOwner = FTLM_TEAM_OWNER_FALLBACKS[key];
+          suggestionSource = 'Later-Season Team Name Match';
+        } else if (laterSeasonOwnersByTeam[key]) {
+          suggestedOwner = laterSeasonOwnersByTeam[key];
+          suggestionSource = 'Later-Season Team Name Match';
+        } else if (crossSeasonRollByTeam[key]) {
+          suggestedOwner = crossSeasonRollByTeam[key];
+          suggestionSource = 'Across-Season Champ Roll Team Match';
+        }
+
+        const record = st.ties > 0 ? `${st.wins}-${st.losses}-${st.ties}` : `${st.wins}-${st.losses}`;
+        return {
+          teamId: st.teamId,
+          teamName: st.teamName,
+          record,
+          wins: st.wins,
+          losses: st.losses,
+          ties: st.ties,
+          pointsFor: st.pointsFor,
+          finish,
+          suggestedOwner,
+          suggestionSource,
+          confirmedOwner: existingTeamConfirmed[key] || null,
+          notes: existingTeamNotes[key] || ''
+        };
+      });
+
+    ownerMapSeasons[yrStr] = {
+      seasonYear: yr,
+      regularSeasonWeeks,
+      weeksHarvested: harvestedWeekNums.length,
+      matchupsHarvested: sanitizedMatchups.length,
+      lineupsHarvested: lineupsCount,
+      isCompleteSeason,
+      harvestNotes,
+      teams: teamEntries
+    };
+
+    archivedSeasons[yrStr] = {
+      seasonYear: yr,
+      regularSeasonWeeks,
+      weeksHarvested: harvestedWeekNums.length,
+      matchupsHarvested: sanitizedMatchups.length,
+      lineupsHarvested: lineupsCount,
+      isCompleteSeason,
+      harvestNotes,
+      teams: teamEntries.map(({ teamId, teamName, wins, losses, ties, pointsFor, finish, suggestedOwner, confirmedOwner }) => ({
+        teamId,
+        teamName,
+        wins,
+        losses,
+        ties,
+        pointsFor,
+        finish,
+        suggestedOwner,
+        confirmedOwner
+      })),
+      matchups: sanitizedMatchups
+    };
+  });
+
+  const existingLegacyByYear = {};
+  (existingOwnerMap?.legacyPodiums2005to2010 || []).forEach(p => {
+    existingLegacyByYear[Number(p.seasonYear)] = p;
+  });
+
+  const legacyPodiums2005to2010 = allTimePodiums
+    .filter(p => Number(p.seasonYear) >= 2005 && Number(p.seasonYear) <= 2010)
+    .sort((a, b) => Number(b.seasonYear) - Number(a.seasonYear))
+    .map(p => {
+      const yr = Number(p.seasonYear);
+      const roll = VERIFIED_LEGACY_CHAMP_ROLL[yr] || {};
+      const prev = existingLegacyByYear[yr] || {};
+      const thirdTeam = normalizeText(p.third?.teamName || '');
+      const thirdKey = thirdTeam.toLowerCase();
+      return {
+        seasonYear: yr,
+        firstTeam: normalizeText(p.first?.teamName || ''),
+        firstOwner: roll.first || null,
+        secondTeam: normalizeText(p.second?.teamName || ''),
+        secondOwner: roll.second || null,
+        thirdTeam,
+        thirdSuggestedOwner: FTLM_TEAM_OWNER_FALLBACKS[thirdKey] || crossSeasonRollByTeam[thirdKey] || null,
+        thirdConfirmedOwner: prev.thirdConfirmedOwner || null
+      };
+    });
+
+  const ownerMap = {
+    schemaVersion: '1.0',
+    leagueName: 'For the Love of Money',
+    minConfirmedSeasonYear: minYear,
+    instructions: 'Populate confirmedOwner for every team in a season inside docs/ftlm_pre2017_owner_map.json, then run `node scripts/ingest_ftlm_harvest.js` to promote that season into live ftlmData.json.',
+    seasons: ownerMapSeasons,
+    legacyPodiums2005to2010
+  };
+
+  // Render human-friendly & printable Markdown confirmation sheet for Paul
+  const totalTeams = preYears.reduce((acc, yr) => acc + (ownerMapSeasons[String(yr)]?.teams?.length || 0), 0);
+  const confirmedTotal = preYears.reduce((acc, yr) => acc + (ownerMapSeasons[String(yr)]?.teams || []).filter(t => t.confirmedOwner).length, 0);
+  const suggestedTotal = preYears.reduce((acc, yr) => acc + (ownerMapSeasons[String(yr)]?.teams || []).filter(t => t.suggestedOwner).length, 0);
+
+  const mdLines = [
+    '# FTLM Pre-2017 Manager-to-Team Link Sheet (2011–2016 + 2005–2010 Legacy Podiums)',
+    '',
+    '> **Status:** Pre-2017 seasons (`2011–2016`) are archived in [`docs/ftlm_pre2017_archived_seasons.json`](ftlm_pre2017_archived_seasons.json) and held out of live `public/data/ftlmData.json` until all 12 teams for a season are confirmed in [`docs/ftlm_pre2017_owner_map.json`](ftlm_pre2017_owner_map.json).',
+    '',
+    `- **Confirmed team-seasons:** ${confirmedTotal} / ${totalTeams}`,
+    `- **Auto-suggested (need Paul confirmation):** ${suggestedTotal} / ${totalTeams}`,
+    `- **Unmatched (need Paul ID):** ${totalTeams - suggestedTotal} / ${totalTeams}`,
+    '',
+    '---',
+    ''
+  ];
+
+  preYears.forEach(yr => {
+    const s = ownerMapSeasons[String(yr)];
+    const sConfirmed = s.teams.filter(t => t.confirmedOwner).length;
+    mdLines.push(`## ${yr} Season (${s.weeksHarvested} Weeks Harvested • ${sConfirmed}/${s.teams.length} Confirmed)`);
+    mdLines.push('');
+    mdLines.push(`> ${s.harvestNotes}`);
+    mdLines.push('');
+    mdLines.push('| Team ID | Team Name | Reg W-L | PF | Podium | Suggested Owner | Confidence / Source | Confirmed Owner (Paul) |');
+    mdLines.push('| ---: | --- | :---: | ---: | :---: | --- | --- | --- |');
+    s.teams.forEach(t => {
+      mdLines.push(
+        `| ${t.teamId ?? '-'} | ${t.teamName} | ${t.record} | ${t.pointsFor.toFixed(1)} | ${t.finish || '—'} | ${t.suggestedOwner || '—'} | ${t.suggestionSource} | ${t.confirmedOwner || '_(blank)_'} |`
+      );
+    });
+    mdLines.push('');
+  });
+
+  if (legacyPodiums2005to2010.length > 0) {
+    mdLines.push('## Early Era Legacy Podiums (2005–2010 — Missing 3rd Place Confirmations)');
+    mdLines.push('');
+    mdLines.push('| Season | 🥇 Champion (Verified) | 🥈 Runner-Up (Verified) | 🥉 3rd Place Team | 🥉 Suggested Owner | 🥉 Confirmed Owner |');
+    mdLines.push('| ---: | --- | --- | --- | --- | --- |');
+    legacyPodiums2005to2010.forEach(p => {
+      mdLines.push(
+        `| ${p.seasonYear} | ${p.firstTeam} (${p.firstOwner || '?'}) | ${p.secondTeam} (${p.secondOwner || '?'}) | ${p.thirdTeam || '—'} | ${p.thirdSuggestedOwner || '—'} | ${p.thirdConfirmedOwner || '_(blank)_'} |`
+      );
+    });
+    mdLines.push('');
+  }
+
+  return {
+    ownerMap,
+    archivedSeasons: {
+      schemaVersion: '1.0',
+      leagueName: 'For the Love of Money',
+      note: 'Sanitized, PII-free pre-2017 matchup archives held out of live ftlmData.json pending owner confirmation.',
+      seasons: archivedSeasons
+    },
+    markdownSheet: mdLines.join('\n')
+  };
+}
+
 export function ingestFtlmHarvest(mergedHarvest, options = {}) {
-  const { includePartial = false } = options;
+  const {
+    includePartial = false,
+    minYear = 2017,
+    ownerMap = null,
+    includeUnconfirmed = false
+  } = options;
   const starterPosByPlayer = buildStarterPositionRegistry(mergedHarvest.seasons);
   const unknownManagers = new Set();
+  const archivedSeasonYears = [];
 
   const ftlmData = {
     leagueName: 'For the Love of Money',
@@ -677,6 +1061,20 @@ export function ingestFtlmHarvest(mergedHarvest, options = {}) {
     const rawSeason = mergedHarvest.seasons[String(yr)];
     if (!rawSeason) return;
 
+    let confirmedByTeam = {};
+    if (yr < minYear) {
+      const seasonOwnerEntry = ownerMap?.seasons?.[String(yr)] || null;
+      const gate = isPreSeasonFullyConfirmed(seasonOwnerEntry, rawSeason.teams || []);
+      if (!gate.confirmed && !includeUnconfirmed) {
+        archivedSeasonYears.push(yr);
+        console.log(
+          `🗄️ Archiving unconfirmed pre-${minYear} season ${yr} (${gate.confirmedCount}/${gate.totalTeams} confirmed — awaiting confirmation in owner map)`
+        );
+        return;
+      }
+      confirmedByTeam = gate.confirmedByTeam;
+    }
+
     const settings = rawSeason.settings || {};
     const regularSeasonWeeks = settings.regularSeasonWeeks || (yr >= 2021 ? 14 : 13);
     const playoffTeamCount = settings.playoffTeamCount || 6;
@@ -706,7 +1104,7 @@ export function ingestFtlmHarvest(mergedHarvest, options = {}) {
       return;
     }
 
-    const { resolveOwner } = buildSeasonOwnerResolver(rawSeason, unknownManagers);
+    const { resolveOwner } = buildSeasonOwnerResolver(rawSeason, unknownManagers, confirmedByTeam);
     const constraints = parseRosterConstraints(settings.rosterPositions || '');
     const seasonPlayoffWeeksSet = new Set();
 
@@ -1452,32 +1850,6 @@ export function ingestFtlmHarvest(mergedHarvest, options = {}) {
     };
   });
 
-  // Legacy 20+ Year Podiums Ledger (2005–2025)
-  // Verified Champion / Runner-Up roll from Commissioner Paul's "Standings Bingo and Misc stats" dispatch
-  const VERIFIED_LEGACY_CHAMP_ROLL = {
-    2005: { first: 'Brock', second: 'Paul' },
-    2006: { first: 'Johnny P', second: 'Alvin' },
-    2007: { first: 'Johnny P', second: 'Paul' },
-    2008: { first: 'Ben', second: 'Brock' },
-    2009: { first: 'Dave', second: 'Justin' },
-    2010: { first: 'Mondo', second: 'Brock' },
-    2011: { first: 'Dave', second: 'Paul' },
-    2012: { first: 'Justin', second: 'Joel' },
-    2013: { first: 'Micah', second: 'Joel' },
-    2014: { first: 'Pat', second: 'John' },
-    2015: { first: 'Heather', second: 'Jon G' },
-    2016: { first: 'John', second: 'Heather' },
-    2017: { first: 'Paul', second: 'Justin' },
-    2018: { first: 'Joel', second: 'Paul' },
-    2019: { first: 'Heather', second: 'Brock' },
-    2020: { first: 'Dylan', second: 'Pat' },
-    2021: { first: 'Dylan', second: 'Heather' },
-    2022: { first: 'Pat', second: 'Alex' },
-    2023: { first: 'Taylor', second: 'John' },
-    2024: { first: 'John', second: 'Pat' },
-    2025: { first: 'Dylan', second: 'Joel' }
-  };
-
   const champByYear = Object.fromEntries(ftlmData.championships.map(c => [c.seasonYear, c]));
   const teamToOwnerGlobal = {};
   ftlmData.teams.forEach(t => { teamToOwnerGlobal[normalizeText(t.teamName)] = t.ownerName; });
@@ -1509,13 +1881,22 @@ export function ingestFtlmHarvest(mergedHarvest, options = {}) {
     allLineups: allNormalizedLineups,
     lineupsBySeason,
     unknownManagers: [...unknownManagers],
-    completedSeasonsTotal
+    completedSeasonsTotal,
+    archivedSeasonYears
   };
 }
 
 function main() {
   const args = process.argv.slice(2);
   const includePartial = args.includes('--include-partial');
+  const includeUnconfirmed = args.includes('--include-unconfirmed');
+  const minYearArg = args.find(a => a.startsWith('--min-year='));
+  const minYear = minYearArg ? (parseInt(minYearArg.split('=')[1], 10) || 2017) : 2017;
+  const ownerMapArg = args.find(a => a.startsWith('--owner-map='));
+  const ownerMapPath = resolve(process.cwd(), ownerMapArg ? ownerMapArg.split('=')[1] : 'docs/ftlm_pre2017_owner_map.json');
+  const linkSheetPath = resolve(process.cwd(), 'docs/FTLM_PRE2017_MANAGER_LINK_SHEET.md');
+  const archivedSeasonsPath = resolve(process.cwd(), 'docs/ftlm_pre2017_archived_seasons.json');
+
   let inputFiles = args.filter(a => !a.startsWith('--'));
 
   if (inputFiles.length === 0) {
@@ -1540,7 +1921,37 @@ function main() {
   });
 
   const merged = mergeHarvestPayloads(payloads);
-  const { ftlmData, allLineups, lineupsBySeason, unknownManagers } = ingestFtlmHarvest(merged, { includePartial });
+
+  let existingOwnerMap = {};
+  if (existsSync(ownerMapPath)) {
+    try {
+      existingOwnerMap = JSON.parse(readFileSync(ownerMapPath, 'utf8'));
+    } catch {
+      existingOwnerMap = {};
+    }
+  }
+
+  const { ownerMap, archivedSeasons, markdownSheet } = buildPre2017ArchiveAndLinkSheet(merged, existingOwnerMap, { minYear });
+  const docsDir = resolve(process.cwd(), 'docs');
+  if (!existsSync(docsDir)) mkdirSync(docsDir, { recursive: true });
+  writeFileSync(ownerMapPath, JSON.stringify(ownerMap, null, 2), 'utf8');
+  writeFileSync(linkSheetPath, markdownSheet, 'utf8');
+  writeFileSync(archivedSeasonsPath, JSON.stringify(archivedSeasons, null, 2), 'utf8');
+  console.log(`🗄️ Pre-${minYear} archive & link sheet updated (${Object.keys(ownerMap.seasons).length} seasons):`);
+  console.log(`   • ${ownerMapPath}`);
+  console.log(`   • ${linkSheetPath}`);
+  console.log(`   • ${archivedSeasonsPath}`);
+
+  const { ftlmData, allLineups, lineupsBySeason, unknownManagers, archivedSeasonYears } = ingestFtlmHarvest(merged, {
+    includePartial,
+    minYear,
+    ownerMap,
+    includeUnconfirmed
+  });
+
+  if (archivedSeasonYears.length > 0) {
+    console.log(`🔒 Held out ${archivedSeasonYears.length} unconfirmed pre-${minYear} season(s): ${archivedSeasonYears.join(', ')}`);
+  }
 
   if (unknownManagers.length > 0) {
     console.log(`ℹ️ Newly auto-normalized managers: ${unknownManagers.join(', ')}`);
@@ -1556,6 +1967,17 @@ function main() {
   const masterLineupsPath = resolve(lineupsDir, 'ftlm_lineups.json');
   writeFileSync(masterLineupsPath, JSON.stringify(allLineups, null, 2), 'utf8');
   console.log(`✅ Wrote ${masterLineupsPath} (${allLineups.length} matchups)`);
+
+  const activeSeasonSet = new Set(ftlmData.seasons.map(String));
+  readdirSync(lineupsDir)
+    .filter(f => /^ftlm_(\d{4})_lineups\.json$/.test(f))
+    .forEach(f => {
+      const m = f.match(/^ftlm_(\d{4})_lineups\.json$/);
+      if (m && !activeSeasonSet.has(m[1])) {
+        unlinkSync(resolve(lineupsDir, f));
+        console.log(`🧹 Removed archived season lineup file: ${f}`);
+      }
+    });
 
   Object.entries(lineupsBySeason).forEach(([yr, list]) => {
     const sPath = resolve(lineupsDir, `ftlm_${yr}_lineups.json`);

@@ -4,7 +4,10 @@ import { resolve } from 'path';
 import {
   normalizeFtlmManager,
   mergeHarvestPayloads,
-  resolveFtlmPlayerPosition
+  resolveFtlmPlayerPosition,
+  isPreSeasonFullyConfirmed,
+  buildPre2017ArchiveAndLinkSheet,
+  ingestFtlmHarvest
 } from '../scripts/ingest_ftlm_harvest.js';
 
 describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
@@ -92,6 +95,100 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     expect(resolveFtlmPlayerPosition('Unknown Receiver', 'BN', 'BN', '6 Rec, 74 Rec Yds', {})).toBe('WR');
   });
 
+  it('holds out unconfirmed pre-2017 seasons until every team has confirmedOwner in the owner map', () => {
+    const syntheticHarvest = {
+      allTimePodiums: [
+        { seasonYear: 2014, first: { teamName: 'Stinky Finger' }, second: { teamName: 'Mystery Squad' } }
+      ],
+      seasons: {
+        '2014': {
+          seasonYear: 2014,
+          settings: { regularSeasonWeeks: 1, playoffTeamCount: 2 },
+          teams: [
+            { teamId: 1, teamName: 'Stinky Finger', managerName: '--hidden--' },
+            { teamId: 2, teamName: 'Mystery Squad', managerName: '--hidden--Commissioner' }
+          ],
+          weeklyMatchups: {
+            '1': [{
+              homeTeamId: 1, homeTeam: 'Stinky Finger', homeScore: 112.5,
+              awayTeamId: 2, awayTeam: 'Mystery Squad', awayScore: 98.0, isFinal: true
+            }],
+            '4': [{
+              homeTeamId: 1, homeTeam: 'Stinky Finger', homeScore: 120.4,
+              awayTeamId: 2, awayTeam: 'Mystery Squad', awayScore: 101.2,
+              isFinal: true, bracketGroup: 'Championship Bracket'
+            }]
+          },
+          lineups: []
+        }
+      }
+    };
+
+    const { ownerMap, archivedSeasons, markdownSheet } = buildPre2017ArchiveAndLinkSheet(syntheticHarvest, {}, { minYear: 2017 });
+    expect(Object.keys(ownerMap.seasons)).toEqual(['2014']);
+    expect(archivedSeasons.seasons['2014'].teams).toHaveLength(2);
+    expect(markdownSheet).toContain('2014 Season');
+
+    // Gate check: unconfirmed -> held out
+    const gateBefore = isPreSeasonFullyConfirmed(ownerMap.seasons['2014'], syntheticHarvest.seasons['2014'].teams);
+    expect(gateBefore.confirmed).toBe(false);
+    expect(gateBefore.confirmedCount).toBe(0);
+
+    const excludedRun = ingestFtlmHarvest(syntheticHarvest, { minYear: 2017, ownerMap });
+    expect(excludedRun.archivedSeasonYears).toEqual([2014]);
+    expect(excludedRun.ftlmData.seasons).toEqual([]);
+
+    // Partial confirmation -> still held out
+    ownerMap.seasons['2014'].teams[0].confirmedOwner = 'Travis';
+    const partialGate = isPreSeasonFullyConfirmed(ownerMap.seasons['2014'], syntheticHarvest.seasons['2014'].teams);
+    expect(partialGate.confirmed).toBe(false);
+    expect(partialGate.confirmedCount).toBe(1);
+
+    const partialRun = ingestFtlmHarvest(syntheticHarvest, { minYear: 2017, ownerMap });
+    expect(partialRun.archivedSeasonYears).toEqual([2014]);
+    expect(partialRun.ftlmData.seasons).toEqual([]);
+
+    // Full confirmation -> promoted cleanly into live ftlmData.seasons
+    ownerMap.seasons['2014'].teams[1].confirmedOwner = 'Greg';
+    const fullGate = isPreSeasonFullyConfirmed(ownerMap.seasons['2014'], syntheticHarvest.seasons['2014'].teams);
+    expect(fullGate.confirmed).toBe(true);
+    expect(fullGate.confirmedCount).toBe(2);
+
+    const promotedRun = ingestFtlmHarvest(syntheticHarvest, { minYear: 2017, ownerMap });
+    expect(promotedRun.archivedSeasonYears).toEqual([]);
+    expect(promotedRun.ftlmData.seasons).toEqual([2014]);
+    const owners2014 = promotedRun.ftlmData.seasonData['2014'].standings.map(s => s.ownerName).sort();
+    expect(owners2014).toEqual(['Greg', 'Travis']);
+    expect(JSON.stringify(promotedRun.ftlmData)).not.toContain('--hidden--');
+  });
+
+  it('validates generated pre-2017 owner map, link sheet, and archived seasons have zero PII', () => {
+    const ownerMapPath = resolve(process.cwd(), 'docs/ftlm_pre2017_owner_map.json');
+    const linkSheetPath = resolve(process.cwd(), 'docs/FTLM_PRE2017_MANAGER_LINK_SHEET.md');
+    const archivedPath = resolve(process.cwd(), 'docs/ftlm_pre2017_archived_seasons.json');
+
+    expect(existsSync(ownerMapPath)).toBe(true);
+    expect(existsSync(linkSheetPath)).toBe(true);
+    expect(existsSync(archivedPath)).toBe(true);
+
+    const ownerMapRaw = readFileSync(ownerMapPath, 'utf8');
+    const linkSheetRaw = readFileSync(linkSheetPath, 'utf8');
+    const archivedRaw = readFileSync(archivedPath, 'utf8');
+
+    for (const raw of [ownerMapRaw, linkSheetRaw, archivedRaw]) {
+      expect(raw).not.toContain('@');
+      expect(raw).not.toContain('--hidden--');
+    }
+
+    const ownerMap = JSON.parse(ownerMapRaw);
+    expect(Object.keys(ownerMap.seasons).sort()).toEqual(['2011', '2012', '2013', '2014', '2015', '2016']);
+    const totalTeams = Object.values(ownerMap.seasons).reduce((acc, s) => acc + s.teams.length, 0);
+    expect(totalTeams).toBe(72);
+    expect(ownerMap.seasons['2011'].isCompleteSeason).toBe(false);
+    expect(ownerMap.seasons['2011'].weeksHarvested).toBe(5);
+    expect(ownerMap.legacyPodiums2005to2010).toHaveLength(6);
+  });
+
   it('validates generated public/data/ftlmData.json and public/data/lineups/ftlm_lineups.json schemas and accuracy', () => {
     const dataPath = resolve(process.cwd(), 'public/data/ftlmData.json');
     const lineupsPath = resolve(process.cwd(), 'public/data/lineups/ftlm_lineups.json');
@@ -110,16 +207,27 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     const d = JSON.parse(rawDataStr);
     const lineups = JSON.parse(rawLineupsStr);
 
-    // Complete 2015-2025 + active 2026 included
-    for (const yr of [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]) {
-      expect(d.seasons).toContain(yr);
+    // Pre-2017 unconfirmed seasons must remain archived out of live ftlmData.json
+    for (const archivedYr of [2011, 2012, 2013, 2014, 2015, 2016]) {
+      expect(d.seasons).not.toContain(archivedYr);
+      expect(d.seasonData[String(archivedYr)]).toBeUndefined();
+    }
+
+    // Confirmed 2017-2025 + active 2026 included
+    expect(d.seasons).toEqual([2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]);
+    for (const yr of d.seasons) {
       expect(d.seasonData[String(yr)]).toBeDefined();
     }
 
-    // Every completed season (2015-2025) has 6 classified playoff matchups (2 byes, no 5th-place/consolation)
+    // 15 verified modern-era managers only (no unconfirmed team pseudo-managers)
+    expect(d.allTimeStandings.map(s => s.ownerName).sort()).toEqual([
+      'Alex', 'Brock', 'Doug', 'Dylan', 'Heather',
+      'Joel', 'John', 'Jon G', 'Justin', 'Micah',
+      'Pat', 'Paul', 'Shadd', 'Taylor', 'Tony'
+    ]);
+
+    // Every completed season (2017-2025) has 6 classified playoff matchups (2 byes, no 5th-place/consolation)
     const expectedChamps = {
-      2015: { firstOwner: 'Heather', secondOwner: 'Jon G', thirdOwner: 'Doug', scoringChampOwner: 'Doug' },
-      2016: { firstOwner: 'John', secondOwner: 'Heather', thirdOwner: 'Justin', scoringChampOwner: 'Paul' },
       2017: { firstOwner: 'Paul', secondOwner: 'Justin', thirdOwner: 'Doug', scoringChampOwner: 'Paul' },
       2018: { firstOwner: 'Joel', secondOwner: 'Paul', thirdOwner: 'Justin', scoringChampOwner: 'Joel' },
       2019: { firstOwner: 'Heather', secondOwner: 'Brock', thirdOwner: 'Justin', scoringChampOwner: 'Heather' },
@@ -166,14 +274,15 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     expect(d.championshipRosters['2019'].championOwner).toBe('Heather');
     expect(d.championshipRosters['2018'].championOwner).toBe('Joel');
     expect(d.championshipRosters['2017'].championOwner).toBe('Paul');
-    expect(d.championshipRosters['2016'].championOwner).toBe('John');
-    expect(d.championshipRosters['2015'].championOwner).toBe('Heather');
     expect(d.allTimePlayerRings.length).toBeGreaterThan(0);
     expect(d.legacyPodiums).toHaveLength(21);
     expect(d.legacyPodiums[0].seasonYear).toBe(2025);
     expect(d.legacyPodiums[20].seasonYear).toBe(2005);
+    for (const p of d.legacyPodiums) {
+      expect(p.hasFullSeasonData).toBe(p.seasonYear >= 2017);
+    }
 
-    // Lineups volume (2015 91 + 2016-2020 5*92 + 2021-2025 5*98 + 2026 78 = 1119 matchups)
-    expect(lineups.length).toBeGreaterThanOrEqual(1119);
+    // Lineups volume (2017-2020 4*92 + 2021-2025 5*98 + 2026 78 = 936 matchups)
+    expect(lineups.length).toBeGreaterThanOrEqual(936);
   });
 });
