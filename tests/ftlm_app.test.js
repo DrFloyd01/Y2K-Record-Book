@@ -73,23 +73,29 @@ describe('FTLM Site End-to-End DOM Integration (Phase 3)', () => {
 
     const wireContainer = document.getElementById('wire-archive-container');
     expect(wireContainer.textContent).toContain('Paul');
-    expect(wireContainer.textContent).toContain('24');
+    expect(wireContainer.textContent).toContain(String(ftlmArchive.entries.length));
 
     const clippingNodes = wireContainer.querySelectorAll('[id^="wire-entry-"]');
-    expect(clippingNodes.length).toBe(24);
+    expect(clippingNodes.length).toBe(ftlmArchive.entries.length);
 
-    // Filter by category: matchup_preview (9 entries)
+    // Filter by category: matchup_preview
+    const expectedPreviews = ftlmArchive.entries.filter(e => e.category === 'matchup_preview').length;
     window.setWireCategoryFilter('matchup_preview');
-    expect(wireContainer.querySelectorAll('[id^="wire-entry-"]').length).toBe(9);
+    expect(wireContainer.querySelectorAll('[id^="wire-entry-"]').length).toBe(expectedPreviews);
+
+    // Filter by category: playoffs (isPlayoff entries)
+    const expectedPlayoffs = ftlmArchive.entries.filter(e => e.isPlayoff || e.category === 'playoffs').length;
+    window.setWireCategoryFilter('playoffs');
+    expect(wireContainer.querySelectorAll('[id^="wire-entry-"]').length).toBe(expectedPlayoffs);
 
     // Filter by search query
     window.setWireCategoryFilter('all');
     window.setWireSearchQuery('Alternate universe');
-    expect(wireContainer.querySelectorAll('[id^="wire-entry-"]').length).toBeGreaterThanOrEqual(6);
+    expect(wireContainer.querySelectorAll('[id^="wire-entry-"]').length).toBeGreaterThanOrEqual(7);
 
     // Reset filters
     window.setWireSearchQuery('');
-    expect(wireContainer.querySelectorAll('[id^="wire-entry-"]').length).toBe(24);
+    expect(wireContainer.querySelectorAll('[id^="wire-entry-"]').length).toBe(ftlmArchive.entries.length);
   });
 
   it('renders The Ledger (2026 standings + 2025 6-team playoff bracket) and The Vault (2025 champ + 21-year legacy ledger)', async () => {

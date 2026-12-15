@@ -43,7 +43,9 @@ export const FTLM_MANAGER_ALIASES = {
   'john': 'John',
   'brock stiffler': 'Brock',
   'brock': 'Brock',
-  'joel': 'Joel'
+  'joel': 'Joel',
+  'shadd soth': 'Shadd',
+  'shadd': 'Shadd'
 };
 
 export function normalizeText(str = '') {
@@ -1416,22 +1418,51 @@ export function ingestFtlmHarvest(mergedHarvest, options = {}) {
   });
 
   // Legacy 20+ Year Podiums Ledger (2005–2025)
+  // Verified Champion / Runner-Up roll from Commissioner Paul's "Standings Bingo and Misc stats" dispatch
+  const VERIFIED_LEGACY_CHAMP_ROLL = {
+    2005: { first: 'Brock', second: 'Paul' },
+    2006: { first: 'Johnny P', second: 'Alvin' },
+    2007: { first: 'Johnny P', second: 'Paul' },
+    2008: { first: 'Ben', second: 'Brock' },
+    2009: { first: 'Dave', second: 'Justin' },
+    2010: { first: 'Mondo', second: 'Brock' },
+    2011: { first: 'Dave', second: 'Paul' },
+    2012: { first: 'Justin', second: 'Joel' },
+    2013: { first: 'Micah', second: 'Joel' },
+    2014: { first: 'Pat', second: 'John' },
+    2015: { first: 'Heather', second: 'Jon G' },
+    2016: { first: 'John', second: 'Heather' },
+    2017: { first: 'Paul', second: 'Justin' },
+    2018: { first: 'Joel', second: 'Paul' },
+    2019: { first: 'Heather', second: 'Brock' },
+    2020: { first: 'Dylan', second: 'Pat' },
+    2021: { first: 'Dylan', second: 'Heather' },
+    2022: { first: 'Pat', second: 'Alex' },
+    2023: { first: 'Taylor', second: 'John' },
+    2024: { first: 'John', second: 'Pat' },
+    2025: { first: 'Dylan', second: 'Joel' }
+  };
+
   const champByYear = Object.fromEntries(ftlmData.championships.map(c => [c.seasonYear, c]));
   const teamToOwnerGlobal = {};
   ftlmData.teams.forEach(t => { teamToOwnerGlobal[normalizeText(t.teamName)] = t.ownerName; });
 
   ftlmData.legacyPodiums = (mergedHarvest.allTimePodiums || []).map(p => {
     const ch = champByYear[p.seasonYear];
-    const findOwner = (teamObj, chOwner) => chOwner || (teamObj?.teamName ? teamToOwnerGlobal[normalizeText(teamObj.teamName)] || null : null);
+    const verified = VERIFIED_LEGACY_CHAMP_ROLL[p.seasonYear] || {};
+    const findOwner = (teamObj, chOwner, verifiedOwner) =>
+      chOwner ||
+      verifiedOwner ||
+      (teamObj?.teamName ? teamToOwnerGlobal[normalizeText(teamObj.teamName)] || null : null);
     return {
       seasonYear: p.seasonYear,
       leagueUrl: p.leagueUrl || null,
       firstTeam: normalizeText(p.first?.teamName || ''),
-      firstOwner: findOwner(p.first, ch?.firstOwner),
+      firstOwner: findOwner(p.first, ch?.firstOwner, verified.first),
       secondTeam: normalizeText(p.second?.teamName || ''),
-      secondOwner: findOwner(p.second, ch?.secondOwner),
+      secondOwner: findOwner(p.second, ch?.secondOwner, verified.second),
       thirdTeam: normalizeText(p.third?.teamName || ''),
-      thirdOwner: findOwner(p.third, ch?.thirdOwner),
+      thirdOwner: findOwner(p.third, ch?.thirdOwner, null),
       hasFullSeasonData: ftlmData.seasons.includes(p.seasonYear)
     };
   });
