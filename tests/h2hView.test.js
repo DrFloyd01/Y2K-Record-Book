@@ -145,6 +145,7 @@ describe('H2H View Component', () => {
     const prideHtml = fs.readFileSync('pride_guys.html', 'utf8');
     const crtCss = fs.readFileSync('src/styles/crt.css', 'utf8');
     const prideCss = fs.readFileSync('src/styles/pride.css', 'utf8');
+    const tokensCss = fs.readFileSync('src/styles/tokens.css', 'utf8');
 
     // App entrypoints should initialize the shared multi-league controller
     expect(appJs).toContain('createLeagueApp(Y2K_CONFIG)');
@@ -161,11 +162,15 @@ describe('H2H View Component', () => {
     expect(indexHtml).toContain('h2h-matrix-container');
     expect(prideHtml).toContain('h2h-matrix-container');
 
-    // CSS should hide scrollbars on h2h-matrix-container
-    expect(crtCss).toContain('.h2h-matrix-container');
-    expect(crtCss).toContain('overflow-y: hidden !important');
-    expect(prideCss).toContain('.h2h-matrix-container');
-    expect(prideCss).toContain('overflow-y: hidden !important');
+    // Both stylesheets should import shared tokens and hide scrollbars on h2h-matrix-container
+    expect(crtCss).toContain("@import './tokens.css';");
+    expect(prideCss).toContain("@import './tokens.css';");
+    const crtComposed = `${tokensCss}\n${crtCss}`;
+    const prideComposed = `${tokensCss}\n${prideCss}`;
+    expect(crtComposed).toContain('.h2h-matrix-container');
+    expect(crtComposed).toContain('overflow-y: hidden !important');
+    expect(prideComposed).toContain('.h2h-matrix-container');
+    expect(prideComposed).toContain('overflow-y: hidden !important');
   });
 
   it('should expand 6-win multi-ties into individual rows and hide streaks outside top 20', () => {
