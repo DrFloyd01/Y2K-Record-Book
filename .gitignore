@@ -41,3 +41,4 @@ coverage/
 *.csv
 !resources/adp/**/*.csv
 resources/ftlm_harvest/
+resources/ftlm_emails/
