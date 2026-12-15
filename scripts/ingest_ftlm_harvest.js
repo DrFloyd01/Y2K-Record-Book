@@ -45,7 +45,9 @@ export const FTLM_MANAGER_ALIASES = {
   'brock': 'Brock',
   'joel': 'Joel',
   'shadd soth': 'Shadd',
-  'shadd': 'Shadd'
+  'shadd': 'Shadd',
+  'douglass': 'Doug',
+  'doug': 'Doug'
 };
 
 export function normalizeText(str = '') {
@@ -661,8 +663,14 @@ export function ingestFtlmHarvest(mergedHarvest, options = {}) {
         return arr.some(m => m.isFinal || m.homeScore > 0 || m.awayScore > 0);
       });
 
-    if (yr < 2026 && !includePartial && completedRegWeeks.length < regularSeasonWeeks) {
-      console.log(`⏭️ Skipping incomplete historical season ${yr} (${completedRegWeeks.length}/${regularSeasonWeeks} regular weeks)`);
+    const champWeekExpected = regularSeasonWeeks + 3;
+    const champWeekMatchups = weeklyMatchupsObj[String(champWeekExpected)] || [];
+    const hasFinalChampWeek = champWeekMatchups.some(m => m.isFinal || m.homeScore > 0 || m.awayScore > 0);
+
+    if (yr < 2026 && !includePartial && (completedRegWeeks.length < regularSeasonWeeks || !hasFinalChampWeek)) {
+      console.log(
+        `⏭️ Skipping incomplete historical season ${yr} (${completedRegWeeks.length}/${regularSeasonWeeks} regular weeks, championship wk ${champWeekExpected} ${hasFinalChampWeek ? 'present' : 'missing'})`
+      );
       return;
     }
 

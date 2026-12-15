@@ -1101,7 +1101,7 @@
     </div>
 
     <label style="display:block;font-size:11px;color:#cbb279;font-weight:700;margin-bottom:4px;">
-      Seasons to Harvest (<code>YYYY: leagueId</code>, one per line):
+      Seasons to Harvest (<code>YYYY: leagueId</code> or <code>YYYY: id @ wk[-end]</code>, one per line):
     </label>
     <textarea id="ftlm-seasons-input" rows="6" style="width:100%;box-sizing:border-box;background:#070d0b;color:#f3efe6;border:1px solid #2b4d3d;border-radius:6px;padding:7px;font-family:inherit;font-size:11px;margin-bottom:8px;resize:vertical;"></textarea>
 
@@ -1164,9 +1164,11 @@
     const lines = seasonsTa.value.split('\n').map(l => l.trim()).filter(Boolean);
     const list = [];
     lines.forEach(line => {
-      const m = line.match(/^(20\d{2})\s*[:=\-\s]+\s*(\d+)/);
+      const m = line.match(/^(20\d{2})\s*[:=\-\s]+\s*(\d+)(?:\s*@\s*(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?)?/);
       if (m) {
-        list.push({ year: parseInt(m[1], 10), leagueId: m[2] });
+        const startWeek = m[3] ? parseInt(m[3], 10) : null;
+        const endWeek = m[4] ? parseInt(m[4], 10) : startWeek;
+        list.push({ year: parseInt(m[1], 10), leagueId: m[2], startWeek, endWeek });
       }
     });
     return list.sort((a, b) => b.year - a.year);
@@ -1353,7 +1355,7 @@
 
     for (let si = 0; si < targets.length; si++) {
       if (stopRequested || rateLimitedStopped) break;
-      const { year, leagueId } = targets[si];
+      const { year, leagueId, startWeek, endWeek } = targets[si];
       setStatus(`📡 [${si + 1}/${targets.length}] Resolving Season ${year} (ID ${leagueId})...`, '#93e5b8');
       updateProgress(`Season ${year}: connecting...`);
 
@@ -1442,7 +1444,9 @@
       window.__FTLM_HARVEST__ = harvest;
 
       const lastWeek = settings.lastWeek || (year >= 2021 ? 17 : 16);
-      for (let wk = 1; wk <= lastWeek; wk++) {
+      const firstWk = startWeek ? Math.max(1, startWeek) : 1;
+      const finalWk = endWeek ? Math.min(lastWeek, endWeek) : lastWeek;
+      for (let wk = firstWk; wk <= finalWk; wk++) {
         if (stopRequested || rateLimitedStopped) break;
         completedSteps++;
         updateProgress(`Season ${year} • Week ${wk}/${lastWeek}`);

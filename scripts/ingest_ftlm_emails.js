@@ -73,7 +73,12 @@ export const BASE_FTLM_TEAM_ALIASES = {
   'saquon hurts so good': 'Pat',
   'edwards-helairehands': 'Pat',
   'action jaxen': 'John',
-  'real dawgs': 'Shadd'
+  'real dawgs': 'Shadd',
+  "all 'bout the bosa !": 'Doug',
+  'all ‘bout the bosa !': 'Doug',
+  'forever the stink': 'John',
+  'minshews jockstrap': 'Alex',
+  'discount d-jack!': 'Pat'
 };
 
 function stripEmojisAndQuotes(str = '') {

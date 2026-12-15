@@ -162,11 +162,11 @@ describe('FTLM Site End-to-End DOM Integration (Phase 3)', () => {
     expect(document.getElementById('stats-leaderboard-container').innerHTML.length).toBeGreaterThan(100);
 
     app.switchTab('h2h');
-    expect(document.getElementById('h2h-owner-1').options.length).toBe(12);
+    expect(document.getElementById('h2h-owner-1').options.length).toBe(ftlmData.allTimeStandings.length);
     expect(document.getElementById('h2h-matrix-body').children.length).toBeGreaterThan(0);
 
     app.switchTab('teams');
-    expect(document.getElementById('team-owner-buttons').querySelectorAll('button').length).toBe(12);
+    expect(document.getElementById('team-owner-buttons').querySelectorAll('button').length).toBe(ftlmData.allTimeStandings.length);
     expect(document.getElementById('franchise-profile-card').innerHTML.length).toBeGreaterThan(100);
 
     app.switchTab('analytics');
