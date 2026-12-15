@@ -312,4 +312,13 @@ describe('FTLM Browser Harvester Parser Suite', () => {
       }
     ]);
   });
+
+  it('isRateLimitStatus and isRetryableHttpStatus recognize Yahoo 999, 429, and 5xx codes', () => {
+    expect(lib.isRateLimitStatus(999)).toBe(true);
+    expect(lib.isRateLimitStatus(429)).toBe(true);
+    expect(lib.isRateLimitStatus(200)).toBe(false);
+    expect(lib.isRetryableHttpStatus(999)).toBe(true);
+    expect(lib.isRetryableHttpStatus(503)).toBe(true);
+    expect(lib.isRetryableHttpStatus(404)).toBe(false);
+  });
 });

@@ -908,6 +908,14 @@
     return byYear;
   }
 
+  function isRateLimitStatus(status) {
+    return status === 999 || status === 429;
+  }
+
+  function isRetryableHttpStatus(status) {
+    return isRateLimitStatus(status) || status >= 500;
+  }
+
   // Expose pure functions for unit tests & debugging
   const lib = {
     normalizeText,
@@ -922,7 +930,9 @@
     parsePlayoffBracketDoc,
     parseAllTimeTableDoc,
     parseBoxScoreDoc,
-    extractSeasonLinksFromHtml
+    extractSeasonLinksFromHtml,
+    isRateLimitStatus,
+    isRetryableHttpStatus
   };
 
   if (typeof globalThis !== 'undefined') {
@@ -944,7 +954,19 @@
   const existingHud = document.getElementById('ftlm-harvester-hud');
   if (existingHud) existingHud.remove();
 
+  let stopRequested = false;
+  let allTimePodiumsGlobal = [];
+
   const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+  async function interruptibleSleep(ms) {
+    const step = 250;
+    let remaining = ms;
+    while (remaining > 0 && !stopRequested) {
+      await sleep(Math.min(step, remaining));
+      remaining -= step;
+    }
+  }
 
   function parseHtmlString(html) {
     return new DOMParser().parseFromString(html, 'text/html');
@@ -959,17 +981,28 @@
     return false;
   }
 
-  async function fetchYahooText(pathOrUrl, maxAttempts = 3) {
+  async function fetchYahooText(pathOrUrl, maxAttempts = 4, onStatus = null) {
     const url = pathOrUrl.startsWith('http')
       ? pathOrUrl
       : `https://football.fantasysports.yahoo.com${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
 
+    const rateCooldowns = [15000, 35000, 75000];
     let lastErr = null;
+    let lastRateLimitStatus = null;
+
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      if (stopRequested) {
+        return { ok: false, aborted: true, error: 'Stopped by user', html: '' };
+      }
+
+      lastRateLimitStatus = null;
       try {
         const res = await fetch(url, { credentials: 'include' });
         const text = await res.text();
-        if (res.status === 429 || res.status >= 500) {
+        if (isRateLimitStatus(res.status)) {
+          lastRateLimitStatus = res.status;
+          lastErr = new Error(`HTTP ${res.status}`);
+        } else if (res.status >= 500) {
           lastErr = new Error(`HTTP ${res.status}`);
         } else if (!res.ok) {
           return { ok: false, status: res.status, finalUrl: res.url, html: text };
@@ -981,23 +1014,52 @@
       } catch (err) {
         lastErr = err;
       }
-      if (attempt < maxAttempts) {
-        await sleep(450 * Math.pow(2, attempt - 1));
+
+      if (attempt < maxAttempts && !stopRequested) {
+        if (lastRateLimitStatus) {
+          const waitMs = rateCooldowns[Math.min(attempt - 1, rateCooldowns.length - 1)];
+          let remaining = waitMs;
+          while (remaining > 0 && !stopRequested) {
+            if (typeof onStatus === 'function') {
+              onStatus(`⏳ Yahoo HTTP ${lastRateLimitStatus} rate limit — cooling down ${Math.ceil(remaining / 1000)}s (retry ${attempt}/${maxAttempts - 1})...`);
+            }
+            const chunk = Math.min(1000, remaining);
+            await interruptibleSleep(chunk);
+            remaining -= chunk;
+          }
+        } else {
+          await interruptibleSleep(600 * Math.pow(2, attempt - 1));
+        }
       }
     }
+
+    if (lastRateLimitStatus) {
+      return {
+        ok: false,
+        rateLimited: true,
+        status: lastRateLimitStatus,
+        error: `HTTP ${lastRateLimitStatus}`,
+        html: ''
+      };
+    }
+
     return { ok: false, error: lastErr ? lastErr.message : 'Fetch failed', html: '' };
   }
 
-  async function resolveSeasonBasePath(year, leagueId) {
+  async function resolveSeasonBasePath(year, leagueId, onStatus = null) {
     const candidates = year >= 2026
       ? [`/f1/${leagueId}`, `/${year}/f1/${leagueId}`]
       : [`/${year}/f1/${leagueId}`, `/archive/nfl/${year}/${leagueId}`, `/f1/${leagueId}`];
 
     for (let i = 0; i < candidates.length; i++) {
+      if (stopRequested) return null;
       const bp = candidates[i];
-      const probe = await fetchYahooText(bp, 2);
+      const probe = await fetchYahooText(bp, 3, onStatus);
       if (probe.ok) {
         return { basePath: bp, homeHtml: probe.html };
+      }
+      if (probe.rateLimited) {
+        return { rateLimited: true, status: probe.status, error: probe.error };
       }
     }
     return null;
@@ -1050,7 +1112,11 @@
       </label>
       <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
         <input type="checkbox" id="ftlm-opt-skip-future" checked />
-        <span>Skip incomplete/future weeks (e.g. Week 14–17 0-0)</span>
+        <span>Skip incomplete/future box scores (keep Wk 14 pairings)</span>
+      </label>
+      <label style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+        <span>Delay (ms, safer &ge; 600):</span>
+        <input type="number" id="ftlm-opt-delay" value="600" min="200" max="5000" step="50" style="width:74px;background:#070d0b;color:#f3efe6;border:1px solid #2b4d3d;border-radius:4px;padding:3px 6px;font-family:inherit;font-size:11px;" />
       </label>
     </div>
 
@@ -1065,6 +1131,7 @@
       <button id="ftlm-start-btn" style="flex:1;background:#166534;color:#fff;border:1px solid #22c55e;border-radius:6px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:11px;">▶ Start Harvest</button>
       <button id="ftlm-stop-btn" disabled style="background:#451a03;color:#fed7aa;border:1px solid #b45309;border-radius:6px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:11px;opacity:0.5;">⏹ Stop</button>
       <button id="ftlm-dl-btn" disabled style="background:#78350f;color:#fef3c7;border:1px solid #eab308;border-radius:6px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:11px;opacity:0.5;">📥 Download JSON</button>
+      <button id="ftlm-copy-btn" disabled style="background:#1e293b;color:#e2e8f0;border:1px solid #64748b;border-radius:6px;padding:7px 10px;font-weight:700;cursor:pointer;font-size:11px;opacity:0.5;">📋 Copy JSON</button>
     </div>
   `;
 
@@ -1075,13 +1142,11 @@
   const startBtn = document.getElementById('ftlm-start-btn');
   const stopBtn = document.getElementById('ftlm-stop-btn');
   const dlBtn = document.getElementById('ftlm-dl-btn');
+  const copyBtn = document.getElementById('ftlm-copy-btn');
   const closeBtn = document.getElementById('ftlm-close-btn');
   const progressWrap = document.getElementById('ftlm-progress-wrap');
   const progressBar = document.getElementById('ftlm-progress-bar');
   const progressDetail = document.getElementById('ftlm-progress-detail');
-
-  let stopRequested = false;
-  let allTimePodiumsGlobal = [];
 
   function setStatus(msg, color = '#93e5b8') {
     statusEl.textContent = msg;
@@ -1124,6 +1189,28 @@
     return filename;
   }
 
+  async function copyJsonPayload(payload) {
+    const jsonStr = JSON.stringify(payload, null, 2);
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(jsonStr);
+        return jsonStr.length;
+      }
+    } catch (_) {}
+    const ta = document.createElement('textarea');
+    ta.value = jsonStr;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (!ok) {
+      throw new Error('Clipboard write blocked by browser');
+    }
+    return jsonStr.length;
+  }
+
   closeBtn.addEventListener('click', () => {
     stopRequested = true;
     hud.remove();
@@ -1140,6 +1227,16 @@
     if (window.__FTLM_HARVEST__) {
       const fn = triggerDownload(window.__FTLM_HARVEST__);
       setStatus(`📥 Downloaded ${fn}`, '#93e5b8');
+    }
+  });
+
+  copyBtn.addEventListener('click', async () => {
+    if (!window.__FTLM_HARVEST__) return;
+    try {
+      const bytes = await copyJsonPayload(window.__FTLM_HARVEST__);
+      setStatus(`📋 Copied ${bytes.toLocaleString()} bytes (${(bytes / 1024).toFixed(1)} KB) JSON to clipboard!`, '#93e5b8');
+    } catch (err) {
+      setStatus(`⚠️ Clipboard blocked (${err.message}). Try copy(JSON.stringify(window.__FTLM_HARVEST__)) in Console.`, '#fbbf24');
     }
   });
 
@@ -1181,7 +1278,7 @@
         if (!entry) break;
         if (!discovered[checkYear - 1]) {
           const resolved = await resolveSeasonBasePath(entry.year, entry.leagueId);
-          if (resolved) {
+          if (resolved && resolved.homeHtml) {
             const chainFound = extractSeasonLinksFromHtml(resolved.homeHtml, entry.year);
             Object.keys(chainFound).forEach(y => {
               if (!discovered[y]) discovered[y] = chainFound[y];
@@ -1217,14 +1314,23 @@
 
     const includeLineups = document.getElementById('ftlm-opt-lineups').checked;
     const skipFuture = document.getElementById('ftlm-opt-skip-future').checked;
+    const delayRaw = parseInt(document.getElementById('ftlm-opt-delay').value, 10);
+    const baseDelay = Math.max(200, Math.min(5000, Number.isNaN(delayRaw) ? 600 : delayRaw));
+    const politePause = () => interruptibleSleep(baseDelay + Math.floor(Math.random() * 250));
+    const onRateStatus = msg => setStatus(msg, '#fbbf24');
 
     stopRequested = false;
+    let rateLimitedStopped = false;
+    let rateLimitContext = '';
+
     startBtn.disabled = true;
     startBtn.style.opacity = '0.5';
     stopBtn.disabled = false;
     stopBtn.style.opacity = '1';
     dlBtn.disabled = false;
     dlBtn.style.opacity = '1';
+    copyBtn.disabled = false;
+    copyBtn.style.opacity = '1';
     progressWrap.style.display = 'block';
 
     const harvest = {
@@ -1246,13 +1352,19 @@
     };
 
     for (let si = 0; si < targets.length; si++) {
-      if (stopRequested) break;
+      if (stopRequested || rateLimitedStopped) break;
       const { year, leagueId } = targets[si];
       setStatus(`📡 [${si + 1}/${targets.length}] Resolving Season ${year} (ID ${leagueId})...`, '#93e5b8');
       updateProgress(`Season ${year}: connecting...`);
 
-      const resolved = await resolveSeasonBasePath(year, leagueId);
-      if (!resolved) {
+      const resolved = await resolveSeasonBasePath(year, leagueId, onRateStatus);
+      if (resolved && resolved.rateLimited) {
+        rateLimitedStopped = true;
+        rateLimitContext = `Season ${year} homepage (HTTP ${resolved.status})`;
+        harvest.errors.push(rateLimitContext);
+        break;
+      }
+      if (!resolved || !resolved.basePath) {
         const msg = `Season ${year} (${leagueId}): inaccessible or login required`;
         harvest.errors.push(msg);
         console.warn('⚠️', msg);
@@ -1264,24 +1376,51 @@
       const homeDoc = parseHtmlString(homeHtml);
       const { currentWeek, standings } = parseStandingsDoc(homeDoc, year);
 
-      await sleep(200);
-      const settingsRes = await fetchYahooText(`${basePath}/settings`, 2);
+      await politePause();
+      if (stopRequested) break;
+      const settingsRes = await fetchYahooText(`${basePath}/settings`, 4, onRateStatus);
+      if (settingsRes.rateLimited) {
+        rateLimitedStopped = true;
+        rateLimitContext = `Season ${year} settings (HTTP ${settingsRes.status})`;
+        harvest.errors.push(rateLimitContext);
+        break;
+      }
       const settings = settingsRes.ok
         ? parseSettingsDoc(parseHtmlString(settingsRes.html), year, leagueId)
         : parseSettingsDoc(homeDoc, year, leagueId);
 
-      await sleep(200);
-      const teamsRes = await fetchYahooText(`${basePath}/teams`, 2);
+      await politePause();
+      if (stopRequested) break;
+      const teamsRes = await fetchYahooText(`${basePath}/teams`, 4, onRateStatus);
+      if (teamsRes.rateLimited) {
+        rateLimitedStopped = true;
+        rateLimitContext = `Season ${year} teams (HTTP ${teamsRes.status})`;
+        harvest.errors.push(rateLimitContext);
+        break;
+      }
       const teams = teamsRes.ok ? parseTeamsDoc(parseHtmlString(teamsRes.html)) : [];
 
-      await sleep(200);
+      await politePause();
+      if (stopRequested) break;
       let playoffBracket = { hasBracket: false, entries: [] };
-      const poRes = await fetchYahooText(`${basePath}?module=standings&lhst=playoff`, 2);
+      const poRes = await fetchYahooText(`${basePath}?module=standings&lhst=playoff`, 4, onRateStatus);
+      if (poRes.rateLimited) {
+        rateLimitedStopped = true;
+        rateLimitContext = `Season ${year} playoffs (HTTP ${poRes.status})`;
+        harvest.errors.push(rateLimitContext);
+        break;
+      }
       if (poRes.ok) {
         playoffBracket = parsePlayoffBracketDoc(parseHtmlString(poRes.html), year);
       }
       if (!playoffBracket.hasBracket) {
-        const poAltRes = await fetchYahooText(`${basePath}/playoffs`, 1);
+        const poAltRes = await fetchYahooText(`${basePath}/playoffs`, 2, onRateStatus);
+        if (poAltRes.rateLimited) {
+          rateLimitedStopped = true;
+          rateLimitContext = `Season ${year} playoffs alt (HTTP ${poAltRes.status})`;
+          harvest.errors.push(rateLimitContext);
+          break;
+        }
         if (poAltRes.ok) {
           playoffBracket = parsePlayoffBracketDoc(parseHtmlString(poAltRes.html), year);
         }
@@ -1304,17 +1443,24 @@
 
       const lastWeek = settings.lastWeek || (year >= 2021 ? 17 : 16);
       for (let wk = 1; wk <= lastWeek; wk++) {
-        if (stopRequested) break;
+        if (stopRequested || rateLimitedStopped) break;
         completedSteps++;
         updateProgress(`Season ${year} • Week ${wk}/${lastWeek}`);
 
-        if (skipFuture && year >= 2026 && currentWeek !== null && wk >= currentWeek) {
-          console.log(`⏭️ Skipping ${year} Week ${wk} (currentWeek=${currentWeek})`);
+        if (skipFuture && year >= 2026 && currentWeek !== null && wk > currentWeek) {
+          console.log(`⏭️ Skipping future ${year} Week ${wk} (currentWeek=${currentWeek})`);
           continue;
         }
 
-        await sleep(200);
-        const wkRes = await fetchYahooText(`${basePath}?matchup_week=${wk}&module=matchups&lhst=matchups`, 3);
+        await politePause();
+        if (stopRequested) break;
+        const wkRes = await fetchYahooText(`${basePath}?matchup_week=${wk}&module=matchups&lhst=matchups`, 4, onRateStatus);
+        if (wkRes.rateLimited) {
+          rateLimitedStopped = true;
+          rateLimitContext = `Season ${year} Week ${wk} schedule (HTTP ${wkRes.status})`;
+          harvest.errors.push(rateLimitContext);
+          break;
+        }
         if (!wkRes.ok) {
           harvest.errors.push(`Season ${year} Week ${wk}: ${wkRes.error || wkRes.status}`);
           continue;
@@ -1327,9 +1473,10 @@
         if (includeLineups) {
           const seenPairs = new Set();
           for (let mi = 0; mi < wkMatchups.length; mi++) {
-            if (stopRequested) break;
+            if (stopRequested || rateLimitedStopped) break;
             const m = wkMatchups[mi];
-            if (skipFuture && (!m.isFinal || (m.homeScore === 0 && m.awayScore === 0))) {
+            const isIncompleteCurrentWeek = skipFuture && year >= 2026 && currentWeek !== null && wk >= currentWeek;
+            if (skipFuture && (isIncompleteCurrentWeek || !m.isFinal || (m.homeScore === 0 && m.awayScore === 0))) {
               continue;
             }
             const pairKey = [m.homeTeamId, m.awayTeamId].sort().join('_');
@@ -1349,8 +1496,15 @@
             }
             if (!boxPath) continue;
 
-            await sleep(200);
-            const boxRes = await fetchYahooText(boxPath, 3);
+            await politePause();
+            if (stopRequested) break;
+            const boxRes = await fetchYahooText(boxPath, 4, onRateStatus);
+            if (boxRes.rateLimited) {
+              rateLimitedStopped = true;
+              rateLimitContext = `Season ${year} Week ${wk} box ${pairKey} (HTTP ${boxRes.status})`;
+              harvest.errors.push(rateLimitContext);
+              break;
+            }
             if (!boxRes.ok) {
               harvest.errors.push(`Season ${year} Wk ${wk} box ${pairKey}: ${boxRes.error || boxRes.status}`);
               continue;
@@ -1384,10 +1538,17 @@
     const totalWeeks = Object.values(harvest.seasons).reduce((s, e) => s + Object.keys(e.weeklyMatchups || {}).length, 0);
 
     const filename = triggerDownload(harvest);
-    setStatus(
-      `${stopRequested ? '⏹ Stopped early' : '🎉 Complete'}: ${seasonCount} seasons, ${totalWeeks} wks, ${totalLineups} lineups → ${filename}`,
-      stopRequested ? '#fbbf24' : '#93e5b8'
-    );
+    if (rateLimitedStopped) {
+      setStatus(
+        `⚠️ Paused on ${rateLimitContext}. Click 📋 Copy JSON or 📥 Download JSON, wait ~5 min, then run remaining seasons.`,
+        '#fbbf24'
+      );
+    } else {
+      setStatus(
+        `${stopRequested ? '⏹ Stopped early' : '🎉 Complete'}: ${seasonCount} seasons, ${totalWeeks} wks, ${totalLineups} lineups → ${filename}`,
+        stopRequested ? '#fbbf24' : '#93e5b8'
+      );
+    }
     progressDetail.textContent = `Saved to window.__FTLM_HARVEST__ (${harvest.errors.length} warnings)`;
   });
 
