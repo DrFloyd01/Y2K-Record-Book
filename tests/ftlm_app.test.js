@@ -172,4 +172,128 @@ describe('FTLM Site End-to-End DOM Integration (Phase 3)', () => {
     app.switchTab('analytics');
     expect(document.getElementById('tab-analytics').classList.contains('hidden')).toBe(false);
   });
+
+  it('renders Light-Mode Broadsheet & Greenback theme across all tabs with zero CRT/Pride/dark leaks', async () => {
+    // 1. HTML root declares light-mode data-theme="ftlm" without dark class
+    expect(ftlmHtmlRaw).toMatch(/<html[^>]*data-theme="ftlm"/i);
+    expect(ftlmHtmlRaw).not.toMatch(/<html[^>]*class="[^"]*\bdark\b/i);
+
+    const app = createLeagueApp(FTLM_CONFIG);
+    await app.initApp();
+
+    const forbiddenTokens = [
+      // Pride Guys leaks
+      'font-fredoka',
+      'crt-glow-pink',
+      'rainbow-text',
+      'bg-pink-',
+      'text-pink-',
+      'border-pink-',
+      'bg-purple-',
+      'text-purple-',
+      'border-purple-',
+      'bg-rose-',
+      'text-rose-',
+      // CRT & old dark speakeasy / mafia leaks
+      'crt-glow',
+      'bg-black',
+      'bg-emerald-9',
+      'border-emerald-9',
+      'text-emerald-3',
+      'text-emerald-4',
+      'bg-[#020b05]',
+      'bg-[#052611]',
+      'bg-[#08110c]',
+      'bg-[#1b170e]',
+      'text-[#f3ead8]',
+      "BOOKIE'S EDGE"
+    ];
+
+    const assertPurityOf = (html, contextLabel, { requireGreenBg = true } = {}) => {
+      for (const token of forbiddenTokens) {
+        expect(html, `Leaked "${token}" in ${contextLabel}`).not.toContain(token);
+      }
+      if (requireGreenBg) {
+        expect(html, `Missing bg-ftlm-green or text-ftlm-ink in ${contextLabel}`).toMatch(/bg-ftlm-green|bg-ftlm-cotton|text-ftlm-ink/);
+      }
+    };
+
+    // Tab 1: The Wire + full document shell
+    expect(ftlmHtmlRaw).not.toContain('crt-glow');
+    expect(ftlmHtmlRaw).not.toContain('font-fredoka');
+    assertPurityOf(document.body.innerHTML, 'wire (default) & shell');
+    expect(document.body.innerHTML).toContain('bg-ftlm-cotton');
+    expect(document.body.innerHTML).toContain('bg-ftlm-green');
+    expect(document.body.innerHTML).toContain('text-ftlm-ink');
+
+    // Tab 2: The Ledger (Seasons - 2026, 2025 Standings, 2025 Playoff Bracket, All-Time Standings & Dynasty)
+    app.switchTab('seasons');
+    const seasonsContainer = document.getElementById('seasons-view-container');
+    app.selectSeason(2026);
+    assertPurityOf(seasonsContainer.innerHTML, 'seasons 2026 standings');
+
+    app.selectSeason(2025);
+    assertPurityOf(seasonsContainer.innerHTML, 'seasons 2025 standings');
+
+    window.switchSeasonsSubTab('playoff');
+    const playoffHtml = seasonsContainer.innerHTML;
+    expect(playoffHtml).toContain('FTLM CHAMPIONSHIP');
+    expect(playoffHtml).toContain('FTLM Championship Winner');
+    expect(playoffHtml).not.toContain('The Pride Cup Winner');
+    assertPurityOf(playoffHtml, 'seasons 2025 playoff bracket');
+
+    window.switchSeasonsSubTab('standings');
+    app.selectSeason('allTime');
+    assertPurityOf(seasonsContainer.innerHTML, 'seasons allTime standings');
+
+    window.switchSeasonsSubTab('playoff');
+    assertPurityOf(seasonsContainer.innerHTML, 'seasons allTime dynasty');
+
+    // Tab 3: Matchups (2025 Week 13 recap + box score drawer)
+    app.switchTab('matchups');
+    const matchupSeasonSel = document.getElementById('matchup-season-select');
+    if (matchupSeasonSel) {
+      matchupSeasonSel.value = '2025';
+      window.onMatchupSeasonChange();
+    }
+    window.switchMatchupWeek(13);
+    const firstMatchupCard = document.querySelector('#matchups-cards-container [id^="matchup-card-"]');
+    if (firstMatchupCard) {
+      const mId = firstMatchupCard.id.replace('matchup-card-', '');
+      window.toggleMatchupLineupBox(mId);
+    }
+    assertPurityOf(document.getElementById('tab-matchups').innerHTML, 'matchups 2025 wk13 recap');
+
+    // Tab 4: The Books (all 4 stat filters)
+    app.switchTab('stats');
+    const statsTabEl = document.getElementById('tab-stats');
+    for (const filterType of ['singleGameHigh', 'singleGameLow', 'seasonHigh', 'margins']) {
+      window.filterStats(filterType);
+      assertPurityOf(statsTabEl.innerHTML, `stats ${filterType}`);
+    }
+
+    // Tab 5: H2H (streaks, matrix, comparison)
+    app.switchTab('h2h');
+    const h2hTabEl = document.getElementById('tab-h2h');
+    window.filterH2HStreaks('all', 'active');
+    assertPurityOf(h2hTabEl.innerHTML, 'h2h streaks');
+    window.filterH2HMatrix('all');
+    assertPurityOf(h2hTabEl.innerHTML, 'h2h matrix');
+
+    // Tab 6: The Vault (Dynasty, Legacy Podiums, Timeline, Playoff Stat Cards)
+    app.switchTab('champs');
+    expect(document.querySelectorAll('#ftlm-legacy-podiums-body tr').length).toBe(21);
+    assertPurityOf(document.getElementById('tab-champs').innerHTML, 'champs vault');
+
+    // Tab 7: Franchises
+    app.switchTab('teams');
+    assertPurityOf(document.getElementById('tab-teams').innerHTML, 'teams profile');
+
+    // Tab 8: Analytics (Managerial Prowess + Luck Index) + final whole-document sweep
+    app.switchTab('analytics');
+    await new Promise(resolve => setTimeout(resolve, 25));
+    assertPurityOf(document.getElementById('tab-analytics').innerHTML, 'analytics');
+    assertPurityOf(document.body.innerHTML, 'full document final state');
+  }, 20000);
 });
+

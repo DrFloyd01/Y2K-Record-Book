@@ -1,7 +1,7 @@
 /**
  * Matchups View Component: 5-Across Standing-Sorted Cards & Manager Season Game Log
  */
-import { CRT_THEME } from '../theme/theme.js';
+import { CRT_THEME, pickTheme, resolveThemeMode } from '../theme/theme.js';
 import { buildMatchupLineupCardHtml } from './managerialView.js';
 
 /**
@@ -530,7 +530,9 @@ export function buildWeeklyMatchupsGridHtml({
   theme = CRT_THEME,
   sData = null
 }) {
-  const isCrt = theme.name === 'crt';
+  const themeMode = resolveThemeMode(theme);
+  const isCrt = themeMode === 'crt';
+  const isFtlm = themeMode === 'ftlm';
   const isRecap = mode === 'recap';
 
   const activeRankMap = (rankMap && Object.keys(rankMap).length > 0)
@@ -538,12 +540,27 @@ export function buildWeeklyMatchupsGridHtml({
     : getWeeklyRankMap({ season, week, mode, sData, allMatchups, commentary });
 
   if (!matchups || matchups.length === 0) {
+    const emptyBox = pickTheme(theme, {
+      crt: 'border-emerald-800 bg-emerald-950/20',
+      pride: 'border-pink-300 bg-pink-50/50',
+      ftlm: 'border-ftlm-rule bg-ftlm-sheet'
+    });
+    const emptyTitle = pickTheme(theme, {
+      crt: 'text-amber-400 font-mono font-black',
+      pride: 'text-pink-600 font-fredoka font-bold',
+      ftlm: 'text-ftlm-green font-mono font-black'
+    });
+    const emptySub = pickTheme(theme, {
+      crt: 'text-emerald-400 font-mono',
+      pride: 'text-purple-700 font-sans',
+      ftlm: 'text-ftlm-muted font-broadsheet'
+    });
     return `
-      <div class="crt-box rounded p-8 text-center border ${isCrt ? 'border-emerald-800 bg-emerald-950/20' : 'border-pink-300 bg-pink-50/50'}">
-        <div class="${isCrt ? 'text-amber-400 font-mono font-black' : 'text-pink-600 font-fredoka font-bold'} text-base mb-2">
-          &gt; NO MATCHUPS RECORDED FOR ${season} WEEK ${week}
+      <div class="crt-box rounded p-8 text-center border ${emptyBox}">
+        <div class="${emptyTitle} text-base mb-2">
+          ${isFtlm ? '' : '&gt; '}NO MATCHUPS RECORDED FOR ${season} WEEK ${week}
         </div>
-        <p class="text-xs ${isCrt ? 'text-emerald-400 font-mono' : 'text-purple-700 font-sans'} max-w-md mx-auto leading-relaxed">
+        <p class="text-xs ${emptySub} max-w-md mx-auto leading-relaxed">
           No game results or editorial write-ups exist for ${season} Week ${week}.
         </p>
       </div>
@@ -552,6 +569,93 @@ export function buildWeeklyMatchupsGridHtml({
 
   // Sort matchups so top-ranked marquee games appear first
   const sortedMatchups = sortMatchupsByStandingRank(matchups, activeRankMap);
+
+  const popBoxCls = pickTheme(theme, {
+    crt: 'bg-[#020b05] text-emerald-100 border-2 border-emerald-500',
+    pride: 'bg-white text-purple-950 border-2 border-pink-400',
+    ftlm: 'bg-ftlm-cotton text-ftlm-ink border-2 border-ftlm-green'
+  });
+  const popHdrCls = pickTheme(theme, {
+    crt: 'border-emerald-800 text-amber-300',
+    pride: 'border-pink-200 text-pink-700',
+    ftlm: 'border-ftlm-rule text-ftlm-green'
+  });
+  const popHdrSubCls = pickTheme(theme, { crt: 'text-emerald-400', pride: 'text-purple-600', ftlm: 'text-ftlm-muted' });
+  const popRowCls = pickTheme(theme, {
+    crt: 'bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-800/80 text-emerald-200',
+    pride: 'bg-pink-50 hover:bg-pink-100 border border-pink-200 text-purple-950',
+    ftlm: 'bg-ftlm-sheet hover:bg-ftlm-greenTint border border-ftlm-rule text-ftlm-ink'
+  });
+  const popRowMetaCls = pickTheme(theme, { crt: 'text-emerald-400', pride: 'text-pink-600', ftlm: 'text-ftlm-green' });
+  const popWinCls = pickTheme(theme, { crt: 'text-amber-300', pride: 'text-pink-700', ftlm: 'text-ftlm-green' });
+  const popMarginCls = pickTheme(theme, { crt: 'text-emerald-400 font-mono', pride: 'text-purple-600 font-sans', ftlm: 'text-ftlm-muted font-mono' });
+  const popBtnCls = pickTheme(theme, {
+    crt: 'font-mono bg-emerald-800 text-emerald-200 group-hover:bg-amber-400 group-hover:text-black',
+    pride: 'font-sans bg-pink-200 text-pink-800 group-hover:bg-pink-600 group-hover:text-white',
+    ftlm: 'font-mono bg-ftlm-greenTint text-ftlm-green border border-ftlm-greenRule group-hover:bg-ftlm-green group-hover:text-ftlm-sheet'
+  });
+  const popEmptyCls = pickTheme(theme, { crt: 'text-emerald-400', pride: 'text-purple-600', ftlm: 'text-ftlm-muted' });
+
+  const stakesBarCls = pickTheme(theme, { crt: 'border-emerald-900/80 font-mono', pride: 'border-pink-200 font-sans', ftlm: 'border-ftlm-rowRule font-mono' });
+  const gotwBadgeCls = pickTheme(theme, {
+    crt: 'bg-amber-950 text-amber-300 border border-amber-600 animate-pulse',
+    pride: 'bg-amber-100 text-amber-800 border border-amber-300 animate-pulse',
+    ftlm: 'bg-ftlm-brassTint text-ftlm-brass border border-ftlm-brassRule'
+  });
+  const chipBtnCls = pickTheme(theme, {
+    crt: 'bg-emerald-950/70 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/80 hover:border-emerald-500',
+    pride: 'bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-300',
+    ftlm: 'bg-ftlm-greenTint hover:bg-ftlm-green hover:text-ftlm-sheet text-ftlm-green border border-ftlm-greenRule'
+  });
+  const chipValCls = pickTheme(theme, { crt: 'text-amber-300', pride: 'text-purple-900', ftlm: 'text-ftlm-ink group-hover:text-ftlm-sheet' });
+  const dOhMatchCls = pickTheme(theme, {
+    crt: 'bg-red-950 text-red-400 border border-red-700',
+    pride: 'bg-red-50 text-red-700 border border-red-300',
+    ftlm: 'bg-ftlm-crimsonTint text-ftlm-crimson border border-ftlm-crimsonRule'
+  });
+  const expWrapCls = pickTheme(theme, { crt: 'border-emerald-900/60', pride: 'border-pink-200', ftlm: 'border-ftlm-rowRule' });
+  const expBtnCls = pickTheme(theme, {
+    crt: 'bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700',
+    pride: 'bg-pink-100 hover:bg-pink-200 text-pink-700 border border-pink-300',
+    ftlm: 'bg-ftlm-greenTint hover:bg-ftlm-green hover:text-ftlm-sheet text-ftlm-green border border-ftlm-greenRule'
+  });
+  const commBoxCls = pickTheme(theme, {
+    crt: 'bg-black/90 border border-emerald-800/80 text-emerald-300',
+    pride: 'bg-purple-50 border border-pink-200 text-purple-900',
+    ftlm: 'bg-ftlm-sheet border border-ftlm-rule text-ftlm-slate font-broadsheet'
+  });
+  const commTagCls = pickTheme(theme, {
+    crt: 'text-emerald-500 font-mono',
+    pride: 'text-pink-600 font-fredoka',
+    ftlm: 'text-ftlm-green font-mono'
+  });
+  const rankBadgeCls = pickTheme(theme, {
+    crt: 'bg-emerald-950 text-amber-400 border border-emerald-800',
+    pride: 'bg-pink-100 text-pink-700 border border-pink-300',
+    ftlm: 'bg-ftlm-sheet text-ftlm-ink border border-ftlm-rule'
+  });
+  const teamNameCls = pickTheme(theme, { crt: 'text-emerald-300', pride: 'text-purple-950', ftlm: 'text-ftlm-ink font-editorial' });
+  const ownerSubCls = pickTheme(theme, { crt: 'text-emerald-600', pride: 'text-purple-700', ftlm: 'text-ftlm-muted' });
+  const winScoreCls = pickTheme(theme, { crt: 'text-emerald-300 crt-glow', pride: 'text-pink-700', ftlm: 'text-ftlm-green' });
+  const loseScoreCls = pickTheme(theme, { crt: 'text-emerald-700', pride: 'text-purple-700', ftlm: 'text-ftlm-muted' });
+  const optSubCls = pickTheme(theme, { crt: 'text-emerald-500 font-mono', pride: 'text-purple-700 font-sans', ftlm: 'text-ftlm-muted font-mono' });
+  const outcomePillCls = pickTheme(theme, {
+    crt: 'bg-emerald-950 text-emerald-300 border-emerald-700',
+    pride: 'bg-pink-50 text-pink-700 border-pink-300',
+    ftlm: 'bg-ftlm-greenTint text-ftlm-green border-ftlm-greenRule'
+  });
+  const drawerWrapCls = pickTheme(theme, {
+    crt: 'bg-black/95 border-emerald-500 text-emerald-300',
+    pride: 'bg-white border-2 border-pink-300 shadow-2xl text-purple-950',
+    ftlm: 'bg-ftlm-cotton border-2 border-ftlm-green shadow-lg text-ftlm-ink'
+  });
+  const drawerHdrCls = pickTheme(theme, { crt: 'border-emerald-800 font-mono', pride: 'border-pink-200 font-fredoka', ftlm: 'border-ftlm-rule font-mono' });
+  const drawerTitleCls = pickTheme(theme, { crt: 'text-emerald-300 crt-glow', pride: 'text-pink-700', ftlm: 'text-ftlm-green' });
+  const drawerCloseCls = pickTheme(theme, {
+    crt: 'bg-emerald-950 text-emerald-300 border border-emerald-700 hover:bg-emerald-900',
+    pride: 'bg-pink-100 text-pink-700 border border-pink-300 hover:bg-pink-200',
+    ftlm: 'bg-ftlm-greenTint text-ftlm-green border border-ftlm-greenRule hover:bg-ftlm-green hover:text-ftlm-sheet'
+  });
 
   const cardsHtml = sortedMatchups.map((m, idx) => {
     const rawHomeOwner = m.homeOwner;
@@ -630,16 +734,16 @@ export function buildWeeklyMatchupsGridHtml({
 
     // Popover for Streak: shows every game in the winning streak
     const streakPopoverHtml = `
-      <div class="tooltip-content tooltip-content-bottom matchup-stakes-popover p-2.5 ${isCrt ? 'bg-[#020b05] text-emerald-100 border-2 border-emerald-500' : 'bg-white text-purple-950 border-2 border-pink-400'} rounded-lg text-xs shadow-2xl text-left font-normal min-w-[270px] z-50 overflow-hidden" style="max-height: none !important; overflow: hidden !important;">
-        <div class="font-bold text-[11px] pb-1.5 mb-1.5 border-b ${isCrt ? 'border-emerald-800 text-amber-300' : 'border-pink-200 text-pink-700'} flex items-center justify-between">
+      <div class="tooltip-content tooltip-content-bottom matchup-stakes-popover p-2.5 ${popBoxCls} rounded-lg text-xs shadow-2xl text-left font-normal min-w-[270px] z-50 overflow-hidden" style="max-height: none !important; overflow: hidden !important;">
+        <div class="font-bold text-[11px] pb-1.5 mb-1.5 border-b ${popHdrCls} flex items-center justify-between">
           <span>⚡ ACTIVE STREAK: ${stakes.streakLeader || 'None'} ${stakes.streakCount > 0 ? `(${stakes.streakCount} Game${stakes.streakCount === 1 ? '' : 's'})` : ''}</span>
-          <span class="font-mono text-[10px] ${isCrt ? 'text-emerald-400' : 'text-purple-600'}">${stakes.streakClean}</span>
+          <span class="font-mono text-[10px] ${popHdrSubCls}">${stakes.streakClean}</span>
         </div>
         ${stakes.streakGames.length > 0 ? `
           <div class="space-y-1.5 max-h-48 overflow-y-auto no-scrollbar pr-0.5" style="scrollbar-width: none; -ms-overflow-style: none;">
             ${stakes.streakGames.map(g => {
               return `
-              <div class="p-1.5 rounded ${isCrt ? 'bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-800/80 text-emerald-200' : 'bg-pink-50 hover:bg-pink-100 border border-pink-200 text-purple-950'} transition-all flex items-center justify-between gap-2 cursor-pointer group"
+              <div class="p-1.5 rounded ${popRowCls} transition-all flex items-center justify-between gap-2 cursor-pointer group"
                    data-year="${g.year}"
                    data-week="${g.week}"
                    data-win="${(g.winner || '').replace(/"/g, '&quot;')}"
@@ -647,15 +751,15 @@ export function buildWeeklyMatchupsGridHtml({
                    onclick="event.stopPropagation(); window.jumpToMatchup(Number(this.getAttribute('data-year')), Number(this.getAttribute('data-week')), this.getAttribute('data-win'), this.getAttribute('data-lose'))"
                    title="Jump to ${g.year} Week ${g.week} Box Score">
                 <div class="min-w-0">
-                  <div class="font-mono text-[10px] ${isCrt ? 'text-emerald-400' : 'text-pink-600'} font-bold">
+                  <div class="font-mono text-[10px] ${popRowMetaCls} font-bold">
                     ${g.year} Wk ${g.week} ${g.stage && !g.stage.toLowerCase().includes('regular') ? `• ${g.stage}` : ''}
                   </div>
                   <div class="text-[11px] font-bold truncate">
-                    <span class="${isCrt ? 'text-amber-300' : 'text-pink-700'} font-extrabold">${g.winner}</span> ${g.winnerScore.toFixed(2)} - ${g.loserScore.toFixed(2)} ${g.loser}
+                    <span class="${popWinCls} font-extrabold">${g.winner}</span> ${g.winnerScore.toFixed(2)} - ${g.loserScore.toFixed(2)} ${g.loser}
                   </div>
-                  <div class="text-[9px] ${isCrt ? 'text-emerald-400 font-mono' : 'text-purple-600 font-sans'}">Margin: +${g.margin.toFixed(2)} pts</div>
+                  <div class="text-[9px] ${popMarginCls}">Margin: +${g.margin.toFixed(2)} pts</div>
                 </div>
-                <span class="text-[10px] ${isCrt ? 'font-mono' : 'font-sans'} shrink-0 px-1.5 py-0.5 rounded ${isCrt ? 'bg-emerald-800 text-emerald-200 group-hover:bg-amber-400 group-hover:text-black' : 'bg-pink-200 text-pink-800 group-hover:bg-pink-600 group-hover:text-white'} transition-colors font-bold">
+                <span class="text-[10px] shrink-0 px-1.5 py-0.5 rounded ${popBtnCls} transition-colors font-bold">
                   Box ➔
                 </span>
               </div>
@@ -663,7 +767,7 @@ export function buildWeeklyMatchupsGridHtml({
             }).join('')}
           </div>
         ` : `
-          <div class="text-[11px] ${isCrt ? 'text-emerald-400' : 'text-purple-600'} py-1 text-center">
+          <div class="text-[11px] ${popEmptyCls} py-1 text-center">
             No active winning streak between these teams.
           </div>
         `}
@@ -672,16 +776,16 @@ export function buildWeeklyMatchupsGridHtml({
 
     // Popover for Playoffs: shows every historical playoff game
     const playoffPopoverHtml = `
-      <div class="tooltip-content tooltip-content-right tooltip-content-bottom matchup-stakes-popover p-2.5 ${isCrt ? 'bg-[#020b05] text-emerald-100 border-2 border-emerald-500' : 'bg-white text-purple-950 border-2 border-pink-400'} rounded-lg text-xs shadow-2xl text-left font-normal min-w-[270px] z-50 overflow-hidden" style="max-height: none !important; overflow: hidden !important;">
-        <div class="font-bold text-[11px] pb-1.5 mb-1.5 border-b ${isCrt ? 'border-emerald-800 text-amber-300' : 'border-pink-200 text-pink-700'} flex items-center justify-between">
+      <div class="tooltip-content tooltip-content-right tooltip-content-bottom matchup-stakes-popover p-2.5 ${popBoxCls} rounded-lg text-xs shadow-2xl text-left font-normal min-w-[270px] z-50 overflow-hidden" style="max-height: none !important; overflow: hidden !important;">
+        <div class="font-bold text-[11px] pb-1.5 mb-1.5 border-b ${popHdrCls} flex items-center justify-between">
           <span>🏆 POSTSEASON HISTORY (${stakes.playoffGames.length} Game${stakes.playoffGames.length === 1 ? '' : 's'})</span>
-          <span class="font-mono text-[10px] ${isCrt ? 'text-emerald-400' : 'text-purple-600'}">${stakes.playoffRec}</span>
+          <span class="font-mono text-[10px] ${popHdrSubCls}">${stakes.playoffRec}</span>
         </div>
         ${stakes.playoffGames.length > 0 ? `
           <div class="space-y-1.5 max-h-48 overflow-y-auto no-scrollbar pr-0.5" style="scrollbar-width: none; -ms-overflow-style: none;">
             ${stakes.playoffGames.map(g => {
               return `
-              <div class="p-1.5 rounded ${isCrt ? 'bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-800/80 text-emerald-200' : 'bg-pink-50 hover:bg-pink-100 border border-pink-200 text-purple-950'} transition-all flex items-center justify-between gap-2 cursor-pointer group"
+              <div class="p-1.5 rounded ${popRowCls} transition-all flex items-center justify-between gap-2 cursor-pointer group"
                    data-year="${g.year}"
                    data-week="${g.week}"
                    data-win="${(g.winner || '').replace(/"/g, '&quot;')}"
@@ -689,15 +793,15 @@ export function buildWeeklyMatchupsGridHtml({
                    onclick="event.stopPropagation(); window.jumpToMatchup(Number(this.getAttribute('data-year')), Number(this.getAttribute('data-week')), this.getAttribute('data-win'), this.getAttribute('data-lose'))"
                    title="Jump to ${g.year} Week ${g.week} Playoff Box Score">
                 <div class="min-w-0">
-                  <div class="font-mono text-[10px] ${isCrt ? 'text-emerald-400' : 'text-pink-600'} font-bold">
+                  <div class="font-mono text-[10px] ${popRowMetaCls} font-bold">
                     ${g.year} ${formatPlayoffStageTag(g.stage, g.year)} (Wk ${g.week})
                   </div>
                   <div class="text-[11px] font-bold truncate">
-                    <span class="${isCrt ? 'text-amber-300' : 'text-pink-700'} font-extrabold">${g.winner}</span> ${g.winnerScore.toFixed(2)} - ${g.loserScore.toFixed(2)} ${g.loser}
+                    <span class="${popWinCls} font-extrabold">${g.winner}</span> ${g.winnerScore.toFixed(2)} - ${g.loserScore.toFixed(2)} ${g.loser}
                   </div>
-                  <div class="text-[9px] ${isCrt ? 'text-emerald-400 font-mono' : 'text-purple-600 font-sans'}">Margin: +${g.margin.toFixed(2)} pts</div>
+                  <div class="text-[9px] ${popMarginCls}">Margin: +${g.margin.toFixed(2)} pts</div>
                 </div>
-                <span class="text-[10px] ${isCrt ? 'font-mono' : 'font-sans'} shrink-0 px-1.5 py-0.5 rounded ${isCrt ? 'bg-emerald-800 text-emerald-200 group-hover:bg-amber-400 group-hover:text-black' : 'bg-pink-200 text-pink-800 group-hover:bg-pink-600 group-hover:text-white'} transition-colors font-bold">
+                <span class="text-[10px] shrink-0 px-1.5 py-0.5 rounded ${popBtnCls} transition-colors font-bold">
                   Box ➔
                 </span>
               </div>
@@ -705,7 +809,7 @@ export function buildWeeklyMatchupsGridHtml({
             }).join('')}
           </div>
         ` : `
-          <div class="text-[11px] ${isCrt ? 'text-emerald-400' : 'text-purple-600'} py-1 text-center">
+          <div class="text-[11px] ${popEmptyCls} py-1 text-center">
             No previous playoff matchups recorded.
           </div>
         `}
@@ -714,24 +818,24 @@ export function buildWeeklyMatchupsGridHtml({
 
     // Top Stakes Marquee Bar
     const topStakesBarHtml = `
-      <div class="flex items-center justify-between gap-1 mb-2.5 pb-2 border-b ${isCrt ? 'border-emerald-900/80 font-mono' : 'border-pink-200 font-sans'} text-[10px] flex-wrap sm:flex-nowrap">
-        ${isGameOfWeek ? `<span class="px-1.5 py-0.5 rounded ${isCrt ? 'bg-amber-950 text-amber-300 border border-amber-600' : 'bg-amber-100 text-amber-800 border border-amber-300'} font-black text-[9px] tracking-wide animate-pulse shrink-0">🔥 GOTW</span>` : ''}
+      <div class="flex items-center justify-between gap-1 mb-2.5 pb-2 border-b ${stakesBarCls} text-[10px] flex-wrap sm:flex-nowrap">
+        ${isGameOfWeek ? `<span class="px-1.5 py-0.5 rounded ${gotwBadgeCls} font-black text-[9px] tracking-wide shrink-0">🔥 GOTW</span>` : ''}
         <!-- H2H Deeplink Chip -->
         <button type="button"
                 data-o1="${(o1 || '').replace(/"/g, '&quot;')}"
                 data-o2="${(o2 || '').replace(/"/g, '&quot;')}"
                 onclick="event.stopPropagation(); window.jumpToH2H(this.getAttribute('data-o1'), this.getAttribute('data-o2'))"
-                class="px-2 py-1 rounded ${isCrt ? 'bg-emerald-950/70 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/80 hover:border-emerald-500' : 'bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-300'} font-bold transition-all cursor-pointer flex items-center gap-1 shadow-sm shrink-0"
+                class="group px-2 py-1 rounded ${chipBtnCls} font-bold transition-all cursor-pointer flex items-center gap-1 shadow-sm shrink-0"
                 title="Jump to Head-to-Head Hub for ${(o1 || '').replace(/"/g, '&quot;')} vs ${(o2 || '').replace(/"/g, '&quot;')}">
-          <span>⚔️ H2H: <strong class="${isCrt ? 'text-amber-300' : 'text-purple-900'}">${h2hBadgeText}</strong></span>
+          <span>⚔️ H2H: <strong class="${chipValCls}">${h2hBadgeText}</strong></span>
           <span class="text-[9px] opacity-70">➔</span>
         </button>
 
         <!-- Streak Popover Chip -->
         <div class="tooltip-trigger relative inline-flex">
-          <button type="button" class="px-2 py-1 rounded ${isCrt ? 'bg-emerald-950/70 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/80 hover:border-emerald-500' : 'bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-300'} font-bold transition-all cursor-pointer flex items-center gap-1 shadow-sm shrink-0"
+          <button type="button" class="group px-2 py-1 rounded ${chipBtnCls} font-bold transition-all cursor-pointer flex items-center gap-1 shadow-sm shrink-0"
                   title="Inspect active winning streak game details">
-            <span>⚡ STREAK: <strong class="${isCrt ? 'text-amber-300' : 'text-purple-900'}">${streakBadgeText}</strong></span>
+            <span>⚡ STREAK: <strong class="${chipValCls}">${streakBadgeText}</strong></span>
             <span class="text-[9px] opacity-70">▾</span>
           </button>
           ${streakPopoverHtml}
@@ -739,9 +843,9 @@ export function buildWeeklyMatchupsGridHtml({
 
         <!-- Playoffs Popover Chip -->
         <div class="tooltip-trigger relative inline-flex">
-          <button type="button" class="px-2 py-1 rounded ${isCrt ? 'bg-emerald-950/70 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/80 hover:border-emerald-500' : 'bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-300'} font-bold transition-all cursor-pointer flex items-center gap-1 shadow-sm shrink-0"
+          <button type="button" class="group px-2 py-1 rounded ${chipBtnCls} font-bold transition-all cursor-pointer flex items-center gap-1 shadow-sm shrink-0"
                   title="Inspect playoff matchup history">
-            <span>🏆 PLAYOFFS: <strong class="${isCrt ? 'text-amber-300' : 'text-purple-900'}">${playoffBadgeText}</strong></span>
+            <span>🏆 PLAYOFFS: <strong class="${chipValCls}">${playoffBadgeText}</strong></span>
             <span class="text-[9px] opacity-70">▾</span>
           </button>
           ${playoffPopoverHtml}
@@ -756,7 +860,7 @@ export function buildWeeklyMatchupsGridHtml({
       const dOhTeam = lineupMatch.homeTeam?.dOhOccurred ? lineupMatch.homeTeam : lineupMatch.awayTeam;
       if (dOhTeam?.dOhDetails) {
         dOhBadge = `
-          <div class="mt-2 px-2 py-1 ${isCrt ? 'bg-red-950 text-red-400 border border-red-700' : 'bg-red-50 text-red-700 border border-red-300'} rounded text-[10px] font-bold text-center leading-tight">
+          <div class="mt-2 px-2 py-1 ${dOhMatchCls} rounded text-[10px] font-bold text-center leading-tight">
             🤦‍♂️ D'OH! BLUNDER: ${dOhTeam.ownerName} benched ${dOhTeam.dOhDetails.benchPlayer} (+${dOhTeam.dOhDetails.winMargin} pt win missed)
           </div>
         `;
@@ -767,8 +871,8 @@ export function buildWeeklyMatchupsGridHtml({
     let lineupExpanderBtn = '';
     if (isRecap && lineupMatch) {
       lineupExpanderBtn = `
-        <div class="mt-2.5 pt-2 border-t ${isCrt ? 'border-emerald-900/60' : 'border-pink-200'}">
-          <button type="button" onclick="window.toggleMatchupLineupBox('${mId}')" class="w-full py-1 px-2 ${isCrt ? 'bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700' : 'bg-pink-100 hover:bg-pink-200 text-pink-700 border border-pink-300'} font-bold text-[11px] rounded transition-all flex items-center justify-between cursor-pointer">
+        <div class="mt-2.5 pt-2 border-t ${expWrapCls}">
+          <button type="button" onclick="window.toggleMatchupLineupBox('${mId}')" class="w-full py-1 px-2 ${expBtnCls} font-bold text-[11px] rounded transition-all flex items-center justify-between cursor-pointer">
             <span>📋 Box Score &amp; Best Ball</span>
             <span id="matchup-lineup-arrow-${mId}">▼</span>
           </button>
@@ -796,19 +900,41 @@ export function buildWeeklyMatchupsGridHtml({
 
     if (writeupText) {
       commentaryHtml = `
-        <div class="mt-2 p-2.5 ${isCrt ? 'bg-black/90 border border-emerald-800/80 text-emerald-300' : 'bg-purple-50 border border-pink-200 text-purple-900'} rounded text-[11px] leading-relaxed">
-          <span class="text-[9px] uppercase font-bold ${isCrt ? 'text-emerald-500 font-mono' : 'text-pink-600 font-fredoka'} block mb-1">&gt; ${isRecap ? (isPlaceholder ? 'RECAP_PENDING' : 'RECAP_NOTES') : 'MATCHUP_PREVIEW'}:</span>
+        <div class="mt-2 p-2.5 ${commBoxCls} rounded text-[11px] leading-relaxed">
+          <span class="text-[9px] uppercase font-bold ${commTagCls} block mb-1">${isFtlm ? '' : '&gt; '}${isRecap ? (isPlaceholder ? 'RECAP_PENDING' : 'RECAP_NOTES') : 'MATCHUP_PREVIEW'}:</span>
           <div class="text-[11px] leading-relaxed ${isPlaceholder ? 'italic opacity-70' : ''}">${writeupText}</div>
         </div>
       `;
     }
 
     const baseBorder = isGameOfWeek
-      ? (isCrt ? 'border-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.25)]' : 'border-amber-400 shadow-lg')
-      : (isCrt ? 'border-emerald-800 hover:border-emerald-500' : 'border-pink-200 hover:border-pink-400 shadow-md');
-    const cardBg = isCrt ? `bg-black/80 ${baseBorder}` : `bg-white ${baseBorder}`;
-    const rowT1Bg = isRecap && isWinner1 ? (isCrt ? 'bg-emerald-950/60 border-l-2 border-emerald-400' : 'bg-pink-50/80 border-l-2 border-pink-500') : '';
-    const rowT2Bg = isRecap && isWinner2 ? (isCrt ? 'bg-emerald-950/60 border-l-2 border-emerald-400' : 'bg-pink-50/80 border-l-2 border-pink-500') : '';
+      ? pickTheme(theme, {
+          crt: 'border-amber-500 shadow-[0_0_12px_rgba(245,158,11,0.25)]',
+          pride: 'border-amber-400 shadow-lg',
+          ftlm: 'border-2 border-ftlm-brassRule shadow-md'
+        })
+      : pickTheme(theme, {
+          crt: 'border-emerald-800 hover:border-emerald-500',
+          pride: 'border-pink-200 hover:border-pink-400 shadow-md',
+          ftlm: 'border-ftlm-rule hover:border-ftlm-green shadow-sm'
+        });
+    const cardBg = isCrt
+      ? `bg-black/80 ${baseBorder}`
+      : (isFtlm ? `${isGameOfWeek ? 'bg-ftlm-brassTint/30' : 'bg-ftlm-cotton'} ${baseBorder}` : `bg-white ${baseBorder}`);
+    const rowT1Bg = isRecap && isWinner1
+      ? pickTheme(theme, {
+          crt: 'bg-emerald-950/60 border-l-2 border-emerald-400',
+          pride: 'bg-pink-50/80 border-l-2 border-pink-500',
+          ftlm: 'bg-ftlm-greenTint border-l-2 border-ftlm-green'
+        })
+      : '';
+    const rowT2Bg = isRecap && isWinner2
+      ? pickTheme(theme, {
+          crt: 'bg-emerald-950/60 border-l-2 border-emerald-400',
+          pride: 'bg-pink-50/80 border-l-2 border-pink-500',
+          ftlm: 'bg-ftlm-greenTint border-l-2 border-ftlm-green'
+        })
+      : '';
 
     const cardContent = `
       <div id="matchup-card-${mId}" data-season="${season}" data-week="${week}" data-owner1="${o1}" data-owner2="${o2}" data-matchup-key="${season}-w${week}-${[o1, o2].sort().join('-')}" class="matchup-card-container crt-box rounded-xl p-3 border ${cardBg} flex flex-col justify-between transition-all overflow-visible relative">
@@ -820,15 +946,15 @@ export function buildWeeklyMatchupsGridHtml({
           <div class="p-2 rounded mb-1.5 flex items-center justify-between gap-2 ${rowT1Bg}">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${isCrt ? 'bg-emerald-950 text-amber-400 border border-emerald-800' : 'bg-pink-100 text-pink-700 border border-pink-300'}">#${info1.rank}</span>
-                <span class="font-bold text-xs truncate ${isCrt ? 'text-emerald-300' : 'text-purple-950'}" title="${t1}">${t1}</span>
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${rankBadgeCls}">#${info1.rank}</span>
+                <span class="font-bold text-xs truncate ${teamNameCls}" title="${t1}">${t1}</span>
               </div>
-              <span class="text-[10px] ${isCrt ? 'text-emerald-600' : 'text-purple-700'} block">[${o1}] • ${info1.rec}</span>
+              <span class="text-[10px] ${ownerSubCls} block">[${o1}] • ${info1.rec}</span>
             </div>
             ${isRecap ? `
               <div class="text-right shrink-0">
-                <span class="text-base font-black font-mono ${isWinner1 ? (isCrt ? 'text-emerald-300 crt-glow' : 'text-pink-700') : (isCrt ? 'text-emerald-700' : 'text-purple-700')}">${s1.toFixed(2)}</span>
-                ${lHome ? `<span class="text-[9px] ${isCrt ? 'text-emerald-500 font-mono' : 'text-purple-700 font-sans'} block">Opt ${lHome.optimalScore?.toFixed(1)} (${lHome.coachingEfficiency}%)</span>` : ''}
+                <span class="text-base font-black font-mono ${isWinner1 ? winScoreCls : loseScoreCls}">${s1.toFixed(2)}</span>
+                ${lHome ? `<span class="text-[9px] ${optSubCls} block">Opt ${lHome.optimalScore?.toFixed(1)} (${lHome.coachingEfficiency}%)</span>` : ''}
               </div>
             ` : ''}
           </div>
@@ -837,15 +963,15 @@ export function buildWeeklyMatchupsGridHtml({
           <div class="p-2 rounded mb-1.5 flex items-center justify-between gap-2 ${rowT2Bg}">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${isCrt ? 'bg-emerald-950 text-amber-400 border border-emerald-800' : 'bg-pink-100 text-pink-700 border border-pink-300'}">#${info2.rank}</span>
-                <span class="font-bold text-xs truncate ${isCrt ? 'text-emerald-300' : 'text-purple-950'}" title="${t2}">${t2}</span>
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${rankBadgeCls}">#${info2.rank}</span>
+                <span class="font-bold text-xs truncate ${teamNameCls}" title="${t2}">${t2}</span>
               </div>
-              <span class="text-[10px] ${isCrt ? 'text-emerald-600' : 'text-purple-700'} block">[${o2}] • ${info2.rec}</span>
+              <span class="text-[10px] ${ownerSubCls} block">[${o2}] • ${info2.rec}</span>
             </div>
             ${isRecap ? `
               <div class="text-right shrink-0">
-                <span class="text-base font-black font-mono ${isWinner2 ? (isCrt ? 'text-emerald-300 crt-glow' : 'text-pink-700') : (isCrt ? 'text-emerald-700' : 'text-purple-700')}">${s2.toFixed(2)}</span>
-                ${lAway ? `<span class="text-[9px] ${isCrt ? 'text-emerald-500 font-mono' : 'text-purple-700 font-sans'} block">Opt ${lAway.optimalScore?.toFixed(1)} (${lAway.coachingEfficiency}%)</span>` : ''}
+                <span class="text-base font-black font-mono ${isWinner2 ? winScoreCls : loseScoreCls}">${s2.toFixed(2)}</span>
+                ${lAway ? `<span class="text-[9px] ${optSubCls} block">Opt ${lAway.optimalScore?.toFixed(1)} (${lAway.coachingEfficiency}%)</span>` : ''}
               </div>
             ` : ''}
           </div>
@@ -853,7 +979,7 @@ export function buildWeeklyMatchupsGridHtml({
           <!-- Outcome Pill -->
           ${isRecap ? `
             <div class="text-center my-1.5">
-              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${isCrt ? 'bg-emerald-950 text-emerald-300 border-emerald-700' : 'bg-pink-50 text-pink-700 border-pink-300'}">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${outcomePillCls}">
                 🏆 ${isWinner1 ? o1 : (isWinner2 ? o2 : 'Tie')} (+${margin.toFixed(2)} pts)
               </span>
             </div>
@@ -868,12 +994,12 @@ export function buildWeeklyMatchupsGridHtml({
     `;
 
     const fullWidthDrawer = (isRecap && lineupMatch) ? `
-      <div id="matchup-lineup-content-${mId}" class="col-span-full hidden my-3 p-4 crt-box rounded-2xl border ${isCrt ? 'bg-black/95 border-emerald-500 text-emerald-300' : 'bg-white border-2 border-pink-300 shadow-2xl text-purple-950'} transition-all">
-        <div class="flex justify-between items-center pb-2 mb-3 border-b ${isCrt ? 'border-emerald-800 font-mono' : 'border-pink-200 font-fredoka'}">
+      <div id="matchup-lineup-content-${mId}" class="col-span-full hidden my-3 p-4 crt-box rounded-2xl border ${drawerWrapCls} transition-all">
+        <div class="flex justify-between items-center pb-2 mb-3 border-b ${drawerHdrCls}">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-black ${isCrt ? 'text-emerald-300 crt-glow' : 'text-pink-700'}">📋 WEEK ${week} FULL BOX SCORE &amp; ROSTERS: ${t1} vs ${t2}</span>
+            <span class="text-sm font-black ${drawerTitleCls}">📋 WEEK ${week} FULL BOX SCORE &amp; ROSTERS: ${t1} vs ${t2}</span>
           </div>
-          <button type="button" onclick="window.toggleMatchupLineupBox('${mId}')" class="px-3 py-1 ${isCrt ? 'bg-emerald-950 text-emerald-300 border border-emerald-700 hover:bg-emerald-900' : 'bg-pink-100 text-pink-700 border border-pink-300 hover:bg-pink-200'} font-bold text-xs rounded-full transition-all cursor-pointer">
+          <button type="button" onclick="window.toggleMatchupLineupBox('${mId}')" class="px-3 py-1 ${drawerCloseCls} font-bold text-xs rounded-full transition-all cursor-pointer">
             ✕ Close Box Score
           </button>
         </div>
@@ -903,23 +1029,72 @@ export function buildManagerSeasonGameLogHtml({
   lineups = [],
   theme = CRT_THEME
 }) {
-  const isCrt = theme.name === 'crt';
+  const mode = resolveThemeMode(theme);
+  const isCrt = mode === 'crt';
+  const isFtlm = mode === 'ftlm';
+  const isPride = mode === 'pride';
 
   const mgrGames = (matchups || [])
     .filter(m => String(m.seasonYear) === String(season) && (m.homeOwner === owner || m.awayOwner === owner))
     .sort((a, b) => (Number(a.weekNumber) || 0) - (Number(b.weekNumber) || 0));
 
   if (mgrGames.length === 0) {
+    const emptyWrap = pickTheme(theme, { crt: 'border-emerald-800 bg-emerald-950/20', pride: 'border-pink-300 bg-pink-50/50', ftlm: 'border-ftlm-rule bg-ftlm-sheet' });
+    const emptyTit = pickTheme(theme, { crt: 'text-amber-400 font-mono font-black', pride: 'text-pink-600 font-fredoka font-bold', ftlm: 'text-ftlm-green font-mono font-black' });
     return `
-      <div class="crt-box rounded p-8 text-center border ${isCrt ? 'border-emerald-800 bg-emerald-950/20' : 'border-pink-300 bg-pink-50/50'}">
-        <div class="${isCrt ? 'text-amber-400 font-mono font-black' : 'text-pink-600 font-fredoka font-bold'} text-base mb-2">
-          &gt; NO GAMES RECORDED FOR ${owner} IN ${season}
+      <div class="crt-box rounded p-8 text-center border ${emptyWrap}">
+        <div class="${emptyTit} text-base mb-2">
+          ${isFtlm ? '' : '&gt; '}NO GAMES RECORDED FOR ${owner} IN ${season}
         </div>
       </div>
     `;
   }
 
   let totalWins = 0, totalLosses = 0, totalPF = 0, totalPA = 0, totalOpt = 0, totalDOhs = 0;
+
+  const gameDOhCls = pickTheme(theme, { crt: 'bg-red-950 text-red-400 border border-red-700', pride: 'bg-red-50 text-red-700 border border-red-300', ftlm: 'bg-ftlm-crimsonTint text-ftlm-crimson border border-ftlm-crimsonRule' });
+  const gameExpBorder = pickTheme(theme, { crt: 'border-emerald-900/60', pride: 'border-pink-200', ftlm: 'border-ftlm-rowRule' });
+  const gameExpBtn = pickTheme(theme, { crt: 'bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700', pride: 'bg-pink-100 hover:bg-pink-200 text-pink-700 border border-pink-300', ftlm: 'bg-ftlm-greenTint hover:bg-ftlm-green hover:text-ftlm-sheet text-ftlm-green border border-ftlm-greenRule' });
+  const winBadgeHtml = pickTheme(theme, {
+    crt: '<span class="px-2 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-500 font-extrabold text-[10px] rounded">WIN</span>',
+    pride: '<span class="px-2 py-0.5 bg-pink-100 text-pink-700 border border-pink-300 font-extrabold text-[10px] rounded">WIN</span>',
+    ftlm: '<span class="px-2 py-0.5 bg-ftlm-greenTint text-ftlm-green border border-ftlm-greenRule font-extrabold text-[10px] rounded">WIN</span>'
+  });
+  const lossBadgeHtml = pickTheme(theme, {
+    crt: '<span class="px-2 py-0.5 bg-red-950 text-red-400 border border-red-700 font-extrabold text-[10px] rounded">LOSS</span>',
+    pride: '<span class="px-2 py-0.5 bg-purple-100 text-purple-700 border border-purple-300 font-extrabold text-[10px] rounded">LOSS</span>',
+    ftlm: '<span class="px-2 py-0.5 bg-ftlm-crimsonTint text-ftlm-crimson border border-ftlm-crimsonRule font-extrabold text-[10px] rounded">LOSS</span>'
+  });
+  const logCardCls = pickTheme(theme, {
+    crt: 'bg-black/80 border-emerald-900 hover:border-emerald-600',
+    pride: 'bg-white border-pink-200 hover:border-pink-400 shadow-md',
+    ftlm: 'bg-ftlm-cotton border-ftlm-rule hover:border-ftlm-green shadow-sm'
+  });
+  const logHdrCls = pickTheme(theme, { crt: 'border-emerald-900/80 font-mono text-xs', pride: 'border-pink-200 font-fredoka text-xs', ftlm: 'border-ftlm-rowRule font-mono text-xs' });
+  const logStageCls = pickTheme(theme, { crt: 'text-amber-400', pride: 'text-pink-700', ftlm: 'text-ftlm-brass' });
+  const logWinScoreCls = pickTheme(theme, { crt: 'text-emerald-300 crt-glow', pride: 'text-pink-700', ftlm: 'text-ftlm-green' });
+  const logLoseScoreCls = pickTheme(theme, { crt: 'text-emerald-600', pride: 'text-purple-700', ftlm: 'text-ftlm-muted' });
+  const logWinNumCls = pickTheme(theme, { crt: 'text-emerald-300', pride: 'text-pink-700', ftlm: 'text-ftlm-green' });
+  const logLoseNumCls = pickTheme(theme, { crt: 'text-emerald-600', pride: 'text-purple-700', ftlm: 'text-ftlm-muted' });
+  const logOppCls = pickTheme(theme, { crt: 'text-emerald-500', pride: 'text-purple-700', ftlm: 'text-ftlm-slate' });
+  const logMarginCls = pickTheme(theme, { crt: 'text-emerald-600', pride: 'text-pink-600', ftlm: 'text-ftlm-muted' });
+  const logEffBoxCls = pickTheme(theme, {
+    crt: 'bg-emerald-950/40 border border-emerald-900 text-emerald-300 font-mono',
+    pride: 'bg-pink-50 border border-pink-200 text-purple-900',
+    ftlm: 'bg-ftlm-sheet border border-ftlm-rule text-ftlm-ink font-mono'
+  });
+  const logDrawerCls = pickTheme(theme, {
+    crt: 'bg-black/95 border-emerald-500 text-emerald-300',
+    pride: 'bg-white border-2 border-pink-300 shadow-2xl text-purple-950',
+    ftlm: 'bg-ftlm-cotton border-2 border-ftlm-green shadow-lg text-ftlm-ink'
+  });
+  const logDrawerHdrCls = pickTheme(theme, { crt: 'border-emerald-800 font-mono', pride: 'border-pink-200 font-fredoka', ftlm: 'border-ftlm-rule font-mono' });
+  const logDrawerTitleCls = pickTheme(theme, { crt: 'text-emerald-300 crt-glow', pride: 'text-pink-700', ftlm: 'text-ftlm-green' });
+  const logDrawerBtnCls = pickTheme(theme, {
+    crt: 'bg-emerald-950 text-emerald-300 border border-emerald-700 hover:bg-emerald-900',
+    pride: 'bg-pink-100 text-pink-700 border border-pink-300 hover:bg-pink-200',
+    ftlm: 'bg-ftlm-greenTint text-ftlm-green border border-ftlm-greenRule hover:bg-ftlm-green hover:text-ftlm-sheet'
+  });
 
   const gameCards = mgrGames.map((m, idx) => {
     const wk = Number(m.weekNumber);
@@ -962,7 +1137,7 @@ export function buildManagerSeasonGameLogHtml({
     let dOhBadge = '';
     if (myLineup?.dOhOccurred && myLineup.dOhDetails) {
       dOhBadge = `
-        <div class="mt-2 px-2 py-1 ${isCrt ? 'bg-red-950 text-red-400 border border-red-700' : 'bg-red-50 text-red-700 border border-red-300'} rounded text-[10px] font-bold text-center leading-tight">
+        <div class="mt-2 px-2 py-1 ${gameDOhCls} rounded text-[10px] font-bold text-center leading-tight">
           🤦‍♂️ D'OH! Benched ${myLineup.dOhDetails.benchPlayer} (+${myLineup.dOhDetails.winMargin} pt win missed)
         </div>
       `;
@@ -971,8 +1146,8 @@ export function buildManagerSeasonGameLogHtml({
     let lineupExpanderBtn = '';
     if (lineupMatch) {
       lineupExpanderBtn = `
-        <div class="mt-2.5 pt-2 border-t ${isCrt ? 'border-emerald-900/60' : 'border-pink-200'}">
-          <button type="button" onclick="window.toggleMatchupLineupBox('${mId}')" class="w-full py-1 px-2 ${isCrt ? 'bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700' : 'bg-pink-100 hover:bg-pink-200 text-pink-700 border border-pink-300'} font-bold text-[11px] rounded transition-all flex items-center justify-between cursor-pointer">
+        <div class="mt-2.5 pt-2 border-t ${gameExpBorder}">
+          <button type="button" onclick="window.toggleMatchupLineupBox('${mId}')" class="w-full py-1 px-2 ${gameExpBtn} font-bold text-[11px] rounded transition-all flex items-center justify-between cursor-pointer">
             <span>📋 Box Score &amp; Starters</span>
             <span id="matchup-lineup-arrow-${mId}">▼</span>
           </button>
@@ -982,38 +1157,35 @@ export function buildManagerSeasonGameLogHtml({
 
     const isPlayoff = m.isPlayoff || wk >= 15;
     const stageTag = isPlayoff ? formatPlayoffStageTag(m.stage, season) : `Week ${wk}`;
-
-    const outcomeBadge = isWin
-      ? (isCrt ? '<span class="px-2 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-500 font-extrabold text-[10px] rounded">WIN</span>' : '<span class="px-2 py-0.5 bg-pink-100 text-pink-700 border border-pink-300 font-extrabold text-[10px] rounded">WIN</span>')
-      : (isCrt ? '<span class="px-2 py-0.5 bg-red-950 text-red-400 border border-red-700 font-extrabold text-[10px] rounded">LOSS</span>' : '<span class="px-2 py-0.5 bg-purple-100 text-purple-700 border border-purple-300 font-extrabold text-[10px] rounded">LOSS</span>');
+    const outcomeBadge = isWin ? winBadgeHtml : lossBadgeHtml;
 
     const cardContent = `
-      <div id="matchup-card-${mId}" data-season="${season}" data-week="${wk}" data-owner1="${owner}" data-owner2="${oppOwner}" data-matchup-key="${season}-w${wk}-${[owner, oppOwner].sort().join('-')}" class="matchup-card-container crt-box rounded-xl p-3 border ${isCrt ? 'bg-black/80 border-emerald-900 hover:border-emerald-600' : 'bg-white border-pink-200 hover:border-pink-400 shadow-md'} flex flex-col justify-between transition-all overflow-visible relative">
+      <div id="matchup-card-${mId}" data-season="${season}" data-week="${wk}" data-owner1="${owner}" data-owner2="${oppOwner}" data-matchup-key="${season}-w${wk}-${[owner, oppOwner].sort().join('-')}" class="matchup-card-container crt-box rounded-xl p-3 border ${logCardCls} flex flex-col justify-between transition-all overflow-visible relative">
         <div>
           <!-- Card Header -->
-          <div class="flex items-center justify-between pb-1.5 mb-2 border-b ${isCrt ? 'border-emerald-900/80 font-mono text-xs' : 'border-pink-200 font-fredoka text-xs'}">
-            <span class="font-bold ${isCrt ? 'text-amber-400' : 'text-pink-700'}">${stageTag}</span>
+          <div class="flex items-center justify-between pb-1.5 mb-2 border-b ${logHdrCls}">
+            <span class="font-bold ${logStageCls}">${stageTag}</span>
             ${outcomeBadge}
           </div>
 
           <!-- Opponent & Score details -->
-          <div class="text-xs ${isCrt ? 'font-mono' : 'font-sans'} mb-2">
+          <div class="text-xs ${isPride ? 'font-sans' : 'font-mono'} mb-2">
             <div class="flex items-center justify-between font-bold mb-1">
-              <span class="${isWin ? (isCrt ? 'text-emerald-300 crt-glow' : 'text-pink-700') : (isCrt ? 'text-emerald-600' : 'text-purple-700')}">${teamName}:</span>
-              <span class="font-black text-sm ${isWin ? (isCrt ? 'text-emerald-300' : 'text-pink-700') : (isCrt ? 'text-emerald-600' : 'text-purple-700')}">${myScore.toFixed(2)}</span>
+              <span class="${isWin ? logWinScoreCls : logLoseScoreCls}">${teamName}:</span>
+              <span class="font-black text-sm ${isWin ? logWinNumCls : logLoseNumCls}">${myScore.toFixed(2)}</span>
             </div>
-            <div class="flex items-center justify-between text-[11px] ${isCrt ? 'text-emerald-500' : 'text-purple-700'}">
+            <div class="flex items-center justify-between text-[11px] ${logOppCls}">
               <span>vs ${oppTeam} [${oppOwner}]:</span>
               <span class="font-mono">${oppScore.toFixed(2)}</span>
             </div>
-            <div class="text-[10px] text-right mt-1 ${isCrt ? 'text-emerald-600' : 'text-pink-600'}">
+            <div class="text-[10px] text-right mt-1 ${logMarginCls}">
               Margin: <strong>${isWin ? '+' : '-'}${margin.toFixed(2)} pts</strong>
             </div>
           </div>
 
           <!-- Coaching Efficiency & Optimal -->
           ${myLineup ? `
-            <div class="p-1.5 rounded ${isCrt ? 'bg-emerald-950/40 border border-emerald-900 text-emerald-300 font-mono' : 'bg-pink-50 border border-pink-200 text-purple-900'} text-[10px] flex items-center justify-between">
+            <div class="p-1.5 rounded ${logEffBoxCls} text-[10px] flex items-center justify-between">
               <span>🧠 Coaching Eff: <strong>${myLineup.coachingEfficiency}%</strong></span>
               <span>Opt: <strong>${myLineup.optimalScore?.toFixed(1)}</strong></span>
             </div>
@@ -1027,12 +1199,12 @@ export function buildManagerSeasonGameLogHtml({
     `;
 
     const fullWidthDrawer = lineupMatch ? `
-      <div id="matchup-lineup-content-${mId}" class="col-span-full hidden my-3 p-4 crt-box rounded-2xl border ${isCrt ? 'bg-black/95 border-emerald-500 text-emerald-300' : 'bg-white border-2 border-pink-300 shadow-2xl text-purple-950'} transition-all">
-        <div class="flex justify-between items-center pb-2 mb-3 border-b ${isCrt ? 'border-emerald-800 font-mono' : 'border-pink-200 font-fredoka'}">
+      <div id="matchup-lineup-content-${mId}" class="col-span-full hidden my-3 p-4 crt-box rounded-2xl border ${logDrawerCls} transition-all">
+        <div class="flex justify-between items-center pb-2 mb-3 border-b ${logDrawerHdrCls}">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-black ${isCrt ? 'text-emerald-300 crt-glow' : 'text-pink-700'}">📋 WEEK ${wk} FULL BOX SCORE &amp; ROSTERS: ${teamName} vs ${oppTeam}</span>
+            <span class="text-sm font-black ${logDrawerTitleCls}">📋 WEEK ${wk} FULL BOX SCORE &amp; ROSTERS: ${teamName} vs ${oppTeam}</span>
           </div>
-          <button type="button" onclick="window.toggleMatchupLineupBox('${mId}')" class="px-3 py-1 ${isCrt ? 'bg-emerald-950 text-emerald-300 border border-emerald-700 hover:bg-emerald-900' : 'bg-pink-100 text-pink-700 border border-pink-300 hover:bg-pink-200'} font-bold text-xs rounded-full transition-all cursor-pointer">
+          <button type="button" onclick="window.toggleMatchupLineupBox('${mId}')" class="px-3 py-1 ${logDrawerBtnCls} font-bold text-xs rounded-full transition-all cursor-pointer">
             ✕ Close Box Score
           </button>
         </div>
@@ -1046,31 +1218,42 @@ export function buildManagerSeasonGameLogHtml({
   const winPct = (totalWins + totalLosses > 0) ? Math.round((totalWins / (totalWins + totalLosses)) * 1000) / 10 : 0;
   const avgEff = (totalOpt > 0) ? ((totalPF / totalOpt) * 100).toFixed(1) : '-';
 
+  const mgrBanCls = pickTheme(theme, {
+    crt: 'bg-emerald-950/50 border-emerald-600 text-emerald-300 font-mono',
+    pride: 'bg-gradient-to-r from-pink-100 via-purple-50 to-pink-50 border-2 border-pink-300 text-purple-950 font-sans shadow-md',
+    ftlm: 'bg-ftlm-sheet border border-ftlm-rule text-ftlm-ink font-mono'
+  });
+  const mgrTagCls = pickTheme(theme, { crt: 'text-emerald-500', pride: 'text-pink-600', ftlm: 'text-ftlm-brass' });
+  const mgrTitleCls = pickTheme(theme, { crt: 'text-emerald-300 crt-glow', pride: 'text-pink-700 font-fredoka', ftlm: 'text-ftlm-ink font-editorial' });
+  const kpiBoxCls = pickTheme(theme, { crt: 'bg-black border-emerald-700', pride: 'bg-white border-pink-300 shadow-sm', ftlm: 'bg-ftlm-cotton border-ftlm-rule shadow-sm' });
+  const kpiLblCls = pickTheme(theme, { crt: 'text-emerald-500', pride: 'text-purple-700', ftlm: 'text-ftlm-muted' });
+  const kpiValCls = pickTheme(theme, { crt: 'text-emerald-300', pride: 'text-pink-700', ftlm: 'text-ftlm-green' });
+
   return `
     <div class="space-y-4">
       <!-- Manager Summary Banner -->
-      <div class="crt-box rounded-2xl p-4 border ${isCrt ? 'bg-emerald-950/50 border-emerald-600 text-emerald-300 font-mono' : 'bg-gradient-to-r from-pink-100 via-purple-50 to-pink-50 border-2 border-pink-300 text-purple-950 font-sans shadow-md'}">
+      <div class="crt-box rounded-2xl p-4 border ${mgrBanCls}">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <span class="text-[10px] uppercase font-bold tracking-wider ${isCrt ? 'text-emerald-500' : 'text-pink-600'} block">&gt;_ MANAGER_SEASON_SCHEDULE_LOG</span>
-            <h3 class="text-xl font-black ${isCrt ? 'text-emerald-300 crt-glow' : 'text-pink-700 font-fredoka'}">${owner} — ${season} Season Game Log</h3>
+            <span class="text-[10px] uppercase font-bold tracking-wider ${mgrTagCls} block">${isCrt ? '&gt;_ MANAGER_SEASON_SCHEDULE_LOG' : 'MANAGER SEASON SCHEDULE LOG'}</span>
+            <h3 class="text-xl font-black ${mgrTitleCls}">${owner} — ${season} Season Game Log</h3>
           </div>
           <div class="flex items-center gap-3 flex-wrap text-center text-xs">
-            <div class="px-3 py-1.5 rounded border ${isCrt ? 'bg-black border-emerald-700' : 'bg-white border-pink-300 shadow-sm'}">
-              <span class="text-[10px] uppercase font-bold ${isCrt ? 'text-emerald-500' : 'text-purple-700'} block">RECORD</span>
-              <span class="font-extrabold ${isCrt ? 'text-emerald-300' : 'text-pink-700'}">${totalWins}-${totalLosses} (${winPct}%)</span>
+            <div class="px-3 py-1.5 rounded border ${kpiBoxCls}">
+              <span class="text-[10px] uppercase font-bold ${kpiLblCls} block">RECORD</span>
+              <span class="font-extrabold ${kpiValCls}">${totalWins}-${totalLosses} (${winPct}%)</span>
             </div>
-            <div class="px-3 py-1.5 rounded border ${isCrt ? 'bg-black border-emerald-700' : 'bg-white border-pink-300 shadow-sm'}">
-              <span class="text-[10px] uppercase font-bold ${isCrt ? 'text-emerald-500' : 'text-purple-700'} block">TOTAL PF</span>
-              <span class="font-extrabold ${isCrt ? 'text-emerald-300' : 'text-pink-700'}">${totalPF.toFixed(1)}</span>
+            <div class="px-3 py-1.5 rounded border ${kpiBoxCls}">
+              <span class="text-[10px] uppercase font-bold ${kpiLblCls} block">TOTAL PF</span>
+              <span class="font-extrabold ${kpiValCls}">${totalPF.toFixed(1)}</span>
             </div>
-            <div class="px-3 py-1.5 rounded border ${isCrt ? 'bg-black border-emerald-700' : 'bg-white border-pink-300 shadow-sm'}">
-              <span class="text-[10px] uppercase font-bold ${isCrt ? 'text-emerald-500' : 'text-purple-700'} block">COACHING EFF</span>
-              <span class="font-extrabold ${isCrt ? 'text-emerald-300' : 'text-pink-700'}">${avgEff}${avgEff !== '-' ? '%' : ''}</span>
+            <div class="px-3 py-1.5 rounded border ${kpiBoxCls}">
+              <span class="text-[10px] uppercase font-bold ${kpiLblCls} block">COACHING EFF</span>
+              <span class="font-extrabold ${kpiValCls}">${avgEff}${avgEff !== '-' ? '%' : ''}</span>
             </div>
-            <div class="px-3 py-1.5 rounded border ${isCrt ? 'bg-black border-emerald-700' : 'bg-white border-pink-300 shadow-sm'}">
-              <span class="text-[10px] uppercase font-bold text-red-500 block">D'OHS</span>
-              <span class="font-extrabold text-red-400">🤦‍♂️ ${totalDOhs}</span>
+            <div class="px-3 py-1.5 rounded border ${kpiBoxCls}">
+              <span class="text-[10px] uppercase font-bold ${isFtlm ? 'text-ftlm-crimson' : 'text-red-500'} block">D'OHS</span>
+              <span class="font-extrabold ${isFtlm ? 'text-ftlm-crimson' : 'text-red-400'}">🤦‍♂️ ${totalDOhs}</span>
             </div>
           </div>
         </div>

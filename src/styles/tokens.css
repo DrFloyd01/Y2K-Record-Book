@@ -1,7 +1,8 @@
 /* ==========================================================================
-   Shared Design Tokens & Layout Primitives (Y2K CRT & Pride Guys)
-   Semantic custom properties + shared container, scrollbar, H2H matrix,
-   and tooltip hover-bridge layout rules consumed by crt.css and pride.css.
+   Shared Multi-League Design Tokens & Layout Primitives
+   Powers Y2K (crt), Pride Guys (pride), and For the Love of Money (ftlm)
+   with semantic CSS custom properties + shared container, scrollbar,
+   H2H matrix, and tooltip hover-bridge layout rules.
    ========================================================================== */
 
 :root,
@@ -53,6 +54,31 @@
   --border-gold: #fbbf24;
 
   --shadow-tooltip: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 0 15px rgba(236, 72, 153, 0.2);
+}
+
+[data-theme="ftlm"] {
+  --bg-page: #f3ede0;
+  --bg-surface: #faf6ec;
+  --bg-elevated: #fffdf8;
+  --bg-header: #e8e0cd;
+  --bg-hover: #eee6d4;
+  --bg-accent-tint: #e8f1eb;
+  --bg-gold-tint: #f7efd9;
+  --bg-danger-tint: #faeceb;
+
+  --ink-primary: #191d19;
+  --ink-secondary: #3c463d;
+  --ink-muted: #626b61;
+  --ink-accent: #16422c;
+  --ink-gold: #855a16;
+  --ink-danger: #9b2626;
+
+  --border-subtle: #cfc5ae;
+  --border-row: #e2d9c5;
+  --border-strong: #9ec0ab;
+  --border-gold: #bfa054;
+
+  --shadow-tooltip: 0 10px 24px -5px rgba(25, 29, 25, 0.14), 0 0 0 1px rgba(22, 66, 44, 0.12);
 }
 
 html {

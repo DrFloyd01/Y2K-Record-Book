@@ -5,7 +5,7 @@
  */
 
 import { getStatCardLeaderboard, RECORD_CATEGORY_METADATA } from '../analytics/statRecords.js';
-import { CRT_THEME } from '../theme/theme.js';
+import { CRT_THEME, pickTheme, resolveThemeMode } from '../theme/theme.js';
 import { escapeHtml } from '../core/sanitizer.js';
 
 export const RECORD_KEYS = [
@@ -23,7 +23,7 @@ export const RECORD_KEYS = [
  * Builds the horizontal category switcher pills
  */
 export function buildRecordsCategoryPillsHtml({ selectedCategory = 'all', season = 'allTime', theme = CRT_THEME }) {
-  const isCrt = theme.name !== 'pride';
+  const mode = resolveThemeMode(theme);
   const isPlayoffs = season === 'playoffs';
 
   const pills = [
@@ -40,16 +40,17 @@ export function buildRecordsCategoryPillsHtml({ selectedCategory = 'all', season
 
   const buttonsHtml = pills.map(p => {
     const isActive = selectedCategory === p.key;
-    let activeClass = '';
-    if (isActive) {
-      activeClass = isCrt
-        ? 'bg-emerald-500 text-black border-emerald-400 font-black shadow-md'
-        : 'bg-pink-500 text-white border-pink-600 font-black shadow-md';
-    } else {
-      activeClass = isCrt
-        ? 'bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/80 font-bold'
-        : 'bg-white hover:bg-pink-50 text-purple-900 border border-pink-200 font-bold';
-    }
+    const activeClass = isActive
+      ? pickTheme(theme, {
+          crt: 'bg-emerald-500 text-black border-emerald-400 font-black shadow-md',
+          pride: 'bg-pink-500 text-white border-pink-600 font-black shadow-md',
+          ftlm: 'bg-ftlm-green text-ftlm-sheet border-ftlm-green font-black shadow-sm'
+        })
+      : pickTheme(theme, {
+          crt: 'bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-400 border border-emerald-800/80 font-bold',
+          pride: 'bg-white hover:bg-pink-50 text-purple-900 border border-pink-200 font-bold',
+          ftlm: 'bg-ftlm-cotton hover:bg-ftlm-greenTint text-ftlm-slate hover:text-ftlm-green border border-ftlm-rule font-bold'
+        });
 
     return `
       <button
@@ -64,8 +65,9 @@ export function buildRecordsCategoryPillsHtml({ selectedCategory = 'all', season
     `;
   }).join('');
 
+  const dividerCls = mode === 'pride' ? 'border-pink-200' : (mode === 'ftlm' ? 'border-ftlm-rule' : 'border-emerald-800/60');
   return `
-    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pb-2 border-b ${isCrt ? 'border-emerald-800/60' : 'border-pink-200'}">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pb-2 border-b ${dividerCls}">
       ${buttonsHtml}
     </div>
   `;
@@ -76,7 +78,7 @@ export function buildRecordsCategoryPillsHtml({ selectedCategory = 'all', season
  */
 export function buildPodiumCardHtml({ rank, item, theme = CRT_THEME }) {
   if (!item) return '';
-  const isCrt = theme.name !== 'pride';
+  const mode = resolveThemeMode(theme);
 
   const safeHome = (item.homeOwner || item.owner || '').replace(/'/g, "\\'");
   const safeAway = (item.awayOwner || item.oppOwner || '').replace(/'/g, "\\'");
@@ -93,11 +95,16 @@ export function buildPodiumCardHtml({ rank, item, theme = CRT_THEME }) {
 
   if (rank === 1) {
     orderClass = 'order-1 md:order-2 md:-mt-2';
-    if (isCrt) {
+    if (mode === 'crt') {
       rankBadge = `<span class="bg-gradient-to-r from-amber-400 to-yellow-300 text-black font-black px-2.5 py-0.5 rounded text-[11px] uppercase tracking-wider inline-flex items-center gap-1 shadow">🥇 1ST PLACE</span>`;
       containerStyle = 'border-2 border-amber-400/90 bg-gradient-to-b from-amber-950/40 via-black/90 to-black rounded p-3.5 text-center relative overflow-hidden shadow-[0_0_18px_rgba(245,158,11,0.25)] hover:border-amber-300 transition-all flex flex-col justify-between min-h-[195px]';
       valColor = 'text-2xl font-black text-amber-300 tracking-wide font-mono mt-2 crt-glow';
       boxBtnStyle = 'bg-amber-950/80 hover:bg-amber-900 border border-amber-500/80 text-amber-300';
+    } else if (mode === 'ftlm') {
+      rankBadge = `<span class="bg-ftlm-brassTint text-ftlm-brass border border-ftlm-brassRule font-black px-2.5 py-0.5 rounded text-[11px] uppercase tracking-wider inline-flex items-center gap-1 shadow-sm">🥇 1ST PLACE</span>`;
+      containerStyle = 'border-2 border-ftlm-brassRule bg-ftlm-brassTint/60 rounded p-3.5 text-center relative overflow-hidden shadow-sm hover:border-ftlm-green transition-all flex flex-col justify-between min-h-[195px]';
+      valColor = 'text-2xl font-black text-ftlm-brass tracking-tight font-mono mt-2';
+      boxBtnStyle = 'bg-ftlm-cotton hover:bg-ftlm-green hover:text-ftlm-sheet border border-ftlm-brassRule text-ftlm-brass';
     } else {
       rankBadge = `<span class="bg-gradient-to-r from-amber-400 to-yellow-300 text-amber-950 font-black px-3 py-0.5 rounded-full text-[11px] uppercase tracking-wider inline-flex items-center gap-1 shadow">🥇 1ST PLACE</span>`;
       containerStyle = 'border-2 border-amber-400 bg-gradient-to-b from-amber-50/90 via-white to-white rounded-2xl p-4 text-center relative overflow-hidden shadow-md hover:border-amber-500 transition-all flex flex-col justify-between min-h-[195px]';
@@ -106,11 +113,16 @@ export function buildPodiumCardHtml({ rank, item, theme = CRT_THEME }) {
     }
   } else if (rank === 2) {
     orderClass = 'order-2 md:order-1';
-    if (isCrt) {
+    if (mode === 'crt') {
       rankBadge = `<span class="bg-slate-300 text-slate-950 font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider inline-flex items-center gap-1 shadow-sm">🥈 2ND PLACE</span>`;
       containerStyle = 'border border-slate-400/80 bg-gradient-to-b from-slate-900/40 via-black/90 to-black rounded p-3 text-center relative overflow-hidden shadow-sm hover:border-slate-300 transition-all flex flex-col justify-between min-h-[180px]';
       valColor = 'text-xl font-black text-slate-200 tracking-wide font-mono mt-2';
       boxBtnStyle = 'bg-slate-900/80 hover:bg-slate-800 border border-slate-500 text-slate-300';
+    } else if (mode === 'ftlm') {
+      rankBadge = `<span class="bg-[#ecebe6] text-[#3e4540] border border-[#b4b8b2] font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider inline-flex items-center gap-1 shadow-sm">🥈 2ND PLACE</span>`;
+      containerStyle = 'border border-[#b4b8b2] bg-ftlm-cotton rounded p-3 text-center relative overflow-hidden shadow-sm hover:border-ftlm-green transition-all flex flex-col justify-between min-h-[180px]';
+      valColor = 'text-xl font-black text-ftlm-ink tracking-tight font-mono mt-2';
+      boxBtnStyle = 'bg-ftlm-sheet hover:bg-ftlm-green hover:text-ftlm-sheet border border-ftlm-rule text-ftlm-slate';
     } else {
       rankBadge = `<span class="bg-slate-200 text-slate-800 font-black px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider inline-flex items-center gap-1 shadow-sm">🥈 2ND PLACE</span>`;
       containerStyle = 'border border-slate-300 bg-gradient-to-b from-slate-50/80 via-white to-white rounded-2xl p-3.5 text-center relative overflow-hidden shadow-sm hover:border-slate-400 transition-all flex flex-col justify-between min-h-[180px]';
@@ -119,11 +131,16 @@ export function buildPodiumCardHtml({ rank, item, theme = CRT_THEME }) {
     }
   } else {
     orderClass = 'order-3 md:order-3';
-    if (isCrt) {
+    if (mode === 'crt') {
       rankBadge = `<span class="bg-amber-700 text-amber-100 font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider inline-flex items-center gap-1 shadow-sm">🥉 3RD PLACE</span>`;
       containerStyle = 'border border-amber-700/80 bg-gradient-to-b from-amber-950/25 via-black/90 to-black rounded p-3 text-center relative overflow-hidden shadow-sm hover:border-amber-600 transition-all flex flex-col justify-between min-h-[180px]';
       valColor = 'text-xl font-black text-amber-400 tracking-wide font-mono mt-2';
       boxBtnStyle = 'bg-amber-950/60 hover:bg-amber-900 border border-amber-700 text-amber-400';
+    } else if (mode === 'ftlm') {
+      rankBadge = `<span class="bg-[#f4e7db] text-[#7d4a1e] border border-[#c99c72] font-black px-2 py-0.5 rounded text-[10px] uppercase tracking-wider inline-flex items-center gap-1 shadow-sm">🥉 3RD PLACE</span>`;
+      containerStyle = 'border border-[#c99c72] bg-ftlm-cotton rounded p-3 text-center relative overflow-hidden shadow-sm hover:border-ftlm-green transition-all flex flex-col justify-between min-h-[180px]';
+      valColor = 'text-xl font-black text-[#7d4a1e] tracking-tight font-mono mt-2';
+      boxBtnStyle = 'bg-ftlm-sheet hover:bg-ftlm-green hover:text-ftlm-sheet border border-ftlm-rule text-ftlm-slate';
     } else {
       rankBadge = `<span class="bg-amber-100 text-amber-900 font-black px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider inline-flex items-center gap-1 shadow-sm">🥉 3RD PLACE</span>`;
       containerStyle = 'border border-amber-300 bg-gradient-to-b from-amber-50/50 via-white to-white rounded-2xl p-3.5 text-center relative overflow-hidden shadow-sm hover:border-amber-400 transition-all flex flex-col justify-between min-h-[180px]';
@@ -145,16 +162,20 @@ export function buildPodiumCardHtml({ rank, item, theme = CRT_THEME }) {
     `
     : '';
 
+  const ownerCls = pickTheme(theme, { crt: 'text-emerald-200', pride: 'text-purple-950', ftlm: 'text-ftlm-ink' });
+  const teamCls = pickTheme(theme, { crt: 'text-emerald-400/80 font-mono', pride: 'text-pink-600 font-medium', ftlm: 'text-ftlm-green font-mono font-semibold' });
+  const subCls = pickTheme(theme, { crt: 'text-emerald-400/90 font-mono', pride: 'text-purple-700/90', ftlm: 'text-ftlm-muted font-broadsheet' });
+
   return `
     <div class="${containerStyle} ${orderClass}">
       <div>
         <div>${rankBadge}</div>
         <div class="${valColor}">${escapeHtml(item.valStr || '')}</div>
         <div class="mt-1">
-          <span class="text-sm font-bold ${isCrt ? 'text-emerald-200' : 'text-purple-950'}">${escapeHtml(item.owner || '-')}</span>
-          <span class="text-xs ${isCrt ? 'text-emerald-400/80 font-mono' : 'text-pink-600 font-medium'} truncate block">${escapeHtml(item.team || item.owner || '-')}</span>
+          <span class="text-sm font-bold ${ownerCls}">${escapeHtml(item.owner || '-')}</span>
+          <span class="text-xs ${teamCls} truncate block">${escapeHtml(item.team || item.owner || '-')}</span>
         </div>
-        <div class="text-[11px] ${isCrt ? 'text-emerald-400/90 font-mono' : 'text-purple-700/90'} mt-1 italic">${escapeHtml(item.sub || '')}</div>
+        <div class="text-[11px] ${subCls} mt-1 italic">${escapeHtml(item.sub || '')}</div>
       </div>
       <div>
         ${jumpButton}
@@ -168,7 +189,6 @@ export function buildPodiumCardHtml({ rank, item, theme = CRT_THEME }) {
  */
 export function buildLeaderboardTableHtml({ items = [], theme = CRT_THEME, startIndex = 4 }) {
   if (!items || items.length === 0) return '';
-  const isCrt = theme.name !== 'pride';
 
   const rowsHtml = items.map((item, idx) => {
     const rank = startIndex + idx;
@@ -179,25 +199,50 @@ export function buildLeaderboardTableHtml({ items = [], theme = CRT_THEME, start
       ? `onclick="event.stopPropagation(); window.jumpToMatchup && window.jumpToMatchup(${item.year}, ${item.week}, '${safeHome}', '${safeAway}')"`
       : '';
 
-    const rowClass = isCrt
-      ? 'border-b border-emerald-950/80 hover:bg-emerald-950/50 group cursor-pointer transition-colors text-xs font-mono'
-      : 'border-b border-pink-100 hover:bg-pink-50/80 group cursor-pointer transition-colors text-xs font-sans';
+    const rowClass = pickTheme(theme, {
+      crt: 'border-b border-emerald-950/80 hover:bg-emerald-950/50 group cursor-pointer transition-colors text-xs font-mono',
+      pride: 'border-b border-pink-100 hover:bg-pink-50/80 group cursor-pointer transition-colors text-xs font-sans',
+      ftlm: 'border-b border-ftlm-rowRule hover:bg-ftlm-hover/70 group cursor-pointer transition-colors text-xs font-mono'
+    });
 
-    const rankBadgeClass = isCrt
-      ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
-      : 'bg-pink-50 text-pink-700 border border-pink-200';
+    const rankBadgeClass = pickTheme(theme, {
+      crt: 'bg-emerald-950 text-emerald-400 border border-emerald-800',
+      pride: 'bg-pink-50 text-pink-700 border border-pink-200',
+      ftlm: 'bg-ftlm-sheet text-ftlm-muted border border-ftlm-rule'
+    });
 
-    const valColor = isCrt ? 'text-emerald-300 font-extrabold font-mono' : 'text-pink-600 font-black font-fredoka';
-    const ownerColor = isCrt ? 'text-emerald-200 font-bold' : 'text-purple-950 font-bold';
-    const teamColor = isCrt ? 'text-emerald-500 text-[11px]' : 'text-purple-600 text-[11px]';
-    const subColor = isCrt ? 'text-emerald-400/90 italic text-[11px] font-mono' : 'text-purple-700/90 italic text-[11px] font-sans';
+    const valColor = pickTheme(theme, {
+      crt: 'text-emerald-300 font-extrabold font-mono',
+      pride: 'text-pink-600 font-black font-fredoka',
+      ftlm: 'text-ftlm-green font-extrabold font-mono'
+    });
+    const ownerColor = pickTheme(theme, {
+      crt: 'text-emerald-200 font-bold',
+      pride: 'text-purple-950 font-bold',
+      ftlm: 'text-ftlm-ink font-bold'
+    });
+    const teamColor = pickTheme(theme, {
+      crt: 'text-emerald-500 text-[11px]',
+      pride: 'text-purple-600 text-[11px]',
+      ftlm: 'text-ftlm-muted text-[11px]'
+    });
+    const subColor = pickTheme(theme, {
+      crt: 'text-emerald-400/90 italic text-[11px] font-mono',
+      pride: 'text-purple-700/90 italic text-[11px] font-sans',
+      ftlm: 'text-ftlm-slate italic text-[11px] font-broadsheet'
+    });
+    const boxBtnCls = pickTheme(theme, {
+      crt: 'bg-emerald-900/80 group-hover:bg-emerald-800 text-emerald-300 border border-emerald-700',
+      pride: 'bg-pink-100 group-hover:bg-pink-200 text-pink-800 border border-pink-300',
+      ftlm: 'bg-ftlm-greenTint group-hover:bg-ftlm-green group-hover:text-ftlm-sheet text-ftlm-green border border-ftlm-greenRule'
+    });
 
     const actionCell = hasMatchup
       ? `
         <button
           type="button"
           ${clickAttr}
-          class="py-0.5 px-2 rounded text-[10px] font-bold tracking-wider uppercase transition-all shadow-sm ${isCrt ? 'bg-emerald-900/80 group-hover:bg-emerald-800 text-emerald-300 border border-emerald-700' : 'bg-pink-100 group-hover:bg-pink-200 text-pink-800 border border-pink-300'}"
+          class="py-0.5 px-2 rounded text-[10px] font-bold tracking-wider uppercase transition-all shadow-sm ${boxBtnCls}"
         >
           📋 Box ➔
         </button>
@@ -226,16 +271,30 @@ export function buildLeaderboardTableHtml({ items = [], theme = CRT_THEME, start
     `;
   }).join('');
 
+  const labelColor = pickTheme(theme, { crt: 'text-emerald-500', pride: 'text-pink-600', ftlm: 'text-ftlm-green' });
+  const labelPrefix = resolveThemeMode(theme) === 'crt' ? '&gt; ' : '';
+  const hintLabel = resolveThemeMode(theme) === 'crt' ? 'Click row to jump to matchup' : 'Click row to view box score';
+  const wrapCls = pickTheme(theme, {
+    crt: 'border-emerald-900/60 bg-black/60',
+    pride: 'border-pink-200 bg-white',
+    ftlm: 'border-ftlm-rule bg-ftlm-cotton'
+  });
+  const theadCls = pickTheme(theme, {
+    crt: 'bg-emerald-950/80 text-emerald-400 border-b border-emerald-900',
+    pride: 'bg-pink-100/70 text-purple-900 border-b border-pink-200',
+    ftlm: 'bg-ftlm-header text-ftlm-green border-b border-ftlm-rule'
+  });
+
   return `
     <div class="mt-3 space-y-1.5">
-      <div class="flex items-center justify-between text-[11px] font-bold ${isCrt ? 'text-emerald-500' : 'text-pink-600'} uppercase tracking-wider px-1">
-        <span>&gt; RANKS 4–10:</span>
-        <span class="text-[10px] font-normal opacity-75">${isCrt ? 'Click row to jump to matchup' : 'Click row to view box score'}</span>
+      <div class="flex items-center justify-between text-[11px] font-bold ${labelColor} uppercase tracking-wider px-1">
+        <span>${labelPrefix}RANKS 4–10:</span>
+        <span class="text-[10px] font-normal opacity-75">${hintLabel}</span>
       </div>
-      <div class="overflow-x-auto rounded border ${isCrt ? 'border-emerald-900/60 bg-black/60' : 'border-pink-200 bg-white'} shadow-sm">
+      <div class="overflow-x-auto rounded border ${wrapCls} shadow-sm">
         <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="${isCrt ? 'bg-emerald-950/80 text-emerald-400 border-b border-emerald-900' : 'bg-pink-100/70 text-purple-900 border-b border-pink-200'} text-[10px] font-bold uppercase tracking-wider">
+            <tr class="${theadCls} text-[10px] font-bold uppercase tracking-wider">
               <th class="py-1.5 px-3">Rank</th>
               <th class="py-1.5 px-3">Record Value</th>
               <th class="py-1.5 px-3">Manager & Team</th>
@@ -262,7 +321,7 @@ export function buildSingleCategoryShowcaseHtml({
   isModernEra = false,
   theme = CRT_THEME
 }) {
-  const isCrt = theme.name !== 'pride';
+  const mode = resolveThemeMode(theme);
   const meta = RECORD_CATEGORY_METADATA[catKey] || {
     title: catKey.toUpperCase(),
     playoffTitle: catKey.toUpperCase(),
@@ -287,9 +346,10 @@ export function buildSingleCategoryShowcaseHtml({
   const top3 = items.slice(0, 3);
   const ranks4to10 = items.slice(3, 10);
 
+  const emptyColor = pickTheme(theme, { crt: 'text-emerald-600', pride: 'text-purple-600', ftlm: 'text-ftlm-muted' });
   let podiumHtml = '';
   if (top3.length === 0) {
-    podiumHtml = `<div class="py-4 text-center text-xs ${isCrt ? 'text-emerald-600' : 'text-purple-600'} italic">No records logged yet for this category</div>`;
+    podiumHtml = `<div class="py-4 text-center text-xs ${emptyColor} italic">No records logged yet for this category</div>`;
   } else {
     const card1 = top3[0] ? buildPodiumCardHtml({ rank: 1, item: top3[0], theme }) : '';
     const card2 = top3[1] ? buildPodiumCardHtml({ rank: 2, item: top3[1], theme }) : '';
@@ -306,23 +366,46 @@ export function buildSingleCategoryShowcaseHtml({
 
   const tableHtml = buildLeaderboardTableHtml({ items: ranks4to10, theme, startIndex: 4 });
 
-  const containerClass = isCrt
-    ? 'crt-box rounded p-4 border border-emerald-800/80 bg-black/40 space-y-4'
-    : 'rounded-2xl p-4 sm:p-5 border border-pink-200 bg-white shadow-sm space-y-4';
+  const containerClass = pickTheme(theme, {
+    crt: 'crt-box rounded p-4 border border-emerald-800/80 bg-black/40 space-y-4',
+    pride: 'rounded-2xl p-4 sm:p-5 border border-pink-200 bg-white shadow-sm space-y-4',
+    ftlm: 'crt-box rounded p-4 sm:p-5 border border-ftlm-rule bg-ftlm-sheet space-y-4'
+  });
+  const headerDivider = pickTheme(theme, { crt: 'border-emerald-900/80', pride: 'border-pink-100', ftlm: 'border-ftlm-rowRule' });
+  const headingCls = pickTheme(theme, {
+    crt: 'text-emerald-300 font-mono',
+    pride: 'text-purple-950 font-fredoka',
+    ftlm: 'text-ftlm-ink font-editorial'
+  });
+  const badgeCls = pickTheme(theme, {
+    crt: 'bg-emerald-950 text-emerald-400 border border-emerald-800',
+    pride: 'bg-pink-100 text-pink-800 border border-pink-200',
+    ftlm: 'bg-ftlm-greenTint text-ftlm-green border border-ftlm-greenRule'
+  });
+  const descCls = pickTheme(theme, {
+    crt: 'text-emerald-400/80 font-mono',
+    pride: 'text-purple-700/80 font-sans',
+    ftlm: 'text-ftlm-slate font-broadsheet'
+  });
+  const scopeCls = pickTheme(theme, {
+    crt: 'font-mono bg-emerald-950/90 text-emerald-400 border border-emerald-700/80',
+    pride: 'font-fredoka bg-purple-100 text-purple-800 border border-purple-200',
+    ftlm: 'font-mono bg-ftlm-cotton text-ftlm-brass border border-ftlm-brassRule'
+  });
 
   return `
     <div class="${containerClass}" id="record-category-${catKey}">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b ${isCrt ? 'border-emerald-900/80' : 'border-pink-100'} pb-2.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b ${headerDivider} pb-2.5">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-xl sm:text-2xl">${meta.icon}</span>
-            <h3 class="text-base sm:text-lg font-black ${isCrt ? 'text-emerald-300 font-mono' : 'text-purple-950 font-fredoka'} uppercase tracking-wide">${isCrt ? '&gt; ' : ''}${escapeHtml(title)}</h3>
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${isCrt ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' : 'bg-pink-100 text-pink-800 border border-pink-200'}">${escapeHtml(meta.badge)}</span>
+            <h3 class="text-base sm:text-lg font-black ${headingCls} uppercase tracking-wide">${mode === 'crt' ? '&gt; ' : ''}${escapeHtml(title)}</h3>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeCls}">${escapeHtml(meta.badge)}</span>
           </div>
-          <p class="text-xs ${isCrt ? 'text-emerald-400/80 font-mono' : 'text-purple-700/80 font-sans'} mt-1 italic">${escapeHtml(meta.description)}</p>
+          <p class="text-xs ${descCls} mt-1 italic">${escapeHtml(meta.description)}</p>
         </div>
         <div class="flex items-center gap-1.5 self-start sm:self-auto">
-          <span class="text-[10px] px-2 py-0.5 rounded ${isCrt ? 'font-mono' : 'font-fredoka'} font-bold ${isCrt ? 'bg-emerald-950/90 text-emerald-400 border border-emerald-700/80' : 'bg-purple-100 text-purple-800 border border-purple-200'}">${escapeHtml(scopeBadge)}</span>
+          <span class="text-[10px] px-2 py-0.5 rounded font-bold ${scopeCls}">${escapeHtml(scopeBadge)}</span>
         </div>
       </div>
 
