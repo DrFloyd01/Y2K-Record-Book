@@ -1,22 +1,13 @@
+@import './tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html {
-  overflow-x: hidden;
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-*, *:before, *:after {
-  box-sizing: inherit;
-}
-
 body {
   font-family: 'JetBrains Mono', 'Courier Prime', monospace;
-  background-color: #020704;
-  color: #e2fce8;
+  background-color: var(--bg-page);
+  color: var(--ink-primary);
   background-image: radial-gradient(circle at 50% 25%, #081d0f 0%, #010502 100%);
   font-feature-settings: "tnum";
   font-variant-numeric: tabular-nums;
@@ -31,23 +22,6 @@ body {
   position: relative;
 }
 
-/* Page Layout Containment */
-#main-content {
-  width: 100%;
-  max-width: 1600px;
-  margin-left: auto;
-  margin-right: auto;
-  box-sizing: border-box;
-  min-width: 0;
-}
-
-.tab-content {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
 /* Crisp Phosphor Text Highlights */
 .crt-glow {
   text-shadow: 0 0 5px rgba(0, 255, 102, 0.45);
@@ -59,209 +33,18 @@ body {
 
 /* Retro CRT Terminal Surfaces with Higher Contrast */
 .crt-box {
-  border: 1px solid #00bb4a;
+  border: 1px solid var(--border-strong);
   box-shadow: 0 0 10px rgba(0, 255, 102, 0.08);
-  background-color: rgba(3, 14, 7, 0.96);
+  background-color: var(--bg-surface);
   width: 100%;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
-}
-
-/* Responsive Table Scroll Containers */
-.table-scroll-container {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-  display: block;
-  position: relative;
-  box-sizing: border-box;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-.table-scroll-container::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-.table-scroll-container > table {
-  width: 100%;
-  margin: 0;
 }
 
 .crt-box-header {
-  background-color: #052611;
-  border-bottom: 1px solid #00bb4a;
-  color: #34d399;
+  background-color: var(--bg-header);
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--ink-accent);
   font-weight: 700;
-}
-
-/* Hide scrollbars inside container boxes (Retro CRT Terminal feel) */
-.custom-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
-}
-
-/* Popover scrollbar styling (suppressed for clean retro terminal aesthetic) */
-.popover-scrollbar {
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-
-.popover-scrollbar::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-/* Tooltip & Popover Layout Engine */
-.tooltip-trigger {
-  position: relative !important;
-  display: inline-block;
-}
-
-.tooltip-trigger:hover,
-.tooltip-trigger:focus-within {
-  z-index: 99999 !important;
-}
-
-#stat-cards-grid > div:hover,
-#stat-cards-grid > div:has(.tooltip-trigger:hover),
-#champs-stat-records-grid > div:hover,
-#champs-stat-records-grid > div:has(.tooltip-trigger:hover),
-.crt-box:has(.tooltip-trigger:hover),
-.record-card:hover,
-.matchup-card-container:hover,
-.matchup-card-container:has(.tooltip-trigger:hover) {
-  position: relative;
-  z-index: 99999 !important;
-}
-
-.tooltip-content {
-  opacity: 0;
-  visibility: hidden;
-  position: absolute !important;
-  z-index: 999999 !important;
-  bottom: calc(100% + 8px) !important;
-  left: 50%;
-  transform: translateX(-50%);
-  pointer-events: none;
-  cursor: default;
-  width: 288px !important;
-  max-width: 90vw !important;
-  max-height: 250px !important;
-  overflow-y: auto !important;
-  white-space: normal;
-  box-sizing: border-box !important;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 255, 102, 0.2);
-  transition: opacity 0.2s ease, visibility 0.2s ease;
-  transition-delay: 0.3s;
-}
-
-.tooltip-content::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-/* Hover Bridge to keep popover open when cursor travels into it */
-.tooltip-content::before {
-  content: '';
-  position: absolute;
-  top: -18px;
-  left: -12px;
-  right: -12px;
-  height: 22px;
-  display: block;
-  pointer-events: auto;
-}
-
-.tooltip-content::after {
-  content: '';
-  position: absolute;
-  bottom: -18px;
-  left: -12px;
-  right: -12px;
-  height: 22px;
-  display: block;
-  pointer-events: auto;
-}
-
-.tooltip-trigger:hover > .tooltip-content,
-.tooltip-trigger:focus-within > .tooltip-content,
-.tooltip-content:hover {
-  opacity: 1 !important;
-  visibility: visible !important;
-  pointer-events: auto !important;
-  transition-delay: 0s !important;
-}
-
-.tooltip-content-left,
-.tooltip-left .tooltip-content {
-  left: 0 !important;
-  right: auto !important;
-  transform: none !important;
-}
-
-.tooltip-content-right,
-.tooltip-right .tooltip-content {
-  right: 0 !important;
-  left: auto !important;
-  transform: none !important;
-}
-
-.tooltip-content-bottom {
-  bottom: auto !important;
-  top: calc(100% + 8px) !important;
-}
-
-/* Hide scrollbar utility */
-.no-scrollbar::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-.no-scrollbar {
-  -ms-overflow-style: none !important;
-  scrollbar-width: none !important;
-}
-
-/* Matchup Stakes Popover: fixed window view, no outer scrollbars */
-.matchup-stakes-popover {
-  overflow: hidden !important;
-  max-height: none !important;
-  scrollbar-width: none !important;
-}
-.matchup-stakes-popover::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-/* H2H Matrix Container: clean fixed matrix view, no scrollbars */
-.h2h-matrix-container {
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto !important;
-  overflow-y: hidden !important;
-  scrollbar-width: none !important;
-  -ms-overflow-style: none !important;
-}
-.h2h-matrix-container::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
 }

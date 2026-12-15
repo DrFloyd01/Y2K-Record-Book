@@ -1,0 +1,258 @@
+/* ==========================================================================
+   Shared Design Tokens & Layout Primitives (Y2K CRT & Pride Guys)
+   Semantic custom properties + shared container, scrollbar, H2H matrix,
+   and tooltip hover-bridge layout rules consumed by crt.css and pride.css.
+   ========================================================================== */
+
+:root,
+[data-theme="crt"] {
+  --bg-page: #020704;
+  --bg-surface: rgba(3, 14, 7, 0.96);
+  --bg-elevated: #000000;
+  --bg-header: #052611;
+  --bg-hover: rgba(6, 78, 59, 0.35);
+  --bg-accent-tint: rgba(2, 44, 34, 0.7);
+  --bg-gold-tint: rgba(69, 26, 3, 0.35);
+  --bg-danger-tint: rgba(69, 10, 10, 0.45);
+
+  --ink-primary: #e2fce8;
+  --ink-secondary: #6ee7b7;
+  --ink-muted: #10b981;
+  --ink-accent: #34d399;
+  --ink-gold: #fbbf24;
+  --ink-danger: #f87171;
+
+  --border-subtle: #065f46;
+  --border-row: #022c22;
+  --border-strong: #00bb4a;
+  --border-gold: #f59e0b;
+
+  --shadow-tooltip: 0 10px 25px -5px rgba(0, 0, 0, 0.8), 0 0 15px rgba(0, 255, 102, 0.2);
+}
+
+[data-theme="pride"] {
+  --bg-page: #fff4fa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #fffafd;
+  --bg-header: #fdf2f8;
+  --bg-hover: rgba(252, 231, 243, 0.55);
+  --bg-accent-tint: #fce7f3;
+  --bg-gold-tint: #fef3c7;
+  --bg-danger-tint: #fee2e2;
+
+  --ink-primary: #2d1a3b;
+  --ink-secondary: #6b21a8;
+  --ink-muted: #7e22ce;
+  --ink-accent: #be185d;
+  --ink-gold: #92400e;
+  --ink-danger: #b91c1c;
+
+  --border-subtle: #fbcfe8;
+  --border-row: #fce7f3;
+  --border-strong: #f472b6;
+  --border-gold: #fbbf24;
+
+  --shadow-tooltip: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 0 15px rgba(236, 72, 153, 0.2);
+}
+
+html {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+/* Page & Tab Layout Containment */
+#main-content {
+  width: 100%;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.tab-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Responsive Table Scroll Containers */
+.table-scroll-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.table-scroll-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.table-scroll-container > table {
+  width: 100%;
+  margin: 0;
+}
+
+/* Suppressed container, popover, and utility scrollbars */
+.custom-scrollbar,
+.popover-scrollbar,
+.no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.custom-scrollbar::-webkit-scrollbar,
+.popover-scrollbar::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Tooltip & Popover Layout Engine */
+.tooltip-trigger {
+  position: relative !important;
+  display: inline-block;
+}
+
+.tooltip-trigger:hover,
+.tooltip-trigger:focus-within {
+  z-index: 99999 !important;
+}
+
+#stat-cards-grid > div:hover,
+#stat-cards-grid > div:has(.tooltip-trigger:hover),
+#champs-stat-records-grid > div:hover,
+#champs-stat-records-grid > div:has(.tooltip-trigger:hover),
+.crt-box:has(.tooltip-trigger:hover),
+.record-card:hover,
+.matchup-card-container:hover,
+.matchup-card-container:has(.tooltip-trigger:hover) {
+  position: relative;
+  z-index: 99999 !important;
+}
+
+.tooltip-content {
+  opacity: 0;
+  visibility: hidden;
+  position: absolute !important;
+  z-index: 999999 !important;
+  bottom: calc(100% + 8px) !important;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  cursor: default;
+  width: 288px !important;
+  max-width: 90vw !important;
+  max-height: 250px !important;
+  overflow-y: auto !important;
+  white-space: normal;
+  box-sizing: border-box !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  box-shadow: var(--shadow-tooltip);
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  transition-delay: 0.3s;
+}
+
+.tooltip-content::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Hover Bridge to keep popover open when cursor travels into it */
+.tooltip-content::before {
+  content: '';
+  position: absolute;
+  top: -18px;
+  left: -12px;
+  right: -12px;
+  height: 22px;
+  display: block;
+  pointer-events: auto;
+}
+
+.tooltip-content::after {
+  content: '';
+  position: absolute;
+  bottom: -18px;
+  left: -12px;
+  right: -12px;
+  height: 22px;
+  display: block;
+  pointer-events: auto;
+}
+
+.tooltip-trigger:hover > .tooltip-content,
+.tooltip-trigger:focus-within > .tooltip-content,
+.tooltip-content:hover {
+  opacity: 1 !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transition-delay: 0s !important;
+}
+
+.tooltip-content-left,
+.tooltip-left .tooltip-content {
+  left: 0 !important;
+  right: auto !important;
+  transform: none !important;
+}
+
+.tooltip-content-right,
+.tooltip-right .tooltip-content {
+  right: 0 !important;
+  left: auto !important;
+  transform: none !important;
+}
+
+.tooltip-content-bottom {
+  bottom: auto !important;
+  top: calc(100% + 8px) !important;
+}
+
+/* Matchup Stakes Popover: fixed window view, no outer scrollbars */
+.matchup-stakes-popover {
+  overflow: hidden !important;
+  max-height: none !important;
+  scrollbar-width: none !important;
+}
+
+.matchup-stakes-popover::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* H2H Matrix Container: clean fixed matrix view, no scrollbars */
+.h2h-matrix-container {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.h2h-matrix-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
