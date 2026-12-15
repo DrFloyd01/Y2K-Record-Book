@@ -1,0 +1,255 @@
+/* ==========================================================================
+   Shared Multi-League Design Tokens & Layout Primitives
+   Phase 1: Powers FTLM Light-Mode Broadsheet & Greenback and establishes
+   semantic CSS custom properties for Y2K (crt) and Pride Guys (pride).
+   ========================================================================== */
+
+:root,
+[data-theme="ftlm"] {
+  --bg-page: #f3ede0;
+  --bg-surface: #faf6ec;
+  --bg-elevated: #fffdf8;
+  --bg-header: #e8e0cd;
+  --bg-hover: #eee6d4;
+  --bg-accent-tint: #e8f1eb;
+  --bg-gold-tint: #f7efd9;
+  --bg-danger-tint: #faeceb;
+
+  --ink-primary: #191d19;
+  --ink-secondary: #3c463d;
+  --ink-muted: #626b61;
+  --ink-accent: #16422c;
+  --ink-gold: #855a16;
+  --ink-danger: #9b2626;
+
+  --border-subtle: #cfc5ae;
+  --border-row: #e2d9c5;
+  --border-strong: #9ec0ab;
+  --border-gold: #bfa054;
+}
+
+[data-theme="crt"] {
+  --bg-page: #020704;
+  --bg-surface: rgba(3, 14, 7, 0.96);
+  --bg-elevated: #000000;
+  --bg-header: #052611;
+  --bg-hover: rgba(6, 78, 59, 0.35);
+  --bg-accent-tint: rgba(2, 44, 34, 0.7);
+  --bg-gold-tint: rgba(69, 26, 3, 0.35);
+  --bg-danger-tint: rgba(69, 10, 10, 0.45);
+
+  --ink-primary: #e2fce8;
+  --ink-secondary: #6ee7b7;
+  --ink-muted: #10b981;
+  --ink-accent: #34d399;
+  --ink-gold: #fbbf24;
+  --ink-danger: #f87171;
+
+  --border-subtle: #065f46;
+  --border-row: #022c22;
+  --border-strong: #00bb4a;
+  --border-gold: #f59e0b;
+}
+
+[data-theme="pride"] {
+  --bg-page: #fff4fa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #fffafd;
+  --bg-header: #fdf2f8;
+  --bg-hover: rgba(252, 231, 243, 0.55);
+  --bg-accent-tint: #fce7f3;
+  --bg-gold-tint: #fef3c7;
+  --bg-danger-tint: #fee2e2;
+
+  --ink-primary: #2d1a3b;
+  --ink-secondary: #6b21a8;
+  --ink-muted: #7e22ce;
+  --ink-accent: #be185d;
+  --ink-gold: #92400e;
+  --ink-danger: #b91c1c;
+
+  --border-subtle: #fbcfe8;
+  --border-row: #fce7f3;
+  --border-strong: #f472b6;
+  --border-gold: #fbbf24;
+}
+
+/* Page & Tab Layout Containment */
+#main-content {
+  width: 100%;
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.tab-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Responsive Table Scroll Containers */
+.table-scroll-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.table-scroll-container::-webkit-scrollbar,
+.custom-scrollbar::-webkit-scrollbar,
+.popover-scrollbar::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.table-scroll-container > table {
+  width: 100%;
+  margin: 0;
+}
+
+.custom-scrollbar,
+.popover-scrollbar,
+.no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+/* H2H Matrix Container */
+.h2h-matrix-container {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto !important;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.h2h-matrix-container::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* Tooltip / Popover Mechanics (with hover-bridge for jitter-free interaction) */
+.tooltip-trigger {
+  position: relative !important;
+  display: inline-block;
+}
+
+.tooltip-trigger:hover,
+.tooltip-trigger:focus-within {
+  z-index: 99999 !important;
+}
+
+#stat-cards-grid > div:hover,
+#stat-cards-grid > div:has(.tooltip-trigger:hover),
+#champs-stat-records-grid > div:hover,
+#champs-stat-records-grid > div:has(.tooltip-trigger:hover),
+.crt-box:has(.tooltip-trigger:hover),
+.record-card:hover,
+.matchup-card-container:hover,
+.matchup-card-container:has(.tooltip-trigger:hover) {
+  position: relative;
+  z-index: 99999 !important;
+}
+
+.tooltip-content {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute !important;
+  z-index: 999999 !important;
+  bottom: calc(100% + 8px) !important;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  cursor: default;
+  max-width: 90vw !important;
+  max-height: 250px !important;
+  overflow-y: auto !important;
+  white-space: normal;
+  box-sizing: border-box !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  transition: opacity 0.16s ease, visibility 0.16s ease;
+  transition-delay: 0.15s;
+}
+
+.tooltip-content::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.tooltip-content::before {
+  content: '';
+  position: absolute;
+  top: -16px;
+  left: -10px;
+  right: -10px;
+  height: 18px;
+  display: block;
+  pointer-events: auto;
+}
+
+.tooltip-content::after {
+  content: '';
+  position: absolute;
+  bottom: -16px;
+  left: -10px;
+  right: -10px;
+  height: 18px;
+  display: block;
+  pointer-events: auto;
+}
+
+.tooltip-content.tooltip-content-bottom {
+  bottom: auto !important;
+  top: calc(100% + 8px) !important;
+}
+
+.tooltip-content.tooltip-content-right {
+  left: auto !important;
+  right: 0 !important;
+  transform: none !important;
+}
+
+.tooltip-content.tooltip-content-left {
+  left: 0 !important;
+  right: auto !important;
+  transform: none !important;
+}
+
+.tooltip-trigger:hover > .tooltip-content,
+.tooltip-trigger:focus-within > .tooltip-content,
+.tooltip-content:hover {
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  transition-delay: 0s !important;
+}
+
+.matchup-stakes-popover {
+  overflow: hidden !important;
+  max-height: none !important;
+  scrollbar-width: none !important;
+}
+
+.matchup-stakes-popover::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}

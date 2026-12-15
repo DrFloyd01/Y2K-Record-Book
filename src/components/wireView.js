@@ -75,35 +75,35 @@ export function buildWireTributeBannerHtml(archive = null) {
   const previews = archive?.stats?.totalMatchupPreviews || 0;
 
   return `
-    <div class="ftlm-tribute-banner rounded-lg border border-amber-500/40 bg-[#101c16] p-4 sm:p-5 mb-5 shadow-lg">
+    <div class="ftlm-tribute-banner rounded border-y-2 border-ftlm-green border-x border-x-ftlm-rule bg-ftlm-sheet p-4 sm:p-5 mb-5 shadow-sm">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-amber-400/90">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-ftlm-brass font-bold">
             <span>🗞️ THE WIRE • EST. 2005</span>
-            <span class="text-emerald-600">•</span>
+            <span class="text-ftlm-green">•</span>
             <span>COMMISSIONER'S ARCHIVE</span>
           </div>
-          <h2 class="text-lg sm:text-xl font-bold text-[#f3ead8] tracking-tight">
+          <h2 class="text-lg sm:text-xl font-black font-editorial text-ftlm-ink tracking-tight">
             For the Love of Money — The Paul Buxton Broadsheet Archive
           </h2>
-          <p class="text-xs sm:text-sm text-[#c4d4c8] max-w-3xl leading-relaxed">
+          <p class="text-xs sm:text-sm text-ftlm-slate font-broadsheet max-w-3xl leading-relaxed">
             For over 20 years — going all the way back to hand-calculating weekly scores from the newspaper sports section —
             Commissioner Paul has delivered weekly previews, recaps, rivalry streaks, playoff dispatches, and All-Time ledgers to our inboxes.
             Every dispatch below is preserved verbatim in his authentic voice so the entire league can revisit the lore in one place.
           </p>
         </div>
         <div class="grid grid-cols-3 gap-2 shrink-0 text-center font-mono">
-          <div class="px-3 py-2 rounded bg-[#0a130f] border border-emerald-800/70">
-            <div class="text-base font-bold text-amber-300">${total}</div>
-            <div class="text-[10px] text-emerald-400/80 uppercase">Dispatches</div>
+          <div class="px-3 py-2 rounded bg-ftlm-greenTint border border-ftlm-greenRule">
+            <div class="text-base font-extrabold text-ftlm-green">${total}</div>
+            <div class="text-[10px] text-ftlm-slate uppercase font-semibold">Dispatches</div>
           </div>
-          <div class="px-3 py-2 rounded bg-[#0a130f] border border-emerald-800/70">
-            <div class="text-base font-bold text-amber-300">${escapeHtml(seasonSpan)}</div>
-            <div class="text-[10px] text-emerald-400/80 uppercase">Seasons</div>
+          <div class="px-3 py-2 rounded bg-ftlm-greenTint border border-ftlm-greenRule">
+            <div class="text-base font-extrabold text-ftlm-green">${escapeHtml(seasonSpan)}</div>
+            <div class="text-[10px] text-ftlm-slate uppercase font-semibold">Seasons</div>
           </div>
-          <div class="px-3 py-2 rounded bg-[#0a130f] border border-emerald-800/70">
-            <div class="text-base font-bold text-amber-300">${previews}</div>
-            <div class="text-[10px] text-emerald-400/80 uppercase">Matchups</div>
+          <div class="px-3 py-2 rounded bg-ftlm-greenTint border border-ftlm-greenRule">
+            <div class="text-base font-extrabold text-ftlm-green">${previews}</div>
+            <div class="text-[10px] text-ftlm-slate uppercase font-semibold">Matchups</div>
           </div>
         </div>
       </div>
@@ -121,19 +121,19 @@ export function buildWireEntryCardHtml(entry, { highlightId = null } = {}) {
   if (entry.category === 'alternate_universe' && Array.isArray(entry.standings) && entry.standings.length > 0) {
     const introLine = (entry.paragraphs || [])[0] || 'Here is what the standings would look like if the top 6 highest scoring teams won every week.';
     const rowsHtml = entry.standings.map(s => `
-      <tr class="border-b border-[#d6c9ae]/70 hover:bg-[#ebe1cb]/60">
-        <td class="py-1.5 px-2 font-mono font-bold text-[#6e5120] w-10">#${s.rank}</td>
-        <td class="py-1.5 px-2 font-semibold text-[#1b1915]">${escapeHtml(s.team)}</td>
-        <td class="py-1.5 px-2 text-xs text-[#544d40]">${escapeHtml(s.owner || '—')}</td>
-        <td class="py-1.5 px-2 font-mono font-bold text-right text-[#1a4731]">${escapeHtml(s.record)}</td>
+      <tr class="border-b border-ftlm-rowRule hover:bg-ftlm-hover/70">
+        <td class="py-1.5 px-2 font-mono font-bold text-ftlm-brass w-10">#${s.rank}</td>
+        <td class="py-1.5 px-2 font-semibold text-ftlm-ink">${escapeHtml(s.team)}</td>
+        <td class="py-1.5 px-2 text-xs text-ftlm-muted">${escapeHtml(s.owner || '—')}</td>
+        <td class="py-1.5 px-2 font-mono font-bold text-right text-ftlm-green">${escapeHtml(s.record)}</td>
       </tr>
     `).join('');
 
     bodyHtml = `
-      <p class="text-sm italic text-[#3d362a] mb-3">${escapeHtml(introLine)}</p>
-      <div class="overflow-x-auto rounded border border-[#cbbd9f] bg-[#fbf6ea]">
+      <p class="text-sm italic text-ftlm-slate font-broadsheet mb-3">${escapeHtml(introLine)}</p>
+      <div class="overflow-x-auto rounded border border-ftlm-rule bg-ftlm-cotton">
         <table class="w-full text-left text-xs sm:text-sm">
-          <thead class="bg-[#e8dec7] text-[#3a3122] font-mono text-[11px] uppercase tracking-wider">
+          <thead class="bg-ftlm-header text-ftlm-green font-mono text-[11px] uppercase tracking-wider border-b border-ftlm-rule">
             <tr>
               <th class="py-1.5 px-2">Rk</th>
               <th class="py-1.5 px-2">Franchise</th>
@@ -144,26 +144,26 @@ export function buildWireEntryCardHtml(entry, { highlightId = null } = {}) {
           <tbody>${rowsHtml}</tbody>
         </table>
       </div>
-      ${entry.outroText ? `<p class="mt-3 text-sm text-[#2c261c] leading-relaxed whitespace-pre-line">${escapeHtml(entry.outroText)}</p>` : ''}
+      ${entry.outroText ? `<p class="mt-3 text-sm text-ftlm-slate font-broadsheet leading-relaxed whitespace-pre-line">${escapeHtml(entry.outroText)}</p>` : ''}
     `;
   } else if (entry.category === 'matchup_preview' && Array.isArray(entry.matchups) && entry.matchups.length > 0) {
     bodyHtml = `
-      ${entry.introText ? `<p class="text-sm text-[#2b251c] mb-3 leading-relaxed whitespace-pre-line">${escapeHtml(entry.introText)}</p>` : ''}
+      ${entry.introText ? `<p class="text-sm text-ftlm-slate font-broadsheet mb-3 leading-relaxed whitespace-pre-line">${escapeHtml(entry.introText)}</p>` : ''}
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         ${entry.matchups.map(m => `
-          <div class="p-3 rounded border ${m.isGameOfTheWeek ? 'border-amber-700/70 bg-[#fbf3df] ring-1 ring-amber-600/30' : 'border-[#d3c5a8] bg-[#fbf6ea]'} space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#d9ccb2] pb-1.5">
-              <div class="font-bold text-sm text-[#171512]">
-                ${escapeHtml(m.homeTeam)} <span class="text-[#7a6b52] font-normal italic">vs</span> ${escapeHtml(m.awayTeam)}
+          <div class="p-3 rounded border ${m.isGameOfTheWeek ? 'border-ftlm-brassRule bg-ftlm-brassTint/55 ring-1 ring-ftlm-brassRule/50' : 'border-ftlm-rule bg-ftlm-sheet'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 border-b border-ftlm-rowRule pb-1.5">
+              <div class="font-bold font-editorial text-sm text-ftlm-ink">
+                ${escapeHtml(m.homeTeam)} <span class="text-ftlm-muted font-broadsheet font-normal italic">vs</span> ${escapeHtml(m.awayTeam)}
               </div>
-              ${m.isGameOfTheWeek ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-800 text-amber-100 uppercase tracking-wider">⭐ Game of the Week</span>` : ''}
+              ${m.isGameOfTheWeek ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-ftlm-brassTint text-ftlm-brass border border-ftlm-brassRule uppercase tracking-wider">⭐ Game of the Week</span>` : ''}
             </div>
-            <div class="flex flex-wrap gap-1.5 text-[11px] font-mono text-[#4c4437]">
-              ${m.h2h ? `<span class="px-1.5 py-0.5 rounded bg-[#ede4cf] border border-[#d6c8ab]">Reg: <strong>${escapeHtml(m.h2h)}</strong></span>` : ''}
-              ${m.streak ? `<span class="px-1.5 py-0.5 rounded bg-[#ede4cf] border border-[#d6c8ab]">Streak: <strong>${escapeHtml(m.streak)}</strong></span>` : ''}
-              ${m.playoffs ? `<span class="px-1.5 py-0.5 rounded bg-[#ede4cf] border border-[#d6c8ab]">Playoffs: <strong>${escapeHtml(m.playoffs)}</strong></span>` : ''}
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-mono text-ftlm-slate">
+              ${m.h2h ? `<span class="px-1.5 py-0.5 rounded bg-ftlm-cotton border border-ftlm-rule">Reg: <strong class="text-ftlm-green">${escapeHtml(m.h2h)}</strong></span>` : ''}
+              ${m.streak ? `<span class="px-1.5 py-0.5 rounded bg-ftlm-cotton border border-ftlm-rule">Streak: <strong class="text-ftlm-ink">${escapeHtml(m.streak)}</strong></span>` : ''}
+              ${m.playoffs ? `<span class="px-1.5 py-0.5 rounded bg-ftlm-cotton border border-ftlm-rule">Playoffs: <strong class="text-ftlm-brass">${escapeHtml(m.playoffs)}</strong></span>` : ''}
             </div>
-            <p class="text-xs sm:text-sm leading-relaxed text-[#221f1a]">${escapeHtml(m.writeup)}</p>
+            <p class="text-xs sm:text-sm leading-relaxed text-ftlm-ink font-broadsheet">${escapeHtml(m.writeup)}</p>
           </div>
         `).join('')}
       </div>
@@ -181,14 +181,14 @@ export function buildWireEntryCardHtml(entry, { highlightId = null } = {}) {
           const hasHeading = lines.length > 1 && (/:$/.test(first.trim()) || first.trim().length <= 48);
           return hasHeading
             ? `
-              <div class="rounded border border-[#cfc0a0] bg-[#fbf6ea] p-3">
-                <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-[#183324] border-b border-[#d9ccb2] pb-1 mb-2">${escapeHtml(first)}</div>
-                <pre class="font-mono text-[11.5px] leading-relaxed text-[#221d15] whitespace-pre-wrap break-words m-0">${escapeHtml(rest)}</pre>
+              <div class="rounded border border-ftlm-rule bg-ftlm-sheet p-3">
+                <div class="font-mono text-xs font-extrabold uppercase tracking-wider text-ftlm-green border-b border-ftlm-rowRule pb-1 mb-2">${escapeHtml(first)}</div>
+                <pre class="font-mono text-[11.5px] leading-relaxed text-ftlm-ink whitespace-pre-wrap break-words m-0">${escapeHtml(rest)}</pre>
               </div>
             `
             : `
-              <div class="rounded border border-[#cfc0a0] bg-[#fbf6ea] p-3">
-                <pre class="font-mono text-[11.5px] leading-relaxed text-[#221d15] whitespace-pre-wrap break-words m-0">${escapeHtml(block)}</pre>
+              <div class="rounded border border-ftlm-rule bg-ftlm-sheet p-3">
+                <pre class="font-mono text-[11.5px] leading-relaxed text-ftlm-ink whitespace-pre-wrap break-words m-0">${escapeHtml(block)}</pre>
               </div>
             `;
         }).join('')}
@@ -199,41 +199,41 @@ export function buildWireEntryCardHtml(entry, { highlightId = null } = {}) {
       ? entry.paragraphs
       : [entry.body || ''];
     bodyHtml = `
-      <div class="space-y-3 text-sm leading-relaxed text-[#1e1b16]">
+      <div class="space-y-3 text-sm leading-relaxed text-ftlm-ink font-broadsheet">
         ${paras.map(p => `<p class="whitespace-pre-line">${escapeHtml(p)}</p>`).join('')}
       </div>
     `;
   }
 
   const ownerTags = (entry.mentionedOwners || []).map(o => `
-    <button type="button" onclick="window.setWireOwnerFilter && window.setWireOwnerFilter('${escapeHtml(o).replace(/'/g, "\\'")}')" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#e6dcc4] hover:bg-[#d8c9a7] text-[#3a3122] border border-[#cbbd9f] cursor-pointer transition-colors">
+    <button type="button" onclick="window.setWireOwnerFilter && window.setWireOwnerFilter('${escapeHtml(o).replace(/'/g, "\\'")}')" class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-ftlm-sheet hover:bg-ftlm-greenTint hover:text-ftlm-green hover:border-ftlm-greenRule text-ftlm-slate border border-ftlm-rule cursor-pointer transition-colors">
       ${escapeHtml(o)}
     </button>
   `).join('');
 
   return `
-    <article id="wire-entry-${escapeHtml(entry.id)}" class="ftlm-clipping rounded-lg border-2 ${isHighlighted ? 'border-amber-500 ring-2 ring-amber-400/50' : 'border-[#c5b595]'} bg-[#f4ecd8] text-[#1c1914] p-4 sm:p-5 shadow-md">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 border-double border-[#9c8c6c]">
+    <article id="wire-entry-${escapeHtml(entry.id)}" class="ftlm-clipping rounded border ${isHighlighted ? 'border-2 border-ftlm-green ring-2 ring-ftlm-greenRule' : 'border-ftlm-rule'} bg-ftlm-cotton text-ftlm-ink p-4 sm:p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b-2 border-double border-ftlm-green/40">
         <div class="space-y-0.5">
-          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#5b4d36]">
-            <span class="px-2 py-0.5 rounded bg-[#183324] text-[#f3e6c8] font-bold">${meta.icon} ${escapeHtml(meta.label)}</span>
-            ${entry.isPlayoff ? `<span class="px-1.5 py-0.5 rounded bg-amber-800 text-amber-100 font-bold">🏆 PLAYOFFS</span>` : ''}
-            ${entry.season ? `<span class="font-bold text-[#183324]">${entry.season}</span>` : ''}
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-ftlm-muted">
+            <span class="px-2 py-0.5 rounded bg-ftlm-green text-ftlm-sheet font-bold">${meta.icon} ${escapeHtml(meta.label)}</span>
+            ${entry.isPlayoff ? `<span class="px-1.5 py-0.5 rounded bg-ftlm-brassTint text-ftlm-brass border border-ftlm-brassRule font-bold">🏆 PLAYOFFS</span>` : ''}
+            ${entry.season ? `<span class="font-bold text-ftlm-green">${entry.season}</span>` : ''}
             ${entry.week !== null && entry.week !== undefined ? `<span>• Week ${entry.week}</span>` : ''}
           </div>
-          <h3 class="text-base sm:text-lg font-extrabold text-[#161410] tracking-tight">${escapeHtml(entry.title)}</h3>
+          <h3 class="text-base sm:text-lg font-extrabold font-editorial text-ftlm-ink tracking-tight">${escapeHtml(entry.title)}</h3>
         </div>
-        <div class="text-right font-mono text-[11px] text-[#5c513f]">
+        <div class="text-right font-mono text-[11px] text-ftlm-muted">
           <div>${escapeHtml(dateStr)}</div>
-          <div class="text-[10px] opacity-80">By ${escapeHtml(entry.author || 'Paul')} • ${entry.wordCount || 0} words</div>
+          <div class="text-[10px] opacity-90">By ${escapeHtml(entry.author || 'Paul')} • ${entry.wordCount || 0} words</div>
         </div>
       </div>
 
       ${bodyHtml}
 
       ${ownerTags ? `
-        <div class="mt-4 pt-2.5 border-t border-[#d4c6a8] flex flex-wrap items-center gap-1.5">
-          <span class="text-[10px] font-mono uppercase tracking-wider text-[#6a5d47] mr-1">Mentioned:</span>
+        <div class="mt-4 pt-2.5 border-t border-ftlm-rowRule flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-ftlm-muted mr-1">Mentioned:</span>
           ${ownerTags}
         </div>
       ` : ''}
@@ -267,7 +267,7 @@ export function buildWireArchiveHtml({ archive = null, filters = {}, highlightId
       const m = WIRE_CATEGORY_META[cat];
       const active = activeCategory === cat;
       return `
-        <button type="button" onclick="window.setWireCategoryFilter && window.setWireCategoryFilter('${cat}')" class="px-2.5 py-1.5 rounded text-xs font-mono font-bold border transition-colors cursor-pointer whitespace-nowrap ${active ? 'bg-amber-500 text-[#0d1410] border-amber-400' : 'bg-[#0e1a14] text-[#d5cbb8] border-emerald-800/80 hover:border-amber-500/60'}">
+        <button type="button" onclick="window.setWireCategoryFilter && window.setWireCategoryFilter('${cat}')" class="px-2.5 py-1.5 rounded text-xs font-mono font-bold border transition-colors cursor-pointer whitespace-nowrap ${active ? 'bg-ftlm-green text-ftlm-sheet border-ftlm-green shadow-sm' : 'bg-ftlm-cotton text-ftlm-slate border-ftlm-rule hover:border-ftlm-green hover:bg-ftlm-greenTint hover:text-ftlm-green'}">
           ${m.icon} ${escapeHtml(m.label)}
         </button>
       `;
@@ -276,34 +276,34 @@ export function buildWireArchiveHtml({ archive = null, filters = {}, highlightId
   const listHtml = filtered.length > 0
     ? filtered.map(e => buildWireEntryCardHtml(e, { highlightId })).join('')
     : `
-      <div class="rounded-lg border border-emerald-800/70 bg-[#0d1812] p-8 text-center">
-        <div class="text-sm font-mono font-bold text-amber-300 mb-1">NO DISPATCHES MATCH YOUR FILTERS</div>
-        <p class="text-xs text-[#9fb5a6]">Try clearing the keyword search or switching season/category filters.</p>
+      <div class="rounded border border-ftlm-rule bg-ftlm-sheet p-8 text-center">
+        <div class="text-sm font-mono font-bold text-ftlm-green mb-1">NO DISPATCHES MATCH YOUR FILTERS</div>
+        <p class="text-xs text-ftlm-muted font-broadsheet">Try clearing the keyword search or switching season/category filters.</p>
       </div>
     `;
 
   return `
     ${buildWireTributeBannerHtml(archive)}
 
-    <div class="rounded-lg border border-emerald-800/70 bg-[#0d1712] p-3.5 mb-5 space-y-3">
+    <div class="rounded border border-ftlm-rule bg-ftlm-sheet p-3.5 mb-5 space-y-3 shadow-sm">
       <div class="flex flex-wrap items-center gap-2 overflow-x-auto pb-1">
         ${categoryButtons}
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
-        <select aria-label="Filter by season" onchange="window.setWireSeasonFilter && window.setWireSeasonFilter(this.value)" class="bg-[#08100c] text-[#ece3d0] border border-emerald-800 rounded px-2.5 py-1.5">
+        <select aria-label="Filter by season" onchange="window.setWireSeasonFilter && window.setWireSeasonFilter(this.value)" class="bg-ftlm-cotton text-ftlm-ink border border-ftlm-rule rounded px-2.5 py-1.5">
           <option value="all" ${activeSeason === 'all' ? 'selected' : ''}>All Seasons (${seasons.length})</option>
           ${seasons.map(y => `<option value="${y}" ${String(activeSeason) === String(y) ? 'selected' : ''}>Season ${y}</option>`).join('')}
         </select>
 
-        <select aria-label="Filter by manager" onchange="window.setWireOwnerFilter && window.setWireOwnerFilter(this.value)" class="bg-[#08100c] text-[#ece3d0] border border-emerald-800 rounded px-2.5 py-1.5">
+        <select aria-label="Filter by manager" onchange="window.setWireOwnerFilter && window.setWireOwnerFilter(this.value)" class="bg-ftlm-cotton text-ftlm-ink border border-ftlm-rule rounded px-2.5 py-1.5">
           <option value="all" ${activeOwner === 'all' ? 'selected' : ''}>All Managers</option>
           ${allOwners.map(o => `<option value="${escapeHtml(o)}" ${activeOwner === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
         </select>
 
-        <input type="search" aria-label="Search The Wire archive" value="${escapeHtml(activeQuery)}" placeholder="Search clippings (e.g. D'Oh, 200 burger)..." oninput="window.setWireSearchQuery && window.setWireSearchQuery(this.value)" class="bg-[#08100c] text-[#ece3d0] placeholder-[#6c8577] border border-emerald-800 rounded px-2.5 py-1.5" />
+        <input type="search" aria-label="Search The Wire archive" value="${escapeHtml(activeQuery)}" placeholder="Search clippings (e.g. D'Oh, 200 burger)..." oninput="window.setWireSearchQuery && window.setWireSearchQuery(this.value)" class="bg-ftlm-cotton text-ftlm-ink placeholder-ftlm-muted border border-ftlm-rule rounded px-2.5 py-1.5" />
       </div>
-      <div class="text-[11px] font-mono text-[#8ea899]">
-        Showing <strong class="text-amber-300">${filtered.length}</strong> of ${entries.length} archived dispatches
+      <div class="text-[11px] font-mono text-ftlm-muted">
+        Showing <strong class="text-ftlm-green">${filtered.length}</strong> of ${entries.length} archived dispatches
       </div>
     </div>
 
@@ -320,23 +320,23 @@ export function buildMatchupWireStripHtml(weekCommentary) {
 
   const buttons = [];
   if (recapId) {
-    buttons.push(`<button type="button" onclick="window.openWireEntry && window.openWireEntry('${escapeHtml(recapId)}')" class="px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/50 cursor-pointer">📝 Read Paul's Recap</button>`);
+    buttons.push(`<button type="button" onclick="window.openWireEntry && window.openWireEntry('${escapeHtml(recapId)}')" class="px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-ftlm-cotton hover:bg-ftlm-green hover:text-ftlm-sheet text-ftlm-green border border-ftlm-greenRule transition-colors cursor-pointer">📝 Read Paul's Recap</button>`);
   }
   if (previewId) {
-    buttons.push(`<button type="button" onclick="window.openWireEntry && window.openWireEntry('${escapeHtml(previewId)}')" class="px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-emerald-900/50 hover:bg-emerald-800/60 text-emerald-200 border border-emerald-600/50 cursor-pointer">⚔️ Original Previews Email</button>`);
+    buttons.push(`<button type="button" onclick="window.openWireEntry && window.openWireEntry('${escapeHtml(previewId)}')" class="px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-ftlm-cotton hover:bg-ftlm-green hover:text-ftlm-sheet text-ftlm-green border border-ftlm-greenRule transition-colors cursor-pointer">⚔️ Original Previews Email</button>`);
   }
   if (alternateUniverseId) {
-    buttons.push(`<button type="button" onclick="window.openWireEntry && window.openWireEntry('${escapeHtml(alternateUniverseId)}')" class="px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-emerald-900/50 hover:bg-emerald-800/60 text-emerald-200 border border-emerald-600/50 cursor-pointer">🌌 Alternate Universe</button>`);
+    buttons.push(`<button type="button" onclick="window.openWireEntry && window.openWireEntry('${escapeHtml(alternateUniverseId)}')" class="px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-ftlm-cotton hover:bg-ftlm-green hover:text-ftlm-sheet text-ftlm-green border border-ftlm-greenRule transition-colors cursor-pointer">🌌 Alternate Universe</button>`);
   }
 
   const excerpt = weekCommentary.recapExcerpt
-    ? `<p class="text-xs text-[#d7cfbe] italic mt-2 leading-relaxed">“${escapeHtml(weekCommentary.recapExcerpt)}”</p>`
+    ? `<p class="text-xs text-ftlm-slate font-broadsheet italic mt-2 leading-relaxed">“${escapeHtml(weekCommentary.recapExcerpt)}”</p>`
     : '';
 
   return `
-    <div class="rounded-lg border border-amber-500/40 bg-[#101c16] p-3.5 mb-4">
+    <div class="rounded border border-ftlm-greenRule bg-ftlm-greenTint/80 p-3.5 mb-4 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-mono font-bold text-amber-300 uppercase tracking-wider">🗞️ From The Wire — Commissioner's Dispatches</span>
+        <span class="text-xs font-mono font-bold text-ftlm-green uppercase tracking-wider">🗞️ From The Wire — Commissioner's Dispatches</span>
         <div class="flex flex-wrap items-center gap-1.5">${buttons.join('')}</div>
       </div>
       ${excerpt}

@@ -1,13 +1,15 @@
 /**
  * Standings & Dynasty Leaderboard Component Renderers
  */
-import { CRT_THEME } from '../theme/theme.js';
+import { CRT_THEME, pickTheme } from '../theme/theme.js';
 
 /**
  * Builds HTML table rows for the Dynasty Leaderboard
  */
 export function buildDynastyLeaderboardRows({ leaderboard = [], championships = [], theme = CRT_THEME }) {
   const dTheme = theme.dynasty || CRT_THEME.dynasty;
+  const rowHoverBg = pickTheme(theme, { ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-white/10', pride: 'hover:bg-white/10' });
+  const boxHintCls = pickTheme(theme, { ftlm: 'text-ftlm-green', crt: 'text-amber-400', pride: 'text-amber-400' });
 
   return leaderboard.map((entry, idx) => {
     const owner = entry.ownerName;
@@ -26,9 +28,9 @@ export function buildDynastyLeaderboardRows({ leaderboard = [], championships = 
         const finalWk = item.year >= 2021 ? 17 : 16;
         const clickAttr = item.year ? `onclick="event.stopPropagation(); window.jumpToMatchup(${item.year}, ${finalWk}, '${(owner || '').replace(/'/g, "\\'")}')"` : '';
         return `
-          <div class="py-0.5 cursor-pointer hover:bg-white/10 px-1 rounded transition-colors flex items-center justify-between group/bin" ${clickAttr} title="Jump to ${item.year} Playoff Matchup">
+          <div class="py-0.5 cursor-pointer ${rowHoverBg} px-1 rounded transition-colors flex items-center justify-between group/bin" ${clickAttr} title="Jump to ${item.year} Playoff Matchup">
             <span>• ${item.year}: <span class="font-bold ${dTheme.accentText}">${item.teamName || owner}</span> <span class="text-[10px] opacity-75">(${item.rank}${item.rank === 1 ? 'st' : (item.rank === 2 ? 'nd' : (item.rank === 3 ? 'rd' : 'th'))} Place)</span></span>
-            <span class="text-[9px] opacity-0 group-hover/bin:opacity-100 transition-opacity font-mono font-bold text-amber-400 ml-1">📋 Box ➔</span>
+            <span class="text-[9px] opacity-0 group-hover/bin:opacity-100 transition-opacity font-mono font-bold ${boxHintCls} ml-1">📋 Box ➔</span>
           </div>
         `;
       }).join('');
@@ -57,9 +59,9 @@ export function buildDynastyLeaderboardRows({ leaderboard = [], championships = 
       const listStr = scChamps.map(ch => {
         const clickAttr = `onclick="event.stopPropagation(); window.jumpToMatchup(${ch.seasonYear}, 1, '${(owner || '').replace(/'/g, "\\'")}')"`;
         return `
-          <div class="py-0.5 cursor-pointer hover:bg-white/10 px-1 rounded transition-colors flex items-center justify-between group/sc" ${clickAttr} title="Jump to ${ch.seasonYear} Season">
+          <div class="py-0.5 cursor-pointer ${rowHoverBg} px-1 rounded transition-colors flex items-center justify-between group/sc" ${clickAttr} title="Jump to ${ch.seasonYear} Season">
             <span>• ${ch.seasonYear}: <span class="font-bold ${dTheme.accentText}">${ch.scoringChampTeam}</span> (${ch.scoringChampPF ? ch.scoringChampPF.toFixed(1) : ''} PF)</span>
-            <span class="text-[9px] opacity-0 group-hover/sc:opacity-100 transition-opacity font-mono font-bold text-amber-400 ml-1">📋 Box ➔</span>
+            <span class="text-[9px] opacity-0 group-hover/sc:opacity-100 transition-opacity font-mono font-bold ${boxHintCls} ml-1">📋 Box ➔</span>
           </div>
         `;
       }).join('');
@@ -80,9 +82,9 @@ export function buildDynastyLeaderboardRows({ leaderboard = [], championships = 
         const playWk = yr >= 2021 ? 15 : 14;
         const clickAttr = `onclick="event.stopPropagation(); window.jumpToMatchup(${yr}, ${playWk}, '${(owner || '').replace(/'/g, "\\'")}')"`;
         return `
-          <div class="py-0.5 text-xs text-left cursor-pointer hover:bg-white/10 px-1 rounded transition-colors flex items-center justify-between group/po" ${clickAttr} title="Jump to ${yr} Playoffs">
+          <div class="py-0.5 text-xs text-left cursor-pointer ${rowHoverBg} px-1 rounded transition-colors flex items-center justify-between group/po" ${clickAttr} title="Jump to ${yr} Playoffs">
             <span>• ${yr} Playoff Qualifier</span>
-            <span class="text-[9px] opacity-0 group-hover/po:opacity-100 transition-opacity font-mono font-bold text-amber-400 ml-1">📋 Box ➔</span>
+            <span class="text-[9px] opacity-0 group-hover/po:opacity-100 transition-opacity font-mono font-bold ${boxHintCls} ml-1">📋 Box ➔</span>
           </div>
         `;
       }).join('');
@@ -101,33 +103,38 @@ export function buildDynastyLeaderboardRows({ leaderboard = [], championships = 
     const dOhCount = entry.dOhs || 0;
     if (dOhCount > 0) {
       const details = entry.dOhDetails || [];
-      const isPride = theme.name === 'pride';
-      const badgeCls = isPride
-        ? 'px-2 py-0.5 bg-red-100 text-red-700 border border-red-300 font-extrabold rounded-lg text-xs shadow-sm hover:bg-red-200 transition-all'
-        : 'px-2 py-0.5 bg-red-950 text-red-400 border border-red-700 font-extrabold rounded text-xs shadow-sm hover:bg-red-900 transition-all';
+      const badgeCls = pickTheme(theme, {
+        pride: 'px-2 py-0.5 bg-red-100 text-red-700 border border-red-300 font-extrabold rounded-lg text-xs shadow-sm hover:bg-red-200 transition-all',
+        ftlm: 'px-2 py-0.5 bg-ftlm-crimsonTint text-ftlm-crimson border border-ftlm-crimsonRule font-extrabold rounded text-xs shadow-sm hover:bg-red-100 transition-all',
+        crt: 'px-2 py-0.5 bg-red-950 text-red-400 border border-red-700 font-extrabold rounded text-xs shadow-sm hover:bg-red-900 transition-all'
+      });
 
       const listStr = details.map(d => {
-        const benchCls = isPride ? 'font-bold text-pink-700' : 'font-bold text-emerald-400';
-        const startCls = isPride ? 'text-red-600' : 'text-red-400';
-        const gainCls = isPride ? 'text-amber-700 font-bold' : 'text-amber-400 font-bold';
+        const benchCls = pickTheme(theme, { pride: 'font-bold text-pink-700', ftlm: 'font-bold text-ftlm-green', crt: 'font-bold text-emerald-400' });
+        const startCls = pickTheme(theme, { pride: 'text-red-600', ftlm: 'text-ftlm-crimson', crt: 'text-red-400' });
+        const gainCls = pickTheme(theme, { pride: 'text-amber-700 font-bold', ftlm: 'text-ftlm-brass font-bold', crt: 'text-amber-400 font-bold' });
+        const dOhLinkCls = pickTheme(theme, { pride: 'text-pink-600', ftlm: 'text-ftlm-green font-mono', crt: 'text-amber-400 font-mono' });
         const targetYr = d.year || (typeof currentSeason !== 'undefined' ? currentSeason : '');
         const safeOwner = (owner || '').replace(/'/g, "\\'");
         const clickAttr = `onclick="event.stopPropagation(); window.jumpToMatchup(${targetYr || 'window.currentMatchupSeason'}, ${d.week}, '${safeOwner}')"`;
         return `
-          <div class="py-1 px-1.5 rounded hover:bg-white/10 transition-all flex items-center justify-between cursor-pointer group" ${clickAttr} title="Click to view Week ${d.week} Matchup & Box Score">
+          <div class="py-1 px-1.5 rounded ${rowHoverBg} transition-all flex items-center justify-between cursor-pointer group" ${clickAttr} title="Click to view Week ${d.week} Matchup & Box Score">
             <div class="text-left">• ${d.year ? `${d.year} ` : ''}W${d.week}: Benched <span class="${benchCls}">${d.benchPlayer}</span> (${d.benchPoints} pts) for <span class="${startCls}">${d.starter}</span> (${d.starterPoints} pts) ➔ <span class="${gainCls}">+${d.netGain} PF</span></div>
-            <span class="text-[9px] opacity-0 group-hover:opacity-100 transition-opacity ml-1.5 shrink-0 font-bold ${isPride ? 'text-pink-600' : 'text-amber-400 font-mono'}">➔ Box</span>
+            <span class="text-[9px] opacity-0 group-hover:opacity-100 transition-opacity ml-1.5 shrink-0 font-bold ${dOhLinkCls}">➔ Box</span>
           </div>
         `;
       }).join('');
+
+      const dOhHeadCls = pickTheme(theme, { ftlm: 'text-ftlm-crimson', crt: 'text-red-500', pride: 'text-red-500' });
+      const dOhFootCls = pickTheme(theme, { ftlm: 'text-ftlm-brass', crt: 'text-amber-500', pride: 'text-amber-500' });
 
       dOhHtml = `
         <div class="tooltip-trigger inline-block cursor-pointer">
           <span class="${badgeCls}">🤦‍♂️ ${dOhCount}</span>
           <div class="tooltip-content tooltip-content-right${rowPopDir} p-3 ${dTheme.scoringTitles.container} text-xs shadow-2xl text-left min-w-[280px] z-50">
-            <div class="font-bold text-red-500 border-b border-current/20 pb-1 mb-1 font-mono">🤦‍♂️ ${owner}'s D'Oh! Blunders (${dOhCount})</div>
+            <div class="font-bold ${dOhHeadCls} border-b border-current/20 pb-1 mb-1 font-mono">🤦‍♂️ ${owner}'s D'Oh! Blunders (${dOhCount})</div>
             ${listStr || '<div class="text-xs opacity-75">1-player swap win opportunities missed</div>'}
-            <div class="text-[10px] text-amber-500 font-bold pt-1 mt-1 border-t border-current/20 text-center">
+            <div class="text-[10px] ${dOhFootCls} font-bold pt-1 mt-1 border-t border-current/20 text-center">
               💡 Click any blunder to view full matchup box score
             </div>
           </div>

@@ -1,6 +1,19 @@
 /**
- * Theme Configurations for Y2K (CRT Green) and Pride Guys (Pastel Rainbow)
+ * Theme Configurations for Y2K (CRT Green), Pride Guys (Pastel Rainbow),
+ * and For the Love of Money (Light-Mode Broadsheet Newspaper & Greenback).
  */
+
+export function resolveThemeMode(theme) {
+  const name = String(theme?.name || 'crt').toLowerCase();
+  if (name === 'pride') return 'pride';
+  if (name === 'ftlm') return 'ftlm';
+  return 'crt';
+}
+
+export function pickTheme(theme, variants) {
+  const mode = resolveThemeMode(theme);
+  return variants[mode] !== undefined ? variants[mode] : variants.crt;
+}
 
 export const CRT_THEME = {
   name: 'crt',
@@ -140,65 +153,77 @@ export const FTLM_THEME = {
   name: 'ftlm',
   fontFamily: 'font-mono',
 
-  // Stat Card Popover (Speakeasy Charcoal & Burnished Gold)
+  // Stat Card Popover (Crisp Cotton Paper & Engraved Hunter Green)
   statPopover: {
-    containerClass: 'p-2.5 bg-[#0a120e] text-[#efe6d2] rounded border-2 border-[#c9a24b] text-xs shadow-2xl p-3 text-left font-mono z-50 w-72',
-    headerClass: 'font-bold text-[#e6c87a] border-b border-[#254434] pb-1 mb-1',
-    rowClass: 'py-1 border-b border-[#1c3327]/80 flex items-center justify-between text-[11px] font-mono',
-    ownerClass: 'font-bold text-[#f3ead8]',
-    subClass: 'text-[10px] text-[#8fad9c] block',
-    valClass: 'font-extrabold text-[#e6c87a] bg-[#12241b] px-1.5 py-0.5 border border-[#c9a24b]/60 text-[10px]',
-    emptyClass: 'text-[#6c8577] italic'
+    containerClass: 'p-3 bg-ftlm-cotton text-ftlm-ink rounded border-2 border-ftlm-green text-xs shadow-xl text-left font-mono z-50 w-72',
+    headerClass: 'font-bold text-ftlm-green border-b border-ftlm-rule pb-1 mb-1',
+    rowClass: 'py-1 border-b border-ftlm-rowRule flex items-center justify-between text-[11px] font-mono',
+    ownerClass: 'font-bold text-ftlm-ink',
+    subClass: 'text-[10px] text-ftlm-muted block',
+    valClass: 'font-extrabold text-ftlm-green bg-ftlm-greenTint px-1.5 py-0.5 border border-ftlm-greenRule text-[10px] rounded',
+    emptyClass: 'text-ftlm-muted italic'
   },
 
   // Ring Badge & Popover
   ring: {
-    badgeClass: 'px-1.5 py-0.5 bg-[#2a210f] text-[#e8c97b] font-bold border border-[#c9a24b] rounded text-[10px] hover:bg-[#3a2d14] shadow-sm',
-    containerClass: 'p-3 bg-[#0a120e] text-[#efe6d2] rounded border-2 border-[#c9a24b] text-xs shadow-2xl text-left font-mono z-50 w-72',
-    headerClass: 'font-bold text-[#e6c87a] border-b border-[#6e5523] pb-1 mb-1.5 flex items-center justify-between',
-    countBadgeClass: 'text-[10px] text-[#e6c87a] font-bold',
-    subtitleClass: 'text-[10px] text-[#8fad9c] mb-1 font-bold',
-    rowClass: 'py-1 border-b border-[#5e481e]/40 flex items-center justify-between text-[11px] font-mono',
-    titleClass: 'font-bold text-[#f0d78c]',
-    roleClass: 'text-[10px] text-[#c9a24b] block',
-    ownerClass: 'font-bold text-[#d5e5da]',
-    teamClass: 'text-[9px] text-[#8fad9c] block'
+    badgeClass: 'px-1.5 py-0.5 bg-ftlm-brassTint text-ftlm-brass font-bold border border-ftlm-brassRule rounded text-[10px] hover:bg-amber-100 shadow-sm',
+    containerClass: 'p-3 bg-ftlm-cotton text-ftlm-ink rounded border-2 border-ftlm-brassRule text-xs shadow-xl text-left font-mono z-50 w-72',
+    headerClass: 'font-bold text-ftlm-brass border-b border-ftlm-rule pb-1 mb-1.5 flex items-center justify-between',
+    countBadgeClass: 'text-[10px] text-ftlm-brass font-bold',
+    subtitleClass: 'text-[10px] text-ftlm-muted mb-1 font-bold',
+    rowClass: 'py-1 border-b border-ftlm-rowRule flex items-center justify-between text-[11px] font-mono',
+    titleClass: 'font-bold text-ftlm-brass',
+    roleClass: 'text-[10px] text-ftlm-slate block',
+    ownerClass: 'font-bold text-ftlm-ink',
+    teamClass: 'text-[9px] text-ftlm-muted block'
   },
 
   // Player Draft Popover (unused when Draft tab is dropped, kept for safe parity)
   draftPopover: {
-    containerClass: 'p-2.5 bg-[#0a120e] text-[#efe6d2] rounded border-2 border-[#c9a24b] text-xs shadow-2xl p-3 text-left font-mono z-50 w-72',
-    headerClass: 'font-bold text-[#e6c87a] border-b border-[#254434] pb-1 mb-1 flex items-center justify-between',
-    countBadgeClass: 'text-[10px] text-[#e6c87a] font-bold',
-    subtitleClass: 'text-[10px] text-[#8fad9c] mb-1',
-    rowClass: 'py-1 border-b border-[#1c3327]/70 flex items-center justify-between text-[11px]',
-    yearRoundClass: 'font-bold text-[#e6c87a]',
-    pickSubClass: 'text-[10px] text-[#8fad9c] block',
-    ownerClass: 'font-bold text-[#f3ead8]',
-    teamClass: 'text-[9px] text-[#8fad9c] block'
+    containerClass: 'p-3 bg-ftlm-cotton text-ftlm-ink rounded border-2 border-ftlm-green text-xs shadow-xl text-left font-mono z-50 w-72',
+    headerClass: 'font-bold text-ftlm-green border-b border-ftlm-rule pb-1 mb-1 flex items-center justify-between',
+    countBadgeClass: 'text-[10px] text-ftlm-brass font-bold',
+    subtitleClass: 'text-[10px] text-ftlm-muted mb-1',
+    rowClass: 'py-1 border-b border-ftlm-rowRule flex items-center justify-between text-[11px]',
+    yearRoundClass: 'font-bold text-ftlm-brass',
+    pickSubClass: 'text-[10px] text-ftlm-muted block',
+    ownerClass: 'font-bold text-ftlm-ink',
+    teamClass: 'text-[9px] text-ftlm-muted block'
   },
 
   // Dynasty Leaderboard & Standings
   dynasty: {
     bins: {
-      '1st': { badge: 'bg-[#2b2210] text-[#f2d482]', border: 'border-[#c9a24b]' },
-      '2nd': { badge: 'bg-[#13221b] text-slate-200', border: 'border-slate-400' },
-      '3rd': { badge: 'bg-[#1c1a14] text-[#d69f61]', border: 'border-[#9a6b35]' },
-      '4th': { badge: 'bg-[#102119] text-emerald-300', border: 'border-emerald-700' },
-      '5th_6th': { badge: 'bg-[#0e1c15] text-[#8fad9c]', border: 'border-[#254434]' },
-      '7th_12th': { badge: 'bg-[#080f0c] text-[#5e786a]', border: 'border-[#182e23]' }
+      '1st': { badge: 'bg-ftlm-brassTint text-ftlm-brass', border: 'border-ftlm-brassRule' },
+      '2nd': { badge: 'bg-[#ecebe6] text-[#3e4540]', border: 'border-[#b4b8b2]' },
+      '3rd': { badge: 'bg-[#f4e7db] text-[#7d4a1e]', border: 'border-[#c99c72]' },
+      '4th': { badge: 'bg-ftlm-greenTint text-ftlm-green', border: 'border-ftlm-greenRule' },
+      '5th_6th': { badge: 'bg-[#efe9db] text-ftlm-slate', border: 'border-ftlm-rule' },
+      '7th_12th': { badge: 'bg-ftlm-sheet text-ftlm-muted', border: 'border-ftlm-rowRule' }
     },
     scoringTitles: {
-      badge: 'bg-[#13261d] text-[#e6c87a] font-black border border-[#c9a24b] rounded text-xs shadow-sm',
-      container: 'bg-[#0a120e] text-[#efe6d2] rounded border-2 border-[#c9a24b] text-xs shadow-2xl p-3 text-left min-w-[220px] z-50'
+      badge: 'bg-ftlm-greenTint text-ftlm-green font-black border border-ftlm-greenRule rounded text-xs shadow-sm',
+      container: 'bg-ftlm-cotton text-ftlm-ink rounded border-2 border-ftlm-green text-xs shadow-xl p-3 text-left min-w-[220px] z-50'
     },
     playoffApps: {
-      badge: 'bg-[#11241b] text-[#cce3d4] font-bold border border-[#2d5943] rounded text-xs shadow-sm',
-      container: 'bg-[#0a120e] text-[#efe6d2] rounded border-2 border-[#c9a24b] text-xs shadow-2xl p-3 z-50'
+      badge: 'bg-ftlm-cotton text-ftlm-ink font-bold border border-ftlm-rule rounded text-xs shadow-sm',
+      container: 'bg-ftlm-cotton text-ftlm-ink rounded border-2 border-ftlm-green text-xs shadow-xl p-3 z-50'
     },
-    rowClass: 'border-b border-[#1a3025] hover:bg-[#13241b]/70 transition-colors',
-    ownerClass: 'font-bold text-[#f3ead8]',
-    rankClass: 'text-[#c9a24b] font-mono',
-    accentText: 'text-[#e6c87a] font-mono'
+    rowClass: 'border-b border-ftlm-rowRule hover:bg-ftlm-hover/70 transition-colors',
+    ownerClass: 'font-bold text-ftlm-ink',
+    rankClass: 'text-ftlm-muted font-mono',
+    accentText: 'text-ftlm-green font-mono'
+  },
+
+  // Chart.js palette for Analytics tab
+  charts: {
+    textColor: '#191d19',
+    mutedColor: '#4a5248',
+    gridColor: 'rgba(22, 66, 44, 0.14)',
+    positiveBar: '#1f5a3c',
+    negativeBar: '#9b2626',
+    scatterBg: '#16422c',
+    scatterBorder: '#855a16',
+    font: 'JetBrains Mono'
   }
 };

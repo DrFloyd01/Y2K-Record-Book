@@ -1,7 +1,7 @@
 /**
  * Playoff & Postseason Bracket Component Renderers
  */
-import { CRT_THEME } from '../theme/theme.js';
+import { CRT_THEME, pickTheme, resolveThemeMode } from '../theme/theme.js';
 import { formatPlayoffWeek } from '../analytics/statRecords.js';
 
 /**
@@ -9,8 +9,9 @@ import { formatPlayoffWeek } from '../analytics/statRecords.js';
  */
 export function buildConsolationLadderHtml({ season, consolationMatchups = [], standings = [], theme = CRT_THEME }) {
   if (!consolationMatchups || consolationMatchups.length === 0) return '';
-  const isCrt = theme.name === 'crt';
-  const isPride = Boolean(theme && theme.name === 'pride');
+  const mode = resolveThemeMode(theme);
+  const isCrt = mode === 'crt';
+  const isPride = mode === 'pride';
 
   // Group Consolation Games by Week
   const consByWk = {};
@@ -74,18 +75,37 @@ export function buildConsolationLadderHtml({ season, consolationMatchups = [], s
   ladderPlacements.forEach((lp) => {
     const stat = consStats[lp.owner] || { wins: 0, losses: 0, pf: 0 };
     const badgeClass = lp.draftPick === 1
-      ? (isCrt ? 'bg-amber-950 text-amber-300 border-amber-500' : 'bg-amber-100 text-amber-900 border-amber-300')
+      ? pickTheme(theme, {
+          crt: 'bg-amber-950 text-amber-300 border-amber-500',
+          pride: 'bg-amber-100 text-amber-900 border-amber-300',
+          ftlm: 'bg-ftlm-brassTint text-ftlm-brass border-ftlm-brassRule'
+        })
       : (lp.draftPick === 2
-        ? (isCrt ? 'bg-emerald-950 text-slate-300 border-slate-500' : 'bg-slate-100 text-slate-800 border-slate-300')
-        : (isCrt ? 'bg-black text-emerald-400 border-emerald-800' : 'bg-pink-50 text-pink-700 border-pink-200'));
+        ? pickTheme(theme, {
+            crt: 'bg-emerald-950 text-slate-300 border-slate-500',
+            pride: 'bg-slate-100 text-slate-800 border-slate-300',
+            ftlm: 'bg-[#ecebe6] text-[#3e4540] border-[#b4b8b2]'
+          })
+        : pickTheme(theme, {
+            crt: 'bg-black text-emerald-400 border-emerald-800',
+            pride: 'bg-pink-50 text-pink-700 border-pink-200',
+            ftlm: 'bg-ftlm-cotton text-ftlm-slate border-ftlm-rule'
+          }));
+
+    const rowBorderCls = pickTheme(theme, { crt: 'border-emerald-950', pride: 'border-pink-100', ftlm: 'border-ftlm-rowRule' });
+    const teamTextCls = pickTheme(theme, { crt: 'text-emerald-300', pride: 'text-pink-700', ftlm: 'text-ftlm-ink' });
+    const ownerSubCls = pickTheme(theme, { crt: 'text-emerald-500', pride: 'text-purple-700', ftlm: 'text-ftlm-muted' });
+    const finishCls = pickTheme(theme, { crt: 'text-emerald-400 font-mono', pride: 'text-purple-900 font-sans', ftlm: 'text-ftlm-slate font-mono' });
+    const recCls = pickTheme(theme, { crt: 'font-mono text-emerald-300', pride: 'font-sans font-bold text-purple-800', ftlm: 'font-mono font-bold text-ftlm-ink' });
+    const pfCls = pickTheme(theme, { crt: 'font-mono text-emerald-400', pride: 'font-sans font-bold text-pink-700', ftlm: 'font-mono font-bold text-ftlm-green' });
 
     consTableRows += `
-      <tr class="border-b ${isCrt ? 'border-emerald-950' : 'border-pink-100'} text-xs">
+      <tr class="border-b ${rowBorderCls} text-xs">
         <td class="p-2"><span class="px-1.5 py-0.5 font-bold border rounded text-[11px] ${badgeClass}">Pick #${lp.draftPick}</span></td>
-        <td class="p-2 font-bold ${isCrt ? 'text-emerald-300' : 'text-pink-700'}">${lp.team} <span class="text-[10px] ${isCrt ? 'text-emerald-500' : 'text-purple-700'} block">[${lp.owner}]</span></td>
-        <td class="p-2 font-semibold ${isCrt ? 'text-emerald-400 font-mono' : 'text-purple-900 font-sans'} text-xs">${lp.label}</td>
-        <td class="p-2 text-center ${isCrt ? 'font-mono text-emerald-300' : 'font-sans font-bold text-purple-800'}">${stat.wins}-${stat.losses}</td>
-        <td class="p-2 text-right ${isCrt ? 'font-mono text-emerald-400' : 'font-sans font-bold text-pink-700'}">${stat.pf.toFixed(2)}</td>
+        <td class="p-2 font-bold ${teamTextCls}">${lp.team} <span class="text-[10px] ${ownerSubCls} block">[${lp.owner}]</span></td>
+        <td class="p-2 font-semibold ${finishCls} text-xs">${lp.label}</td>
+        <td class="p-2 text-center ${recCls}">${stat.wins}-${stat.losses}</td>
+        <td class="p-2 text-right ${pfCls}">${stat.pf.toFixed(2)}</td>
       </tr>
     `;
   });
@@ -124,36 +144,64 @@ export function buildConsolationLadderHtml({ season, consolationMatchups = [], s
 
       const homeCardHighlight = isCrt
         ? (isHomeWin ? 'font-bold text-emerald-300 bg-emerald-950/80 px-1 py-0.5 rounded border border-emerald-500 crt-glow' : 'text-emerald-600 px-1')
-        : (isHomeWin ? 'font-bold text-pink-700 bg-pink-50/80 px-1 py-0.5 rounded border border-pink-300 crt-glow-pink-pink' : 'text-purple-800 px-1');
+        : (isPride
+            ? (isHomeWin ? 'font-bold text-pink-700 bg-pink-50/80 px-1 py-0.5 rounded border border-pink-300 crt-glow-pink-pink' : 'text-purple-800 px-1')
+            : (isHomeWin ? 'font-bold text-ftlm-green bg-ftlm-greenTint px-1.5 py-0.5 rounded border border-ftlm-greenRule' : 'text-ftlm-muted px-1'));
 
       const awayCardHighlight = isCrt
         ? (isAwayWin ? 'font-bold text-emerald-300 bg-emerald-950/80 px-1 py-0.5 rounded border border-emerald-500 crt-glow' : 'text-emerald-600 px-1')
-        : (isAwayWin ? 'font-bold text-pink-700 bg-pink-50/80 px-1 py-0.5 rounded border border-pink-300 crt-glow-pink-pink' : 'text-purple-800 px-1');
+        : (isPride
+            ? (isAwayWin ? 'font-bold text-pink-700 bg-pink-50/80 px-1 py-0.5 rounded border border-pink-300 crt-glow-pink-pink' : 'text-purple-800 px-1')
+            : (isAwayWin ? 'font-bold text-ftlm-green bg-ftlm-greenTint px-1.5 py-0.5 rounded border border-ftlm-greenRule' : 'text-ftlm-muted px-1'));
 
       const safeHomeOwner = (m.homeOwner || '').replace(/'/g, "\\'");
       const safeAwayOwner = (m.awayOwner || '').replace(/'/g, "\\'");
+      const cardCls = pickTheme(theme, {
+        crt: 'bg-black/95 border-emerald-900 hover:border-emerald-500',
+        pride: 'bg-white/95 border-pink-200 hover:border-pink-400',
+        ftlm: 'bg-ftlm-cotton border-ftlm-rule hover:border-ftlm-green'
+      });
+      const rungHeadCls = pickTheme(theme, {
+        crt: 'text-emerald-500 border-emerald-950',
+        pride: 'text-purple-900/70 border-pink-100',
+        ftlm: 'text-ftlm-muted border-ftlm-rowRule'
+      });
+      const boxHintCls = pickTheme(theme, { crt: 'text-amber-400 font-mono', pride: 'text-pink-600 font-bold', ftlm: 'text-ftlm-green font-mono font-bold' });
+      const ownerTagCls = pickTheme(theme, { crt: 'text-emerald-700', pride: 'text-purple-700', ftlm: 'text-ftlm-muted' });
+      const scoreFont = isPride ? 'font-sans' : 'font-mono';
 
       wkListHtml += `
-        <div class="${isCrt ? 'bg-black/95 border-emerald-900 hover:border-emerald-500' : 'bg-white/95 border-pink-200 hover:border-pink-400'} p-2.5 rounded-xl border shadow-sm text-xs space-y-1 cursor-pointer transition-all hover:scale-[1.01] group" onclick="window.jumpToMatchup(${season}, ${m.weekNumber || m.week}, '${safeHomeOwner}', '${safeAwayOwner}')" title="Click to view consolation matchup & rosters">
-          <div class="text-[9px] font-bold ${isCrt ? 'text-emerald-500 border-emerald-950' : 'text-purple-900/70 border-pink-100'} border-b pb-0.5 flex justify-between">
+        <div class="${cardCls} p-2.5 rounded-xl border shadow-sm text-xs space-y-1 cursor-pointer transition-all hover:scale-[1.01] group" onclick="window.jumpToMatchup(${season}, ${m.weekNumber || m.week}, '${safeHomeOwner}', '${safeAwayOwner}')" title="Click to view consolation matchup & rosters">
+          <div class="text-[9px] font-bold ${rungHeadCls} border-b pb-0.5 flex justify-between">
             <span>${rungLabel}</span>
-            <span class="text-[8px] opacity-0 group-hover:opacity-100 transition-opacity ${isCrt ? 'text-amber-400 font-mono' : 'text-pink-600 font-bold'}">📋 Box ➔</span>
+            <span class="text-[8px] opacity-0 group-hover:opacity-100 transition-opacity ${boxHintCls}">📋 Box ➔</span>
           </div>
           <div class="flex justify-between items-center ${homeCardHighlight}">
-            <span class="truncate">#${m.homeSeed} ${m.homeTeam} <span class="text-[10px] ${isCrt ? 'text-emerald-700' : 'text-purple-700'} font-normal">[${m.homeOwner}]</span></span>
-            <span class="${isCrt ? 'font-mono' : 'font-sans'} ml-2 font-bold">${(m.homeScore || 0).toFixed(2)}</span>
+            <span class="truncate">#${m.homeSeed} ${m.homeTeam} <span class="text-[10px] ${ownerTagCls} font-normal">[${m.homeOwner}]</span></span>
+            <span class="${scoreFont} ml-2 font-bold">${(m.homeScore || 0).toFixed(2)}</span>
           </div>
           <div class="flex justify-between items-center ${awayCardHighlight}">
-            <span class="truncate">#${m.awaySeed} ${m.awayTeam} <span class="text-[10px] ${isCrt ? 'text-emerald-700' : 'text-purple-700'} font-normal">[${m.awayOwner}]</span></span>
-            <span class="${isCrt ? 'font-mono' : 'font-sans'} ml-2 font-bold">${(m.awayScore || 0).toFixed(2)}</span>
+            <span class="truncate">#${m.awaySeed} ${m.awayTeam} <span class="text-[10px] ${ownerTagCls} font-normal">[${m.awayOwner}]</span></span>
+            <span class="${scoreFont} ml-2 font-bold">${(m.awayScore || 0).toFixed(2)}</span>
           </div>
         </div>
       `;
     });
 
+    const wkWrapCls = pickTheme(theme, {
+      crt: 'bg-emerald-950/20 border-emerald-800',
+      pride: 'bg-pink-50/60 border-pink-200',
+      ftlm: 'bg-ftlm-sheet border-ftlm-rule'
+    });
+    const wkTitleCls = pickTheme(theme, {
+      crt: 'text-emerald-400',
+      pride: 'text-pink-700',
+      ftlm: 'text-ftlm-green'
+    });
+
     consGamesHtml += `
-      <div class="${isCrt ? 'bg-emerald-950/20 border-emerald-800' : 'bg-pink-50/60 border-pink-200'} p-3 rounded-2xl border">
-        <div class="text-[11px] font-bold ${isCrt ? 'text-emerald-400' : 'text-pink-700'} mb-2 uppercase flex items-center justify-between">
+      <div class="${wkWrapCls} p-3 rounded-2xl border">
+        <div class="text-[11px] font-bold ${wkTitleCls} mb-2 uppercase flex items-center justify-between">
           <span>🪜 ${wkTitle}</span>
         </div>
         <div class="space-y-2">${wkListHtml}</div>
@@ -161,20 +209,43 @@ export function buildConsolationLadderHtml({ season, consolationMatchups = [], s
     `;
   });
 
+  const outerCls = pickTheme(theme, {
+    crt: 'border-emerald-700 bg-black/90',
+    pride: 'border-2 border-pink-300 bg-white shadow-md',
+    ftlm: 'border border-ftlm-rule bg-ftlm-sheet'
+  });
+  const headCls = pickTheme(theme, {
+    crt: 'text-emerald-400 border-emerald-800',
+    pride: 'text-pink-700 border-pink-200',
+    ftlm: 'text-ftlm-green border-ftlm-rule'
+  });
+  const subCls = pickTheme(theme, { crt: 'text-emerald-600', pride: 'text-purple-800/80', ftlm: 'text-ftlm-muted' });
+  const standWrapCls = pickTheme(theme, {
+    crt: 'bg-emerald-950/30 border-emerald-800',
+    pride: 'bg-pink-50/40 border-pink-200',
+    ftlm: 'bg-ftlm-cotton border-ftlm-rule'
+  });
+  const standTitleCls = pickTheme(theme, { crt: 'text-emerald-300', pride: 'text-pink-700', ftlm: 'text-ftlm-green' });
+  const standThCls = pickTheme(theme, {
+    crt: 'border-emerald-800 text-emerald-500',
+    pride: 'border-pink-200 text-purple-900',
+    ftlm: 'border-ftlm-rule text-ftlm-green'
+  });
+
   return `
-    <div class="crt-box p-4 rounded-2xl mb-6 ${isCrt ? 'border-emerald-700 bg-black/90' : 'border-2 border-pink-300 bg-white shadow-md'}">
-      <h3 class="text-sm font-bold ${isCrt ? 'text-emerald-400 border-emerald-800' : 'text-pink-700 border-pink-200'} border-b pb-2 mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span class="${isCrt ? 'font-mono font-black' : 'font-fredoka text-base'}">🪜 CONSOLATION LADDER &amp; DRAFT ORDER TOURNAMENT</span>
-        <span class="text-xs ${isCrt ? 'text-emerald-600' : 'text-purple-800/80'} font-normal">Ladder Format: Final week placement determines draft slots #1–#${maxDraftPick}</span>
+    <div class="crt-box p-4 rounded-2xl mb-6 ${outerCls}">
+      <h3 class="text-sm font-bold ${headCls} border-b pb-2 mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span class="${isPride ? 'font-fredoka text-base' : 'font-mono font-black'}">🪜 CONSOLATION LADDER &amp; DRAFT ORDER TOURNAMENT</span>
+        <span class="text-xs ${subCls} font-normal">Ladder Format: Final week placement determines draft slots #1–#${maxDraftPick}</span>
       </h3>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <!-- Consolation Ladder Standings Table -->
-        <div class="lg:col-span-1 ${isCrt ? 'bg-emerald-950/30 border-emerald-800' : 'bg-pink-50/40 border-pink-200'} p-3 rounded-2xl border">
-          <div class="text-[11px] font-bold ${isCrt ? 'text-emerald-300' : 'text-pink-700'} mb-2 uppercase ${isCrt ? 'font-mono' : 'font-fredoka'}">💖 FINAL LADDER PLACEMENT</div>
+        <div class="lg:col-span-1 ${standWrapCls} p-3 rounded-2xl border">
+          <div class="text-[11px] font-bold ${standTitleCls} mb-2 uppercase ${isPride ? 'font-fredoka' : 'font-mono'}">💖 FINAL LADDER PLACEMENT</div>
           <table class="w-full text-left">
             <thead>
-              <tr class="border-b ${isCrt ? 'border-emerald-800 text-emerald-500' : 'border-pink-200 text-purple-900'} text-[10px] uppercase font-bold">
+              <tr class="border-b ${standThCls} text-[10px] uppercase font-bold">
                 <th class="p-1.5">SLOT</th>
                 <th class="p-1.5">TEAM</th>
                 <th class="p-1.5">FINISH</th>
@@ -199,10 +270,11 @@ export function buildConsolationLadderHtml({ season, consolationMatchups = [], s
  * Builds HTML for Championship Playoff Bracket, Podium, and Consolation Ladder
  */
 export function buildPlayoffBracketHtml({ season, playoffMatchups = [], championship = null, standings = [], theme = CRT_THEME }) {
-  const isCrt = theme.name === 'crt';
-  const isPride = Boolean(theme && theme.name === 'pride');
+  const mode = resolveThemeMode(theme);
+  const isCrt = mode === 'crt';
+  const isPride = mode === 'pride';
 
-  const champStageOrder = ['Wild Card', 'Semi-Finals', 'Championship Final', 'Nebuchadnezzar Cup', '3rd Place Game', '5th Place Game'];
+  const champStageOrder = ['Wild Card', 'Semi-Finals', 'FTLM Championship', 'Championship Final', 'Nebuchadnezzar Cup', '3rd Place Game', '5th Place Game'];
   const champStages = champStageOrder.filter(stg => playoffMatchups.some(m => m.stage === stg));
 
   const consolationMatchups = playoffMatchups.filter(m =>
@@ -213,13 +285,25 @@ export function buildPlayoffBracketHtml({ season, playoffMatchups = [], champion
   );
 
   if (champStages.length === 0 && !championship && consolationMatchups.length === 0) {
-    return isCrt ? `
-      <div class="crt-box rounded p-8 text-center">
-        <div class="text-xs text-emerald-500 font-mono mb-1">&gt;_ NO_POSTSEASON_DATA</div>
-        <p class="text-sm text-emerald-300 font-bold">Postseason brackets for ${season} have not yet commenced.</p>
-        <p class="text-xs text-emerald-600 mt-2">Select a completed season (e.g. 2017–2025) from the selector above to view historical playoff brackets.</p>
-      </div>
-    ` : `
+    if (isCrt) {
+      return `
+        <div class="crt-box rounded p-8 text-center">
+          <div class="text-xs text-emerald-500 font-mono mb-1">&gt;_ NO_POSTSEASON_DATA</div>
+          <p class="text-sm text-emerald-300 font-bold">Postseason brackets for ${season} have not yet commenced.</p>
+          <p class="text-xs text-emerald-600 mt-2">Select a completed season (e.g. 2017–2025) from the selector above to view historical playoff brackets.</p>
+        </div>
+      `;
+    }
+    if (mode === 'ftlm') {
+      return `
+        <div class="crt-box rounded p-8 text-center">
+          <div class="text-xs text-ftlm-brass font-mono font-bold uppercase tracking-widest mb-1">POSTSEASON BRACKET PENDING</div>
+          <p class="text-sm text-ftlm-ink font-bold font-editorial">Postseason brackets for ${season} have not yet commenced.</p>
+          <p class="text-xs text-ftlm-muted font-broadsheet mt-2">Select a completed season (e.g. 2015–2025) from the selector above to view historical playoff brackets.</p>
+        </div>
+      `;
+    }
+    return `
       <div class="cute-card rounded-2xl p-8 text-center">
         <div class="text-3xl mb-2">🏆✨</div>
         <h3 class="font-fredoka text-lg font-bold text-purple-900 mb-1">${season} Postseason Coming Soon!</h3>
@@ -237,90 +321,134 @@ export function buildPlayoffBracketHtml({ season, playoffMatchups = [], champion
     stgMatchups.forEach(m => {
       const isHomeWinner = m.homeScore > m.awayScore;
       const isAwayWinner = m.awayScore > m.homeScore;
+      const isTitleStage = stg === 'Nebuchadnezzar Cup' || stg === 'Championship Final' || stg === 'FTLM Championship';
 
-      let cardBorder = isCrt ? 'border-emerald-800' : 'border-pink-200';
-      if (stg === 'Nebuchadnezzar Cup' || stg === 'Championship Final') {
-        cardBorder = isCrt ? 'border-2 border-amber-500 bg-amber-950/20' : 'border-2 border-amber-500 bg-amber-50/80';
+      let cardBorder = pickTheme(theme, { crt: 'border-emerald-800', pride: 'border-pink-200', ftlm: 'border-ftlm-rule' });
+      if (isTitleStage) {
+        cardBorder = pickTheme(theme, {
+          crt: 'border-2 border-amber-500 bg-amber-950/20',
+          pride: 'border-2 border-amber-500 bg-amber-50/80',
+          ftlm: 'border-2 border-ftlm-brassRule bg-ftlm-brassTint/60'
+        });
       } else if (stg === '3rd Place Game') {
-        cardBorder = isCrt ? 'border-2 border-amber-700/60 bg-amber-950/10' : 'border-2 border-amber-600/70 bg-amber-50/80';
+        cardBorder = pickTheme(theme, {
+          crt: 'border-2 border-amber-700/60 bg-amber-950/10',
+          pride: 'border-2 border-amber-600/70 bg-amber-50/80',
+          ftlm: 'border border-[#c99c72] bg-[#f4e7db]/45'
+        });
       } else if (stg === '5th Place Game') {
-        cardBorder = isCrt ? 'border-2 border-emerald-700 bg-emerald-950/10' : 'border-2 border-purple-200 bg-pink-50/20';
+        cardBorder = pickTheme(theme, {
+          crt: 'border-2 border-emerald-700 bg-emerald-950/10',
+          pride: 'border-2 border-purple-200 bg-pink-50/20',
+          ftlm: 'border border-ftlm-greenRule bg-ftlm-greenTint/40'
+        });
       }
 
       const homeWinnerClass = isCrt
         ? (isHomeWinner ? 'bg-emerald-950/80 border border-emerald-500 font-bold' : '')
-        : (isHomeWinner ? 'bg-pink-50/80 border border-pink-400 font-bold' : '');
+        : (isPride
+            ? (isHomeWinner ? 'bg-pink-50/80 border border-pink-400 font-bold' : '')
+            : (isHomeWinner ? 'bg-ftlm-greenTint border border-ftlm-greenRule font-bold' : ''));
 
       const awayWinnerClass = isCrt
         ? (isAwayWinner ? 'bg-emerald-950/80 border border-emerald-500 font-bold' : '')
-        : (isAwayWinner ? 'bg-pink-50/80 border border-pink-400 font-bold' : '');
+        : (isPride
+            ? (isAwayWinner ? 'bg-pink-50/80 border border-pink-400 font-bold' : '')
+            : (isAwayWinner ? 'bg-ftlm-greenTint border border-ftlm-greenRule font-bold' : ''));
 
       const homeTextClass = isCrt
         ? (isHomeWinner ? 'text-emerald-300 crt-glow' : 'text-emerald-600')
-        : (isHomeWinner ? 'text-pink-700 crt-glow-pink-pink' : 'text-purple-700');
+        : (isPride
+            ? (isHomeWinner ? 'text-pink-700 crt-glow-pink-pink' : 'text-purple-700')
+            : (isHomeWinner ? 'text-ftlm-green' : 'text-ftlm-muted'));
 
       const awayTextClass = isCrt
         ? (isAwayWinner ? 'text-emerald-300 crt-glow' : 'text-emerald-600')
-        : (isAwayWinner ? 'text-pink-700 crt-glow-pink-pink' : 'text-purple-700');
+        : (isPride
+            ? (isAwayWinner ? 'text-pink-700 crt-glow-pink-pink' : 'text-purple-700')
+            : (isAwayWinner ? 'text-ftlm-green' : 'text-ftlm-muted'));
 
-      const seedBadge = isCrt
-        ? 'bg-emerald-900 text-emerald-300 border border-emerald-700'
-        : 'bg-pink-100/90 text-pink-700 border border-purple-200';
+      const seedBadge = pickTheme(theme, {
+        crt: 'bg-emerald-900 text-emerald-300 border border-emerald-700',
+        pride: 'bg-pink-100/90 text-pink-700 border border-purple-200',
+        ftlm: 'bg-ftlm-sheet text-ftlm-ink border border-ftlm-rule'
+      });
 
       const wkLabel = formatPlayoffWeek(season, m.weekNumber || m.week, m.stage, isPride);
       const safeHomeOwner = (m.homeOwner || '').replace(/'/g, "\\'");
       const safeAwayOwner = (m.awayOwner || '').replace(/'/g, "\\'");
+      const cardOuterBg = pickTheme(theme, {
+        crt: 'bg-black/90 hover:border-emerald-400',
+        pride: 'bg-white/90 hover:border-pink-400',
+        ftlm: 'bg-ftlm-cotton hover:border-ftlm-green'
+      });
+      const stgMetaCls = pickTheme(theme, { crt: 'text-emerald-500', pride: 'text-pink-600', ftlm: 'text-ftlm-green' });
+      const boxHintCls = pickTheme(theme, { crt: 'text-amber-400 font-mono font-bold', pride: 'text-pink-600 font-bold', ftlm: 'text-ftlm-green font-mono font-bold' });
+      const ownerTagCls = pickTheme(theme, { crt: 'text-emerald-700', pride: 'text-purple-800/60', ftlm: 'text-ftlm-muted' });
+      const scoreFontCls = isPride ? 'font-sans' : 'font-mono';
 
       mListHtml += `
-        <div class="${isCrt ? 'bg-black/90 hover:border-emerald-400' : 'bg-white/90 hover:border-pink-400'} p-3 rounded border ${cardBorder} cursor-pointer transition-all hover:scale-[1.01] group" onclick="window.jumpToMatchup(${season}, ${m.weekNumber || m.week}, '${safeHomeOwner}', '${safeAwayOwner}')" title="Click to view playoff box score & rosters">
-          <div class="text-[10px] font-bold tracking-wider ${isCrt ? 'text-emerald-500' : 'text-pink-600'} mb-2 flex justify-between uppercase">
+        <div class="${cardOuterBg} p-3 rounded border ${cardBorder} cursor-pointer transition-all hover:scale-[1.01] group shadow-sm" onclick="window.jumpToMatchup(${season}, ${m.weekNumber || m.week}, '${safeHomeOwner}', '${safeAwayOwner}')" title="Click to view playoff box score & rosters">
+          <div class="text-[10px] font-bold tracking-wider ${stgMetaCls} mb-2 flex justify-between uppercase">
             <span>[${m.stage}]</span>
-            <span class="flex items-center gap-1">${wkLabel} <span class="text-[9px] opacity-0 group-hover:opacity-100 transition-opacity ${isCrt ? 'text-amber-400 font-mono font-bold' : 'text-pink-600 font-bold'}">📋 Box ➔</span></span>
+            <span class="flex items-center gap-1">${wkLabel} <span class="text-[9px] opacity-0 group-hover:opacity-100 transition-opacity ${boxHintCls}">📋 Box ➔</span></span>
           </div>
           <div class="space-y-1.5 text-xs">
             <div class="flex justify-between items-center p-1.5 rounded ${homeWinnerClass}">
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${seedBadge}">#${m.homeSeed || 1}</span>
-                <span class="${homeTextClass}">${m.homeTeam || m.homeOwner}</span>
-                <span class="text-[10px] ${isCrt ? 'text-emerald-700' : 'text-purple-800/60'} font-normal">[${m.homeOwner}]</span>
+                <span class="${homeTextClass} truncate">${m.homeTeam || m.homeOwner}</span>
+                <span class="text-[10px] ${ownerTagCls} font-normal shrink-0">[${m.homeOwner}]</span>
               </div>
-              <span class="${isCrt ? 'font-mono' : 'font-sans'} font-bold ${homeTextClass}">${(m.homeScore || 0).toFixed(2)}</span>
+              <span class="${scoreFontCls} font-bold ${homeTextClass} ml-2 shrink-0">${(m.homeScore || 0).toFixed(2)}</span>
             </div>
 
             <div class="flex justify-between items-center p-1.5 rounded ${awayWinnerClass}">
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
                 <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${seedBadge}">#${m.awaySeed || 2}</span>
-                <span class="${awayTextClass}">${m.awayTeam || m.awayOwner}</span>
-                <span class="text-[10px] ${isCrt ? 'text-emerald-700' : 'text-purple-800/60'} font-normal">[${m.awayOwner}]</span>
+                <span class="${awayTextClass} truncate">${m.awayTeam || m.awayOwner}</span>
+                <span class="text-[10px] ${ownerTagCls} font-normal shrink-0">[${m.awayOwner}]</span>
               </div>
-              <span class="${isCrt ? 'font-mono' : 'font-sans'} font-bold ${awayTextClass}">${(m.awayScore || 0).toFixed(2)}</span>
+              <span class="${scoreFontCls} font-bold ${awayTextClass} ml-2 shrink-0">${(m.awayScore || 0).toFixed(2)}</span>
             </div>
           </div>
         </div>
       `;
     });
 
-    let headerTitle = (stg === 'Nebuchadnezzar Cup' || stg === 'Championship Final')
-      ? (isCrt ? '🏆 NEBUCHADNEZZAR CUP' : '🏆 CHAMPIONSHIP FINAL')
-      : stg.toUpperCase();
+    const isTitleStage = stg === 'Nebuchadnezzar Cup' || stg === 'Championship Final' || stg === 'FTLM Championship';
+    let headerTitle = stg.toUpperCase();
+    if (isTitleStage) {
+      headerTitle = pickTheme(theme, {
+        crt: '🏆 NEBUCHADNEZZAR CUP',
+        pride: '🏆 CHAMPIONSHIP FINAL',
+        ftlm: '🏆 FTLM CHAMPIONSHIP'
+      });
+    }
 
-    let headerColor = isCrt ? 'text-emerald-300' : 'text-pink-700';
-    if (stg === 'Nebuchadnezzar Cup' || stg === 'Championship Final') {
-      headerColor = isCrt ? 'text-amber-400 crt-glow-amber font-black' : 'text-amber-400 crt-glow-pink-pink-amber font-black';
+    let headerColor = pickTheme(theme, { crt: 'text-emerald-300', pride: 'text-pink-700', ftlm: 'text-ftlm-green font-editorial' });
+    if (isTitleStage) {
+      headerColor = pickTheme(theme, {
+        crt: 'text-amber-400 crt-glow-amber font-black',
+        pride: 'text-amber-400 crt-glow-pink-pink-amber font-black',
+        ftlm: 'text-ftlm-brass font-editorial font-black'
+      });
     } else if (stg === '3rd Place Game') {
-      headerColor = 'text-amber-500 font-bold';
+      headerColor = mode === 'ftlm' ? 'text-[#7d4a1e] font-editorial font-bold' : 'text-amber-500 font-bold';
     } else if (stg === '5th Place Game') {
-      headerColor = isCrt ? 'text-emerald-400 font-bold' : 'text-pink-600 font-bold';
+      headerColor = pickTheme(theme, { crt: 'text-emerald-400 font-bold', pride: 'text-pink-600 font-bold', ftlm: 'text-ftlm-green font-bold' });
     }
 
     const firstWk = stgMatchups[0] ? (stgMatchups[0].weekNumber || stgMatchups[0].week) : '';
     const stgWkLabel = formatPlayoffWeek(season, firstWk, stg, isPride);
+    const hdrBorderCls = pickTheme(theme, { crt: 'border-emerald-800', pride: 'border-pink-200', ftlm: 'border-ftlm-rule' });
+    const hdrSubCls = pickTheme(theme, { crt: 'text-emerald-600', pride: 'text-purple-700', ftlm: 'text-ftlm-muted' });
 
     pCardsHtml += `
       <div class="crt-box rounded p-4">
-        <h3 class="text-sm font-bold ${headerColor} border-b ${isCrt ? 'border-emerald-800' : 'border-pink-200'} pb-2 mb-3 flex items-center justify-between">
+        <h3 class="text-sm font-bold ${headerColor} border-b ${hdrBorderCls} pb-2 mb-3 flex items-center justify-between">
           <span>${headerTitle}</span>
-          <span class="text-xs font-normal ${isCrt ? 'text-emerald-600' : 'text-purple-700'}">${stgWkLabel}</span>
+          <span class="text-xs font-normal ${hdrSubCls}">${stgWkLabel}</span>
         </h3>
         <div class="space-y-3">
           ${mListHtml}
@@ -331,27 +459,54 @@ export function buildPlayoffBracketHtml({ season, playoffMatchups = [], champion
 
   let podiumHtml = '';
   if (championship) {
-    const firstTitle = isCrt ? '🏆 1st (Nebuchadnezzar Cup Winner)' : '🏆 1st (The Pride Cup Winner)';
+    const firstTitle = pickTheme(theme, {
+      crt: '🏆 1st (Nebuchadnezzar Cup Winner)',
+      pride: '🏆 1st (The Pride Cup Winner)',
+      ftlm: '🏆 1st (FTLM Championship Winner)'
+    });
+    const podiumWrapCls = pickTheme(theme, {
+      crt: 'border-amber-500 bg-black',
+      pride: 'border-2 border-amber-400 bg-amber-50/90',
+      ftlm: 'border-2 border-ftlm-brassRule bg-ftlm-brassTint/55'
+    });
+    const podiumHeadCls = pickTheme(theme, {
+      crt: 'text-amber-400 crt-glow-amber',
+      pride: 'text-amber-800',
+      ftlm: 'text-ftlm-brass font-editorial'
+    });
+    const pod1Card = pickTheme(theme, { crt: 'bg-amber-950/40 border border-amber-500', pride: 'bg-white p-3 rounded-xl border border-amber-300', ftlm: 'bg-ftlm-cotton border-2 border-ftlm-brassRule' });
+    const pod2Card = pickTheme(theme, { crt: 'bg-emerald-950/40 border border-emerald-700', pride: 'bg-white p-3 rounded-xl border border-slate-300', ftlm: 'bg-ftlm-cotton border border-[#b4b8b2]' });
+    const pod3Card = pickTheme(theme, { crt: 'bg-amber-950/20 border border-amber-700', pride: 'bg-white p-3 rounded-xl border border-amber-200', ftlm: 'bg-ftlm-cotton border border-[#c99c72]' });
+    const pod1Team = pickTheme(theme, { crt: 'text-white', pride: 'text-purple-950', ftlm: 'text-ftlm-ink font-editorial' });
+    const pod1Own = pickTheme(theme, { crt: 'text-amber-300', pride: 'text-pink-600 font-bold', ftlm: 'text-ftlm-brass font-bold' });
+    const pod2Label = pickTheme(theme, { crt: 'text-emerald-400', pride: 'text-slate-700', ftlm: 'text-ftlm-muted' });
+    const pod2Team = pickTheme(theme, { crt: 'text-emerald-200', pride: 'text-purple-950', ftlm: 'text-ftlm-ink font-editorial' });
+    const pod2Own = pickTheme(theme, { crt: 'text-emerald-400', pride: 'text-slate-600', ftlm: 'text-ftlm-slate' });
+    const pod3Team = pickTheme(theme, { crt: 'text-emerald-200', pride: 'text-purple-950', ftlm: 'text-ftlm-ink font-editorial' });
+    const pod3Own = pickTheme(theme, { crt: 'text-amber-500', pride: 'text-amber-700', ftlm: 'text-[#7d4a1e]' });
+    const pod1Label = mode === 'ftlm' ? 'text-ftlm-brass' : 'text-amber-500';
+    const pod3Label = mode === 'ftlm' ? 'text-[#7d4a1e]' : 'text-amber-600';
+
     podiumHtml = `
-      <div class="crt-box p-4 rounded mb-6 ${isCrt ? 'border-amber-500 bg-black' : 'border-2 border-amber-400 bg-amber-50/90'}">
-        <h3 class="text-sm font-black text-center ${isCrt ? 'text-amber-400 crt-glow-amber' : 'text-amber-800'} mb-3">
+      <div class="crt-box p-4 rounded mb-6 ${podiumWrapCls}">
+        <h3 class="text-sm font-black text-center ${podiumHeadCls} mb-3">
           🏆 ${season} PLAYOFF PODIUM FINISHERS
         </h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-          <div class="${isCrt ? 'bg-amber-950/40 border border-amber-500' : 'bg-white p-3 rounded-xl border border-amber-300'} p-3 rounded">
-            <span class="text-[10px] uppercase font-bold text-amber-500 block">${firstTitle}</span>
-            <span class="text-base font-black ${isCrt ? 'text-white' : 'text-purple-950'} block mt-1">${championship.firstTeam}</span>
-            <span class="text-xs ${isCrt ? 'text-amber-300' : 'text-pink-600 font-bold'} block">[${championship.firstOwner}]</span>
+          <div class="${pod1Card} p-3 rounded">
+            <span class="text-[10px] uppercase font-bold ${pod1Label} block">${firstTitle}</span>
+            <span class="text-base font-black ${pod1Team} block mt-1">${championship.firstTeam}</span>
+            <span class="text-xs ${pod1Own} block">[${championship.firstOwner}]</span>
           </div>
-          <div class="${isCrt ? 'bg-emerald-950/40 border border-emerald-700' : 'bg-white p-3 rounded-xl border border-slate-300'} p-3 rounded">
-            <span class="text-[10px] uppercase font-bold ${isCrt ? 'text-emerald-400' : 'text-slate-700'} block">🥈 2nd Place Runner-Up</span>
-            <span class="text-base font-black ${isCrt ? 'text-emerald-200' : 'text-purple-950'} block mt-1">${championship.secondTeam}</span>
-            <span class="text-xs ${isCrt ? 'text-emerald-400' : 'text-slate-600'} block">[${championship.secondOwner}]</span>
+          <div class="${pod2Card} p-3 rounded">
+            <span class="text-[10px] uppercase font-bold ${pod2Label} block">🥈 2nd Place Runner-Up</span>
+            <span class="text-base font-black ${pod2Team} block mt-1">${championship.secondTeam}</span>
+            <span class="text-xs ${pod2Own} block">[${championship.secondOwner}]</span>
           </div>
-          <div class="${isCrt ? 'bg-amber-950/20 border border-amber-700' : 'bg-white p-3 rounded-xl border border-amber-200'} p-3 rounded">
-            <span class="text-[10px] uppercase font-bold text-amber-600 block">🥉 3rd Place Winner</span>
-            <span class="text-base font-black ${isCrt ? 'text-emerald-200' : 'text-purple-950'} block mt-1">${championship.thirdTeam}</span>
-            <span class="text-xs ${isCrt ? 'text-amber-500' : 'text-amber-700'} block">[${championship.thirdOwner}]</span>
+          <div class="${pod3Card} p-3 rounded">
+            <span class="text-[10px] uppercase font-bold ${pod3Label} block">🥉 3rd Place Winner</span>
+            <span class="text-base font-black ${pod3Team} block mt-1">${championship.thirdTeam}</span>
+            <span class="text-xs ${pod3Own} block">[${championship.thirdOwner}]</span>
           </div>
         </div>
       </div>

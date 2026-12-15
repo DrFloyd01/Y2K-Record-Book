@@ -50,7 +50,8 @@ export function createLeagueApp(config) {
     const theme = config.theme;
     const isPride = theme.name === 'pride' || theme.name === 'PRIDE';
     const isFtlm = theme.name === 'ftlm' || theme.name === 'FTLM';
-    const isCrt = !isPride;
+    const isCrt = !isPride && !isFtlm;
+    const pickMode = (opts) => (isFtlm ? opts.ftlm : (isCrt ? opts.crt : opts.pride));
     const eraFilterEnabled = config.features?.eraFilter !== false;
     const leagueDisplayName = config.leagueName || config.name || 'League';
 
@@ -94,7 +95,7 @@ export function createLeagueApp(config) {
       const container = document.getElementById('wire-archive-container');
       if (!container) return;
       if (!ftlmArchiveData && config.archivePath) {
-        container.innerHTML = `<div class="crt-box rounded p-6 text-center text-xs font-mono text-amber-300">🗞️ Loading Commissioner's Broadsheet Archive...</div>`;
+        container.innerHTML = `<div class="bg-ftlm-cotton border border-ftlm-rule rounded-sm p-6 text-center text-xs font-mono text-ftlm-brass shadow-sm">🗞️ Loading Commissioner's Broadsheet Archive...</div>`;
         loadWireArchive().then(loaded => {
           if (loaded) renderWireTab();
         });
@@ -363,7 +364,15 @@ export function createLeagueApp(config) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       targetTabEl.classList.remove('hidden');
 
-      if (isCrt) {
+      if (isFtlm) {
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.className = 'nav-btn px-2.5 lg:px-3 py-1.5 text-xs font-mono font-bold tracking-wider uppercase border border-transparent text-ftlm-muted hover:text-ftlm-green hover:bg-ftlm-greenTint transition-colors rounded-sm';
+        });
+        const activeNav = document.getElementById(`nav-${tabId}`);
+        if (activeNav) {
+          activeNav.className = 'nav-btn px-2.5 lg:px-3 py-1.5 text-xs font-mono font-bold tracking-wider uppercase border border-ftlm-green bg-ftlm-green text-ftlm-cotton transition-colors rounded-sm shadow-sm';
+        }
+      } else if (isCrt) {
         document.querySelectorAll('.nav-btn').forEach(btn => {
           btn.classList.remove('bg-emerald-900/60', 'text-emerald-300', 'border-emerald-500');
           btn.classList.add('text-emerald-500', 'border-transparent');
@@ -386,7 +395,9 @@ export function createLeagueApp(config) {
       }
 
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
-        if (isCrt) {
+        if (isFtlm) {
+          btn.className = 'mobile-nav-btn flex flex-col items-center justify-center flex-1 text-ftlm-muted hover:text-ftlm-green font-medium transition-colors';
+        } else if (isCrt) {
           btn.classList.remove('text-emerald-400', 'font-bold');
           btn.classList.add('text-emerald-700');
         } else {
@@ -395,7 +406,9 @@ export function createLeagueApp(config) {
       });
       const activeMobileNav = document.getElementById(`mobile-nav-${tabId}`);
       if (activeMobileNav) {
-        if (isCrt) {
+        if (isFtlm) {
+          activeMobileNav.className = 'mobile-nav-btn flex flex-col items-center justify-center flex-1 text-ftlm-green font-bold transition-colors';
+        } else if (isCrt) {
           activeMobileNav.classList.add('text-emerald-400', 'font-bold');
           activeMobileNav.classList.remove('text-emerald-700');
         } else {
@@ -437,7 +450,9 @@ export function createLeagueApp(config) {
         const btn = document.createElement('button');
         btn.id = `btn-season-${yr}`;
         btn.onclick = () => selectSeason(yr);
-        if (isCrt) {
+        if (isFtlm) {
+          btn.className = `px-3 py-1 text-xs font-mono font-bold tracking-wide transition-colors border rounded-sm ${yr === currentSeason ? 'bg-ftlm-green text-ftlm-cotton border-ftlm-green shadow-sm' : 'bg-ftlm-cotton text-ftlm-ink border-ftlm-rule hover:border-ftlm-green hover:text-ftlm-green'}`;
+        } else if (isCrt) {
           btn.className = `px-2.5 py-1 text-xs font-bold transition-all border ${yr === currentSeason ? 'bg-emerald-900 text-emerald-300 border-emerald-400' : 'bg-black text-emerald-600 border-emerald-900 hover:border-emerald-700'}`;
         } else {
           btn.className = `px-3 py-1 text-xs font-bold transition-all border rounded-full ${yr === currentSeason ? 'bg-gradient-to-r from-pink-500 to-purple-500 text-white border-pink-400 shadow-sm font-fredoka' : 'bg-white text-purple-800 border-pink-200 hover:border-pink-400 hover:text-pink-600 font-fredoka'}`;
@@ -449,7 +464,10 @@ export function createLeagueApp(config) {
       const allTimeBtn = document.createElement('button');
       allTimeBtn.id = 'btn-season-allTime';
       allTimeBtn.onclick = () => selectSeason('allTime');
-      if (isCrt) {
+      if (isFtlm) {
+        allTimeBtn.className = 'px-3 py-1 text-xs font-mono font-bold tracking-wide transition-colors border rounded-sm bg-ftlm-cotton text-ftlm-ink border-ftlm-rule hover:border-ftlm-green hover:text-ftlm-green';
+        allTimeBtn.innerText = isModernEraFilter ? '2022+ ERA' : 'ALL-TIME';
+      } else if (isCrt) {
         allTimeBtn.className = 'px-2.5 py-1 text-xs font-bold transition-all border bg-black text-emerald-600 border-emerald-900 hover:border-emerald-700';
         allTimeBtn.innerText = isModernEraFilter ? '2022+_ERA' : 'ALL_TIME';
       } else {
@@ -462,15 +480,19 @@ export function createLeagueApp(config) {
     function selectSeason(yr) {
       currentSeason = yr;
       document.querySelectorAll('#season-selector-container button').forEach(btn => {
-        btn.className = isCrt
-          ? 'px-2.5 py-1 text-xs font-bold transition-all border bg-black text-emerald-600 border-emerald-900 hover:border-emerald-700'
-          : 'px-3 py-1 text-xs font-bold transition-all border rounded-full bg-white text-purple-800 border-pink-200 hover:border-pink-400 hover:text-pink-600 font-fredoka';
+        btn.className = pickMode({
+          ftlm: 'px-3 py-1 text-xs font-mono font-bold tracking-wide transition-colors border rounded-sm bg-ftlm-cotton text-ftlm-ink border-ftlm-rule hover:border-ftlm-green hover:text-ftlm-green',
+          crt: 'px-2.5 py-1 text-xs font-bold transition-all border bg-black text-emerald-600 border-emerald-900 hover:border-emerald-700',
+          pride: 'px-3 py-1 text-xs font-bold transition-all border rounded-full bg-white text-purple-800 border-pink-200 hover:border-pink-400 hover:text-pink-600 font-fredoka'
+        });
       });
       const activeBtn = document.getElementById(`btn-season-${yr}`);
       if (activeBtn) {
-        activeBtn.className = isCrt
-          ? 'px-2.5 py-1 text-xs font-bold transition-all border bg-emerald-900 text-emerald-300 border-emerald-400'
-          : 'px-3 py-1 text-xs font-bold transition-all border rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white border-pink-400 shadow-sm font-fredoka';
+        activeBtn.className = pickMode({
+          ftlm: 'px-3 py-1 text-xs font-mono font-bold tracking-wide transition-colors border rounded-sm bg-ftlm-green text-ftlm-cotton border-ftlm-green shadow-sm',
+          crt: 'px-2.5 py-1 text-xs font-bold transition-all border bg-emerald-900 text-emerald-300 border-emerald-400',
+          pride: 'px-3 py-1 text-xs font-bold transition-all border rounded-full bg-gradient-to-r from-pink-500 to-purple-500 text-white border-pink-400 shadow-sm font-fredoka'
+        });
       }
 
       const banner = document.getElementById('champion-banner');
@@ -478,24 +500,30 @@ export function createLeagueApp(config) {
       if (yr === 'allTime') {
         standingsSortField = 'winPct';
         standingsSortAsc = false;
-        banner.innerHTML = isCrt
-          ? (isModernEraFilter ? `&gt; ARCHIVE_VIEW: <span class="font-bold text-emerald-300 crt-glow">Modern Era Cumulative Standings (2022–Present)</span>` : `&gt; ARCHIVE_VIEW: <span class="font-bold text-emerald-300 crt-glow">All-Time Cumulative League Standings</span>`)
-          : (isModernEraFilter ? `✨ ARCHIVE VIEW: <span class="font-bold text-pink-700">Modern Era Cumulative Standings (2022–Present)</span>` : `✨ ARCHIVE VIEW: <span class="font-bold text-pink-700">All-Time Cumulative League Standings</span>`);
-        if (playoffSubBtn) playoffSubBtn.innerHTML = isCrt ? `[+] DYNASTY LEADERBOARD` : `👑 DYNASTY LEADERBOARD`;
+        banner.innerHTML = pickMode({
+          ftlm: isModernEraFilter ? `LEDGER EDITION: <span class="font-bold text-ftlm-green">Modern Era Cumulative Standings (2022–Present)</span>` : `LEDGER EDITION: <span class="font-bold text-ftlm-green">All-Time Cumulative League Standings</span>`,
+          crt: isModernEraFilter ? `&gt; ARCHIVE_VIEW: <span class="font-bold text-emerald-300 crt-glow">Modern Era Cumulative Standings (2022–Present)</span>` : `&gt; ARCHIVE_VIEW: <span class="font-bold text-emerald-300 crt-glow">All-Time Cumulative League Standings</span>`,
+          pride: isModernEraFilter ? `✨ ARCHIVE VIEW: <span class="font-bold text-pink-700">Modern Era Cumulative Standings (2022–Present)</span>` : `✨ ARCHIVE VIEW: <span class="font-bold text-pink-700">All-Time Cumulative League Standings</span>`
+        });
+        if (playoffSubBtn) playoffSubBtn.innerHTML = pickMode({ ftlm: `DYNASTY LEDGER`, crt: `[+] DYNASTY LEADERBOARD`, pride: `👑 DYNASTY LEADERBOARD` });
       } else {
         standingsSortField = 'rank';
         standingsSortAsc = true;
         const champ = window.LEAGUE_DATA.championships.find(c => c.seasonYear === yr);
         if (champ) {
-          banner.innerHTML = isCrt
-            ? `&gt; ACTIVE_CHAMPION: <span class="font-bold text-emerald-300 crt-glow">${champ.firstTeam}</span> (${yr} ${config.cupName} Winner - ${champ.firstOwner})`
-            : `🏆 Defending Champion: <span class="font-bold text-pink-700">${champ.firstTeam}</span> (${yr} ${config.cupName} Winner - ${champ.firstOwner})`;
+          banner.innerHTML = pickMode({
+            ftlm: `DEFENDING CHAMPION: <span class="font-bold text-ftlm-green">${champ.firstTeam}</span> (${yr} ${config.cupName} Winner — ${champ.firstOwner})`,
+            crt: `&gt; ACTIVE_CHAMPION: <span class="font-bold text-emerald-300 crt-glow">${champ.firstTeam}</span> (${yr} ${config.cupName} Winner - ${champ.firstOwner})`,
+            pride: `🏆 Defending Champion: <span class="font-bold text-pink-700">${champ.firstTeam}</span> (${yr} ${config.cupName} Winner - ${champ.firstOwner})`
+          });
         } else {
-          banner.innerHTML = isCrt
-            ? `&gt; SEASON_VIEW: <span class="font-bold text-emerald-300">${yr} Season</span>`
-            : `📅 Season View: <span class="font-bold text-pink-700">${yr} Season</span>`;
+          banner.innerHTML = pickMode({
+            ftlm: `SEASON LEDGER: <span class="font-bold text-ftlm-green">${yr} Season</span>`,
+            crt: `&gt; SEASON_VIEW: <span class="font-bold text-emerald-300">${yr} Season</span>`,
+            pride: `📅 Season View: <span class="font-bold text-pink-700">${yr} Season</span>`
+          });
         }
-        if (playoffSubBtn) playoffSubBtn.innerHTML = isCrt ? `[+] PLAYOFF BRACKET` : `🏆 PLAYOFF BRACKET`;
+        if (playoffSubBtn) playoffSubBtn.innerHTML = pickMode({ ftlm: `PLAYOFF BRACKET`, crt: `[+] PLAYOFF BRACKET`, pride: `🏆 PLAYOFF BRACKET` });
       }
 
       renderStandings();
@@ -504,7 +532,15 @@ export function createLeagueApp(config) {
 
     function switchSeasonsSubTab(subTab) {
       currentSeasonsSubTab = subTab;
-      if (isCrt) {
+      if (isFtlm) {
+        document.querySelectorAll('.subnav-btn').forEach(btn => {
+          btn.className = 'subnav-btn px-4 py-1.5 text-xs font-mono font-bold tracking-wider uppercase transition-colors border border-transparent text-ftlm-muted hover:text-ftlm-green rounded-sm';
+        });
+        const activeSub = document.getElementById(`subnav-${subTab}`);
+        if (activeSub) {
+          activeSub.className = 'subnav-btn px-4 py-1.5 text-xs font-mono font-bold tracking-wider uppercase transition-colors border border-ftlm-green bg-ftlm-green text-ftlm-cotton rounded-sm shadow-sm';
+        }
+      } else if (isCrt) {
         document.querySelectorAll('.subnav-btn').forEach(btn => {
           btn.classList.remove('bg-emerald-900', 'text-emerald-300', 'border', 'border-emerald-500');
           btn.classList.add('text-emerald-600');
@@ -548,30 +584,30 @@ export function createLeagueApp(config) {
         } else {
           // In All-Time context, Playoff Bracket tab surfaces the full Dynasty Leaderboard
           container.innerHTML = `
-            <div class="crt-box ${isCrt ? 'rounded p-4 mb-6' : 'rounded-2xl p-4 mb-6 border-2 border-pink-300 bg-white shadow-md'}">
-              <div class="text-xs ${isCrt ? 'text-emerald-400 font-mono' : 'text-pink-500 font-fredoka'} tracking-widest font-bold uppercase mb-1">${isCrt ? '&gt;_ ALL-TIME_DYNASTY_STANDINGS' : '✨ ALL-TIME DYNASTY STANDINGS'}</div>
-              <h2 class="text-2xl font-black ${isCrt ? 'text-emerald-300 crt-glow font-mono' : 'text-purple-950 font-fredoka'}">${config.cupName} &amp; DYNASTY LEADERBOARD</h2>
-              <p class="text-xs ${isCrt ? 'text-emerald-300/80 font-mono' : 'text-purple-800/80 font-sans'} mt-1">Lifetime Championship Finishes, Placement Bins, and Playoff Win-Loss Records.</p>
+            <div class="${pickMode({ ftlm: 'bg-ftlm-cotton border border-ftlm-rule rounded-sm p-5 mb-6 shadow-sm', crt: 'crt-box rounded p-4 mb-6', pride: 'crt-box rounded-2xl p-4 mb-6 border-2 border-pink-300 bg-white shadow-md' })}">
+              <div class="text-xs ${pickMode({ ftlm: 'text-ftlm-brass font-mono', crt: 'text-emerald-400 font-mono', pride: 'text-pink-500 font-fredoka' })} tracking-widest font-bold uppercase mb-1">${pickMode({ ftlm: 'ALL-TIME DYNASTY LEDGER', crt: '&gt;_ ALL-TIME_DYNASTY_STANDINGS', pride: '✨ ALL-TIME DYNASTY STANDINGS' })}</div>
+              <h2 class="text-2xl font-black ${pickMode({ ftlm: 'text-ftlm-ink font-editorial', crt: 'text-emerald-300 crt-glow font-mono', pride: 'text-purple-950 font-fredoka' })}">${config.cupName} &amp; DYNASTY LEADERBOARD</h2>
+              <p class="text-xs ${pickMode({ ftlm: 'text-ftlm-muted font-broadsheet', crt: 'text-emerald-300/80 font-mono', pride: 'text-purple-800/80 font-sans' })} mt-1">Lifetime Championship Finishes, Placement Bins, and Playoff Win-Loss Records.</p>
             </div>
-            <div class="crt-box ${isCrt ? 'rounded overflow-visible mb-8' : 'rounded-2xl overflow-visible mb-8 border-2 border-pink-300 bg-white shadow-md'}">
+            <div class="${pickMode({ ftlm: 'bg-ftlm-cotton border border-ftlm-rule rounded-sm overflow-visible mb-8 shadow-sm', crt: 'crt-box rounded overflow-visible mb-8', pride: 'crt-box rounded-2xl overflow-visible mb-8 border-2 border-pink-300 bg-white shadow-md' })}">
               <div class="w-full overflow-x-auto md:overflow-visible no-scrollbar">
-                <table class="w-full text-xs text-left border-collapse ${isCrt ? 'font-mono' : ''}">
-                  <thead class="${isCrt ? 'bg-[#052611] text-emerald-300 border-b border-emerald-600' : 'bg-pink-50/90 text-pink-600 border-b border-pink-200'} font-bold text-xs">
+                <table class="w-full text-xs text-left border-collapse ${isFtlm || isCrt ? 'font-mono' : ''}">
+                  <thead class="${pickMode({ ftlm: 'bg-ftlm-sheet text-ftlm-ink border-b-2 border-ftlm-green', crt: 'bg-[#052611] text-emerald-300 border-b border-emerald-600', pride: 'bg-pink-50/90 text-pink-600 border-b border-pink-200' })} font-bold text-xs">
                     <tr>
-                      <th class="p-2 text-center">${isCrt ? 'RANK' : 'Rank'}</th>
-                      <th onclick="window.sortDynastyLeaderboard('ownerName')" class="p-2 text-left cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">MANAGER</th>
-                      <th class="p-2 text-center">${isCrt ? 'ACTIVE' : 'Active'}</th>
-                      <th onclick="window.sortDynastyLeaderboard('playoffWins')" class="p-2 text-center cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">PLAYOFF W-L</th>
-                      <th onclick="window.sortDynastyLeaderboard('playoffPct')" class="p-2 text-center cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">PLAYOFF %</th>
-                      <th onclick="window.sortDynastyLeaderboard('1st')" class="p-2 text-center cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">🥇 1st</th>
-                      <th onclick="window.sortDynastyLeaderboard('2nd')" class="p-2 text-center cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">🥈 2nd</th>
-                      <th onclick="window.sortDynastyLeaderboard('3rd')" class="p-2 text-center cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">🥉 3rd</th>
-                      <th onclick="window.sortDynastyLeaderboard('4th')" class="p-2 text-center cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">4th</th>
-                      <th onclick="window.sortDynastyLeaderboard('5th_6th')" class="p-2 text-center cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">5th-6th</th>
-                      <th onclick="window.sortDynastyLeaderboard('7th_12th')" class="p-2 text-center cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">7th-12th</th>
-                      <th onclick="window.sortDynastyLeaderboard('scoringTitles')" class="p-2 text-center cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">🎯 SCORING TITLES</th>
-                      <th onclick="window.sortDynastyLeaderboard('coachingEfficiency')" class="p-2 text-center cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">🧠 COACHING EFF</th>
-                      <th onclick="window.sortDynastyLeaderboard('dOhs')" class="p-2 text-center cursor-pointer ${isCrt ? 'hover:bg-emerald-900' : 'hover:bg-pink-100/90'}">🤦‍♂️ D'OHS</th>
+                      <th class="p-2 text-center">${isFtlm ? 'RANK' : (isCrt ? 'RANK' : 'Rank')}</th>
+                      <th onclick="window.sortDynastyLeaderboard('ownerName')" class="p-2 text-left cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">MANAGER</th>
+                      <th class="p-2 text-center">${isFtlm ? 'ACTIVE' : (isCrt ? 'ACTIVE' : 'Active')}</th>
+                      <th onclick="window.sortDynastyLeaderboard('playoffWins')" class="p-2 text-center cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">PLAYOFF W-L</th>
+                      <th onclick="window.sortDynastyLeaderboard('playoffPct')" class="p-2 text-center cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">PLAYOFF %</th>
+                      <th onclick="window.sortDynastyLeaderboard('1st')" class="p-2 text-center cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">🥇 1st</th>
+                      <th onclick="window.sortDynastyLeaderboard('2nd')" class="p-2 text-center cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">🥈 2nd</th>
+                      <th onclick="window.sortDynastyLeaderboard('3rd')" class="p-2 text-center cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">🥉 3rd</th>
+                      <th onclick="window.sortDynastyLeaderboard('4th')" class="p-2 text-center cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">4th</th>
+                      <th onclick="window.sortDynastyLeaderboard('5th_6th')" class="p-2 text-center cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">5th-6th</th>
+                      <th onclick="window.sortDynastyLeaderboard('7th_12th')" class="p-2 text-center cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">7th-12th</th>
+                      <th onclick="window.sortDynastyLeaderboard('scoringTitles')" class="p-2 text-center cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">${isFtlm ? 'SCORING TITLES' : '🎯 SCORING TITLES'}</th>
+                      <th onclick="window.sortDynastyLeaderboard('coachingEfficiency')" class="p-2 text-center cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">${isFtlm ? 'COACHING EFF' : '🧠 COACHING EFF'}</th>
+                      <th onclick="window.sortDynastyLeaderboard('dOhs')" class="p-2 text-center cursor-pointer ${pickMode({ ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-900', pride: 'hover:bg-pink-100/90' })}">${isFtlm ? "D'OHS" : "🤦‍♂️ D'OHS"}</th>
                     </tr>
                   </thead>
                   <tbody id="champs-leaderboard-body-seasons"></tbody>
@@ -627,10 +663,10 @@ export function createLeagueApp(config) {
       }
 
       container.innerHTML = `
-        <div class="crt-box rounded overflow-visible mb-8">
+        <div class="${pickMode({ ftlm: 'bg-ftlm-cotton border border-ftlm-rule rounded-sm shadow-sm', crt: 'crt-box rounded', pride: 'crt-box rounded' })} overflow-visible mb-8">
           <div class="table-scroll-container">
-            <table class="w-full min-w-[680px] text-xs text-left border-collapse ${isCrt ? 'font-mono' : ''}">
-              <thead class="crt-box-header font-bold border-b ${isCrt ? 'border-emerald-600' : 'border-pink-300'}">
+            <table class="w-full min-w-[680px] text-xs text-left border-collapse ${isFtlm || isCrt ? 'font-mono' : ''}">
+              <thead class="${pickMode({ ftlm: 'bg-ftlm-sheet text-ftlm-ink font-bold border-b-2 border-ftlm-green', crt: 'crt-box-header font-bold border-b border-emerald-600', pride: 'crt-box-header font-bold border-b border-pink-300' })}">
                 <tr id="standings-table-header"></tr>
               </thead>
               <tbody id="standings-table-body"></tbody>
@@ -705,7 +741,80 @@ export function createLeagueApp(config) {
         currentSeason: currentSeason
       });
 
-      if (isCrt) {
+      if (isFtlm) {
+        headerTr.innerHTML = `
+        <th onclick="sortStandings('rank')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint text-ftlm-ink font-mono text-[11px] uppercase tracking-wider">#</th>
+        <th onclick="sortStandings('wins')" class="p-2.5 cursor-pointer hover:bg-ftlm-greenTint text-ftlm-ink font-mono text-[11px] uppercase tracking-wider">Franchise / Manager</th>
+        <th onclick="sortStandings('wins')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint text-ftlm-ink font-mono text-[11px] uppercase tracking-wider">W-L</th>
+        <th class="p-2.5 text-center text-ftlm-ink font-mono text-[11px] uppercase tracking-wider">Form</th>
+        <th onclick="sortStandings('luck')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint">
+          <div class="tooltip-trigger inline-block cursor-pointer">
+            <span class="px-2 py-0.5 bg-ftlm-greenTint text-ftlm-green font-bold border border-ftlm-green rounded-sm text-xs hover:bg-ftlm-green hover:text-ftlm-cotton transition-colors inline-block">LUCK</span>
+            <div class="tooltip-content tooltip-content-bottom p-2.5 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl text-left font-normal min-w-[220px]">
+              <span class="font-bold text-ftlm-green">Luck Index:</span> Actual wins minus expected wins (1 expected win awarded each week your score is in the top 50% of the league).
+            </div>
+          </div>
+        </th>
+        <th onclick="sortStandings('ovrRecord')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint">
+          <div class="tooltip-trigger inline-block cursor-pointer">
+            <span class="px-2 py-0.5 bg-ftlm-greenTint text-ftlm-green font-bold border border-ftlm-green rounded-sm text-xs hover:bg-ftlm-green hover:text-ftlm-cotton transition-colors inline-block">OVR</span>
+            <div class="tooltip-content tooltip-content-bottom p-2.5 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl text-left font-normal min-w-[240px]">
+              <span class="font-bold text-ftlm-green">All-Play Record (OVR):</span> Your record if you played every manager every regular season week.
+            </div>
+          </div>
+        </th>
+        <th onclick="sortStandings('weeklyWins')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint">
+          <div class="tooltip-trigger inline-block cursor-pointer">
+            <span class="px-2 py-0.5 bg-ftlm-greenTint text-ftlm-green font-bold border border-ftlm-green rounded-sm text-xs hover:bg-ftlm-green hover:text-ftlm-cotton transition-colors inline-block">WW</span>
+            <div class="tooltip-content tooltip-content-bottom p-2.5 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl text-left font-normal min-w-[220px]">
+              <span class="font-bold text-ftlm-green">WW (Weekly Wins):</span> Highest scoring team in a regular season week.
+            </div>
+          </div>
+        </th>
+        <th onclick="sortStandings('luckiestWins')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint">
+          <div class="tooltip-trigger inline-block cursor-pointer">
+            <span class="px-2 py-0.5 bg-ftlm-brassTint text-ftlm-brass font-bold border border-ftlm-brass rounded-sm text-xs hover:bg-ftlm-brass hover:text-ftlm-cotton transition-colors inline-block">LW</span>
+            <div class="tooltip-content tooltip-content-bottom p-2.5 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl text-left font-normal min-w-[220px]">
+              <span class="font-bold text-ftlm-brass">LW (Luckiest Wins):</span> Lowest winning score in a regular season week.
+            </div>
+          </div>
+        </th>
+        <th onclick="sortStandings('heartbreaks')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint">
+          <div class="tooltip-trigger inline-block cursor-pointer">
+            <span class="px-2 py-0.5 bg-ftlm-crimsonTint text-ftlm-crimson font-bold border border-ftlm-crimson rounded-sm text-xs hover:bg-ftlm-crimson hover:text-ftlm-cotton transition-colors inline-block">HB</span>
+            <div class="tooltip-content tooltip-content-right tooltip-content-bottom p-2.5 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl text-left font-normal min-w-[220px]">
+              <span class="font-bold text-ftlm-crimson">HB (Heartbreaks):</span> Smallest point margin loss in a regular season week.
+            </div>
+          </div>
+        </th>
+        <th onclick="sortStandings('toughestLosses')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint">
+          <div class="tooltip-trigger inline-block cursor-pointer">
+            <span class="px-2 py-0.5 bg-ftlm-brassTint text-ftlm-brass font-bold border border-ftlm-brass rounded-sm text-xs hover:bg-ftlm-brass hover:text-ftlm-cotton transition-colors inline-block">TL</span>
+            <div class="tooltip-content tooltip-content-right tooltip-content-bottom p-2.5 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl text-left font-normal min-w-[220px]">
+              <span class="font-bold text-ftlm-brass">TL (Toughest Losses):</span> Highest losing score in a regular season week.
+            </div>
+          </div>
+        </th>
+        <th onclick="sortStandings('dOhs')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint">
+          <div class="tooltip-trigger inline-block cursor-pointer">
+            <span class="px-2 py-0.5 bg-ftlm-crimsonTint text-ftlm-crimson font-bold border border-ftlm-crimson rounded-sm text-xs hover:bg-ftlm-crimson hover:text-ftlm-cotton transition-colors inline-block">DO</span>
+            <div class="tooltip-content tooltip-content-right tooltip-content-bottom p-2.5 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl text-left font-normal min-w-[260px]">
+              <span class="font-bold text-ftlm-crimson">DO (D'Oh! Blunders):</span> Losses where swapping just 1 bench player would have won the matchup.
+            </div>
+          </div>
+        </th>
+        <th onclick="sortStandings('coachingEfficiency')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint">
+          <div class="tooltip-trigger inline-block cursor-pointer">
+            <span class="px-2 py-0.5 bg-ftlm-greenTint text-ftlm-green font-bold border border-ftlm-green rounded-sm text-xs hover:bg-ftlm-green hover:text-ftlm-cotton transition-colors inline-block">EFF%</span>
+            <div class="tooltip-content tooltip-content-right tooltip-content-bottom p-2.5 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl text-left font-normal min-w-[260px]">
+              <span class="font-bold text-ftlm-green">Coaching Efficiency %:</span> Actual PF / Optimal Best Ball PF. Measures start/sit accuracy.
+            </div>
+          </div>
+        </th>
+        <th onclick="sortStandings('pointsFor')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint text-ftlm-ink font-mono text-[11px] uppercase tracking-wider">${currentSeason === 'allTime' ? 'PF/G' : 'PF'}</th>
+        <th onclick="sortStandings('pointsAgainst')" class="p-2.5 text-center cursor-pointer hover:bg-ftlm-greenTint text-ftlm-ink font-mono text-[11px] uppercase tracking-wider">${currentSeason === 'allTime' ? 'PA/G' : 'PA'}</th>
+        `;
+      } else if (isCrt) {
         headerTr.innerHTML = `
         <th onclick="sortStandings('rank')" class="p-2.5 text-center cursor-pointer hover:bg-emerald-900">#</th>
         <th onclick="sortStandings('wins')" class="p-2.5 cursor-pointer hover:bg-emerald-900">FRANCHISE_TEAM</th>
@@ -856,27 +965,41 @@ export function createLeagueApp(config) {
       list.forEach((item, idx) => {
         const tr = document.createElement('tr');
         const isTop3 = idx < 3;
-        tr.className = isCrt
-          ? `border-b border-emerald-950 transition-colors ${isTop3 ? 'bg-emerald-950/40 font-bold' : 'hover:bg-emerald-950/20'}`
-          : `border-b border-pink-100 transition-colors ${isTop3 ? 'bg-pink-50/60 font-bold' : 'hover:bg-pink-50/30'}`;
+        tr.className = pickMode({
+          ftlm: `border-b border-ftlm-rule transition-colors ${isTop3 ? 'bg-ftlm-greenTint/60 font-semibold' : 'hover:bg-ftlm-sheet/70'}`,
+          crt: `border-b border-emerald-950 transition-colors ${isTop3 ? 'bg-emerald-950/40 font-bold' : 'hover:bg-emerald-950/20'}`,
+          pride: `border-b border-pink-100 transition-colors ${isTop3 ? 'bg-pink-50/60 font-bold' : 'hover:bg-pink-50/30'}`
+        });
 
-        let formHtml = isCrt ? '<div class="flex gap-1 justify-center font-mono font-bold text-[11px]">' : '<div class="flex gap-1 justify-center font-bold text-[11px]">';
+        let formHtml = isFtlm || isCrt ? '<div class="flex gap-1 justify-center font-mono font-bold text-[11px]">' : '<div class="flex gap-1 justify-center font-bold text-[11px]">';
         if (item.form && item.form.length > 0) {
           item.form.forEach(f => {
-            if (isCrt) {
+            if (isFtlm) {
+              formHtml += (f === 'W')
+                ? `<span class="text-ftlm-green">W</span>`
+                : (f === 'T' ? `<span class="text-ftlm-brass">T</span>` : `<span class="text-ftlm-crimson">L</span>`);
+            } else if (isCrt) {
               formHtml += (f === 'W') ? `<span class="text-emerald-400">W</span>` : `<span class="text-red-500">L</span>`;
             } else {
               formHtml += (f === 'W') ? `<span class="text-pink-600">W</span>` : `<span class="text-purple-400">L</span>`;
             }
           });
         } else {
-          formHtml += isCrt ? `<span class="text-emerald-800">-</span>` : `<span class="text-pink-200">-</span>`;
+          formHtml += pickMode({
+            ftlm: `<span class="text-ftlm-muted">-</span>`,
+            crt: `<span class="text-emerald-800">-</span>`,
+            pride: `<span class="text-pink-200">-</span>`
+          });
         }
         formHtml += '</div>';
 
         const luckVal = item.luck || 0;
         let luckBadge = '';
-        if (isCrt) {
+        if (isFtlm) {
+          luckBadge = luckVal > 0
+            ? `<span class="text-ftlm-green font-bold font-mono">+${luckVal} W</span>`
+            : (luckVal < 0 ? `<span class="text-ftlm-crimson font-bold font-mono">${luckVal} W</span>` : `<span class="text-ftlm-muted font-mono">0</span>`);
+        } else if (isCrt) {
           luckBadge = luckVal > 0
             ? `<span class="text-emerald-400 font-bold">+${luckVal} W</span>`
             : (luckVal < 0 ? `<span class="text-red-500 font-bold">${luckVal} W</span>` : `<span class="text-emerald-400">0</span>`);
@@ -887,163 +1010,226 @@ export function createLeagueApp(config) {
         }
 
         const rowPopDir = idx < 5 ? ' tooltip-content-bottom' : '';
+        const ftlmZeroBadge = `<span class="px-2 py-0.5 bg-ftlm-sheet text-ftlm-muted font-medium border border-ftlm-rule rounded-sm text-xs">0</span>`;
 
         // 1. WW Badge
-        let wwBadge = isCrt
-          ? `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`
-          : `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`;
+        let wwBadge = pickMode({
+          ftlm: ftlmZeroBadge,
+          crt: `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`,
+          pride: `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`
+        });
         const wwCount = item.weeklyWins || 0;
         if (wwCount > 0 && item.wwDetails) {
           let tooltipList = item.wwDetails.map(d => {
             const yr = d.year || (currentSeason !== 'allTime' ? currentSeason : null);
             const yrStr = yr ? `${yr} ` : '';
             const clickAttr = yr ? `onclick="event.stopPropagation(); window.jumpToMatchup(${yr}, ${d.week}, '${(item.ownerName || '').replace(/'/g, "\\'")}', '${(d.oppOwner || '').replace(/'/g, "\\'")}')"` : '';
-            return isCrt
-              ? `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-emerald-900/60 hover:text-emerald-200 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+            return pickMode({
+              ftlm: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-ftlm-greenTint text-ftlm-ink rounded-sm px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+                  <span>• ${yrStr}Week ${d.week}: <span class="font-bold text-ftlm-green font-mono">${d.score.toFixed(1)} PF</span></span>
+                  <span class="text-[9px] text-ftlm-green opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono">Box ➔</span>
+                </div>`,
+              crt: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-emerald-900/60 hover:text-emerald-200 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
                   <span>• ${yrStr}Week ${d.week}: <span class="font-bold text-emerald-300">${d.score.toFixed(1)} PF</span></span>
                   <span class="text-[9px] text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono">📋 Box ➔</span>
-                </div>`
-              : `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-pink-50 hover:text-pink-800 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+                </div>`,
+              pride: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-pink-50 hover:text-pink-800 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
                   <span>• ${yrStr}Week ${d.week}: <span class="font-bold text-pink-700">${d.score.toFixed(1)} PF</span></span>
                   <span class="text-[9px] text-pink-600 opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-fredoka">📋 Box ➔</span>
-                </div>`;
+                </div>`
+            });
           }).join('');
 
-          wwBadge = isCrt
-            ? `<div class="tooltip-trigger inline-block cursor-pointer">
+          wwBadge = pickMode({
+            ftlm: `<div class="tooltip-trigger inline-block cursor-pointer">
+                <span class="px-2 py-0.5 bg-ftlm-greenTint text-ftlm-green font-bold border border-ftlm-green rounded-sm text-xs">${wwCount}</span>
+                <div class="tooltip-content${rowPopDir} p-3 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl min-w-[210px] text-left">
+                  <div class="font-bold text-ftlm-green border-b border-ftlm-rule pb-1 mb-1">${item.teamName} Weekly Wins (${wwCount})</div>
+                  ${tooltipList}
+                </div>
+              </div>`,
+            crt: `<div class="tooltip-trigger inline-block cursor-pointer">
                 <span class="px-2 py-0.5 bg-emerald-900 text-emerald-300 font-bold border border-emerald-500 text-xs">${wwCount}</span>
                 <div class="tooltip-content${rowPopDir} p-2.5 bg-[#020b05] text-emerald-100 rounded border-2 border-emerald-500 text-xs shadow-2xl p-3">
                   <div class="font-bold text-emerald-400 border-b border-emerald-800 pb-1 mb-1">⚡ ${item.teamName} Weekly Wins (${wwCount})</div>
                   ${tooltipList}
                 </div>
-              </div>`
-            : `<div class="tooltip-trigger inline-block cursor-pointer">
+              </div>`,
+            pride: `<div class="tooltip-trigger inline-block cursor-pointer">
                 <span class="px-2 py-0.5 bg-pink-100 text-pink-700 font-bold border border-pink-300 text-xs">${wwCount}</span>
                 <div class="tooltip-content${rowPopDir} p-2.5 bg-white text-purple-950 rounded border border-pink-400 text-xs shadow-2xl p-3 min-w-[200px] text-left">
                   <div class="font-bold text-pink-600 border-b border-pink-200 pb-1 mb-1">⚡ ${item.teamName} Weekly Wins (${wwCount})</div>
                   ${tooltipList}
                 </div>
-              </div>`;
+              </div>`
+          });
         }
 
         // 2. LW Badge
-        let lwBadge = isCrt
-          ? `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`
-          : `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`;
+        let lwBadge = pickMode({
+          ftlm: ftlmZeroBadge,
+          crt: `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`,
+          pride: `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`
+        });
         const lwCount = item.luckiestWins || 0;
         if (lwCount > 0 && item.lwDetails) {
           let tooltipList = item.lwDetails.map(d => {
             const yr = d.year || (currentSeason !== 'allTime' ? currentSeason : null);
             const yrStr = yr ? `${yr} ` : '';
             const clickAttr = yr ? `onclick="event.stopPropagation(); window.jumpToMatchup(${yr}, ${d.week}, '${(item.ownerName || '').replace(/'/g, "\\'")}', '${(d.oppOwner || '').replace(/'/g, "\\'")}')"` : '';
-            return isCrt
-              ? `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-emerald-900/60 hover:text-emerald-200 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+            return pickMode({
+              ftlm: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-ftlm-brassTint text-ftlm-ink rounded-sm px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+                  <span>• ${yrStr}Week ${d.week}: <span class="font-bold text-ftlm-brass font-mono">${d.score.toFixed(1)} PF</span> vs ${d.oppOwner} (${d.oppScore.toFixed(1)})</span>
+                  <span class="text-[9px] text-ftlm-brass opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono">Box ➔</span>
+                </div>`,
+              crt: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-emerald-900/60 hover:text-emerald-200 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
                   <span>• ${yrStr}Week ${d.week}: <span class="font-bold text-emerald-300">${d.score.toFixed(1)} PF</span> vs ${d.oppOwner} (${d.oppScore.toFixed(1)})</span>
                   <span class="text-[9px] text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono">📋 Box ➔</span>
-                </div>`
-              : `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-pink-50 hover:text-pink-800 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+                </div>`,
+              pride: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-pink-50 hover:text-pink-800 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
                   <span>• ${yrStr}Week ${d.week}: <span class="font-bold text-pink-700">${d.score.toFixed(1)} PF</span> vs ${d.oppOwner} (${d.oppScore.toFixed(1)})</span>
                   <span class="text-[9px] text-pink-600 opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-fredoka">📋 Box ➔</span>
-                </div>`;
+                </div>`
+            });
           }).join('');
 
-          lwBadge = isCrt
-            ? `<div class="tooltip-trigger inline-block cursor-pointer">
+          lwBadge = pickMode({
+            ftlm: `<div class="tooltip-trigger inline-block cursor-pointer">
+                <span class="px-2 py-0.5 bg-ftlm-brassTint text-ftlm-brass font-bold border border-ftlm-brass rounded-sm text-xs">${lwCount}</span>
+                <div class="tooltip-content${rowPopDir} p-3 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl min-w-[220px] text-left">
+                  <div class="font-bold text-ftlm-brass border-b border-ftlm-rule pb-1 mb-1">${item.teamName} Luckiest Wins (${lwCount})</div>
+                  ${tooltipList}
+                </div>
+              </div>`,
+            crt: `<div class="tooltip-trigger inline-block cursor-pointer">
                 <span class="px-2 py-0.5 bg-emerald-950 text-emerald-400 font-bold border border-emerald-600 text-xs">${lwCount}</span>
                 <div class="tooltip-content${rowPopDir} p-2.5 bg-[#020b05] text-emerald-100 rounded border-2 border-emerald-500 text-xs shadow-2xl p-3">
                   <div class="font-bold text-emerald-400 border-b border-emerald-800 pb-1 mb-1">🍀 ${item.teamName} Luckiest Wins (${lwCount})</div>
                   ${tooltipList}
                 </div>
-              </div>`
-            : `<div class="tooltip-trigger inline-block cursor-pointer">
+              </div>`,
+            pride: `<div class="tooltip-trigger inline-block cursor-pointer">
                 <span class="px-2 py-0.5 bg-pink-100 text-pink-600 font-bold border border-pink-300 text-xs">${lwCount}</span>
                 <div class="tooltip-content${rowPopDir} p-2.5 bg-white text-purple-950 rounded border border-pink-400 text-xs shadow-2xl p-3 min-w-[220px] text-left">
                   <div class="font-bold text-pink-600 border-b border-pink-200 pb-1 mb-1">🍀 ${item.teamName} Luckiest Wins (${lwCount})</div>
                   ${tooltipList}
                 </div>
-              </div>`;
+              </div>`
+          });
         }
 
         // 3. HB Badge
-        let hbBadge = isCrt
-          ? `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`
-          : `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`;
+        let hbBadge = pickMode({
+          ftlm: ftlmZeroBadge,
+          crt: `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`,
+          pride: `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`
+        });
         const hbCount = item.heartbreaks || 0;
         if (hbCount > 0 && item.hbDetails) {
           let tooltipList = item.hbDetails.map(d => {
             const yr = d.year || (currentSeason !== 'allTime' ? currentSeason : null);
             const yrStr = yr ? `${yr} ` : '';
             const clickAttr = yr ? `onclick="event.stopPropagation(); window.jumpToMatchup(${yr}, ${d.week}, '${(item.ownerName || '').replace(/'/g, "\\'")}', '${(d.oppOwner || '').replace(/'/g, "\\'")}')"` : '';
-            return isCrt
-              ? `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-red-950/60 hover:text-red-200 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+            return pickMode({
+              ftlm: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-ftlm-crimsonTint text-ftlm-ink rounded-sm px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+                  <span>• ${yrStr}Week ${d.week}: Lost by <span class="font-bold text-ftlm-crimson font-mono">${d.margin.toFixed(2)} pts</span> (${d.score.toFixed(1)} - ${d.oppScore.toFixed(1)} vs ${d.oppOwner})</span>
+                  <span class="text-[9px] text-ftlm-crimson opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono">Box ➔</span>
+                </div>`,
+              crt: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-red-950/60 hover:text-red-200 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
                   <span>• ${yrStr}Week ${d.week}: Lost by <span class="font-bold text-red-400">${d.margin.toFixed(2)} pts</span> (${d.score.toFixed(1)} - ${d.oppScore.toFixed(1)} vs ${d.oppOwner})</span>
                   <span class="text-[9px] text-red-400 opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono">📋 Box ➔</span>
-                </div>`
-              : `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-red-50 hover:text-red-800 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+                </div>`,
+              pride: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-red-50 hover:text-red-800 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
                   <span>• ${yrStr}Week ${d.week}: Lost by <span class="font-bold text-red-600">${d.margin.toFixed(2)} pts</span> (${d.score.toFixed(1)} - ${d.oppScore.toFixed(1)} vs ${d.oppOwner})</span>
                   <span class="text-[9px] text-red-600 opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-fredoka">📋 Box ➔</span>
-                </div>`;
+                </div>`
+            });
           }).join('');
 
-          hbBadge = isCrt
-            ? `<div class="tooltip-trigger inline-block cursor-pointer">
+          hbBadge = pickMode({
+            ftlm: `<div class="tooltip-trigger inline-block cursor-pointer">
+                <span class="px-2 py-0.5 bg-ftlm-crimsonTint text-ftlm-crimson font-bold border border-ftlm-crimson rounded-sm text-xs">${hbCount}</span>
+                <div class="tooltip-content tooltip-content-right${rowPopDir} p-3 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl min-w-[220px] text-left">
+                  <div class="font-bold text-ftlm-crimson border-b border-ftlm-rule pb-1 mb-1">${item.teamName} Heartbreaks (${hbCount})</div>
+                  ${tooltipList}
+                </div>
+              </div>`,
+            crt: `<div class="tooltip-trigger inline-block cursor-pointer">
                 <span class="px-2 py-0.5 bg-red-950/80 text-red-400 font-bold border border-red-700 text-xs">${hbCount}</span>
                 <div class="tooltip-content tooltip-content-right${rowPopDir} p-2.5 bg-black text-emerald-300 rounded border border-red-600 text-xs shadow-2xl">
                   <div class="font-bold text-red-400 border-b border-red-900 pb-1 mb-1">💔 ${item.teamName} Heartbreaks (${hbCount})</div>
                   ${tooltipList}
                 </div>
-              </div>`
-            : `<div class="tooltip-trigger inline-block cursor-pointer">
+              </div>`,
+            pride: `<div class="tooltip-trigger inline-block cursor-pointer">
                 <span class="px-2 py-0.5 bg-red-100 text-red-600 font-bold border border-red-300 text-xs">${hbCount}</span>
                 <div class="tooltip-content tooltip-content-right${rowPopDir} p-2.5 bg-white text-purple-950 rounded border border-red-600 text-xs shadow-2xl p-3 min-w-[220px] text-left">
                   <div class="font-bold text-red-400 border-b border-red-900 pb-1 mb-1">💔 ${item.teamName} Heartbreaks (${hbCount})</div>
                   ${tooltipList}
                 </div>
-              </div>`;
+              </div>`
+          });
         }
 
         // 4. TL Badge
-        let tlBadge = isCrt
-          ? `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`
-          : `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`;
+        let tlBadge = pickMode({
+          ftlm: ftlmZeroBadge,
+          crt: `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`,
+          pride: `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`
+        });
         const tlCount = item.toughestLosses || 0;
         if (tlCount > 0 && item.tlDetails) {
           let tooltipList = item.tlDetails.map(d => {
             const yr = d.year || (currentSeason !== 'allTime' ? currentSeason : null);
             const yrStr = yr ? `${yr} ` : '';
             const clickAttr = yr ? `onclick="event.stopPropagation(); window.jumpToMatchup(${yr}, ${d.week}, '${(item.ownerName || '').replace(/'/g, "\\'")}', '${(d.oppOwner || '').replace(/'/g, "\\'")}')"` : '';
-            return isCrt
-              ? `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-amber-950/60 hover:text-amber-200 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+            return pickMode({
+              ftlm: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-ftlm-brassTint text-ftlm-ink rounded-sm px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+                  <span>• ${yrStr}Week ${d.week}: Lost <span class="font-bold text-ftlm-brass font-mono">${d.score.toFixed(1)} - ${d.oppScore.toFixed(1)}</span> vs ${d.oppOwner} (${d.margin.toFixed(2)} pt margin)</span>
+                  <span class="text-[9px] text-ftlm-brass opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono">Box ➔</span>
+                </div>`,
+              crt: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-amber-950/60 hover:text-amber-200 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
                   <span>• ${yrStr}Week ${d.week}: Lost <span class="font-bold text-amber-300">${d.score.toFixed(1)} - ${d.oppScore.toFixed(1)}</span> vs ${d.oppOwner} (${d.margin.toFixed(2)} pt margin)</span>
                   <span class="text-[9px] text-amber-400 opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono">📋 Box ➔</span>
-                </div>`
-              : `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-amber-50 hover:text-amber-900 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+                </div>`,
+              pride: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-amber-50 hover:text-amber-900 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
                   <span>• ${yrStr}Week ${d.week}: Lost <span class="font-bold text-amber-700">${d.score.toFixed(1)} - ${d.oppScore.toFixed(1)}</span> vs ${d.oppOwner} (${d.margin.toFixed(2)} pt margin)</span>
                   <span class="text-[9px] text-amber-600 opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-fredoka">📋 Box ➔</span>
-                </div>`;
+                </div>`
+            });
           }).join('');
 
-          tlBadge = isCrt
-            ? `<div class="tooltip-trigger inline-block cursor-pointer">
+          tlBadge = pickMode({
+            ftlm: `<div class="tooltip-trigger inline-block cursor-pointer">
+                <span class="px-2 py-0.5 bg-ftlm-brassTint text-ftlm-brass font-bold border border-ftlm-brass rounded-sm text-xs">${tlCount}</span>
+                <div class="tooltip-content tooltip-content-right${rowPopDir} p-3 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl min-w-[220px] text-left">
+                  <div class="font-bold text-ftlm-brass border-b border-ftlm-rule pb-1 mb-1">${item.teamName} Toughest Losses (${tlCount})</div>
+                  ${tooltipList}
+                </div>
+              </div>`,
+            crt: `<div class="tooltip-trigger inline-block cursor-pointer">
                 <span class="px-2 py-0.5 bg-amber-950/60 text-amber-400 font-bold border border-amber-600 text-xs">${tlCount}</span>
                 <div class="tooltip-content tooltip-content-right${rowPopDir} p-2.5 bg-black text-emerald-300 rounded border border-amber-500 text-xs shadow-2xl">
                   <div class="font-bold text-amber-400 border-b border-amber-800 pb-1 mb-1">🤕 ${item.teamName} Toughest Losses (${tlCount})</div>
                   ${tooltipList}
                 </div>
-              </div>`
-            : `<div class="tooltip-trigger inline-block cursor-pointer">
+              </div>`,
+            pride: `<div class="tooltip-trigger inline-block cursor-pointer">
                 <span class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold border border-amber-300 text-xs">${tlCount}</span>
                 <div class="tooltip-content tooltip-content-right${rowPopDir} p-2.5 bg-white text-purple-950 rounded border border-amber-500 text-xs shadow-2xl p-3 min-w-[220px] text-left">
                   <div class="font-bold text-amber-400 border-b border-amber-800 pb-1 mb-1">🤕 ${item.teamName} Toughest Losses (${tlCount})</div>
                   ${tooltipList}
                 </div>
-              </div>`;
+              </div>`
+          });
         }
 
         // 5. DO Badge (D'Ohs)
-        let doBadge = isCrt
-          ? `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`
-          : `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`;
+        let doBadge = pickMode({
+          ftlm: ftlmZeroBadge,
+          crt: `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`,
+          pride: `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`
+        });
         const doCount = item.dOhs !== undefined ? item.dOhs : (item.dOhDetails ? item.dOhDetails.length : 0);
         if (doCount > 0 && item.dOhDetails && item.dOhDetails.length > 0) {
           let tooltipList = item.dOhDetails.map(d => {
@@ -1051,71 +1237,116 @@ export function createLeagueApp(config) {
             const yrStr = yr ? `${yr} ` : '';
             const clickAttr = yr ? `onclick="event.stopPropagation(); window.jumpToMatchup(${yr}, ${d.week}, '${(item.ownerName || '').replace(/'/g, "\\'")}')"` : '';
             const swapStr = d.benchPlayer && d.starter
-              ? (isCrt
-                  ? `Benched <span class="text-sky-300 font-bold">${d.benchPlayer}</span> (${d.benchPoints} pts) for <span class="text-red-400 font-bold">${d.starter}</span> (${d.starterPoints} pts) ➔ <span class="text-emerald-400 font-bold">+${d.netGain} PF</span> (Win by +${d.winMargin} pts)`
-                  : `Benched <span class="text-pink-700 font-bold">${d.benchPlayer}</span> (${d.benchPoints} pts) for <span class="text-purple-600 font-bold">${d.starter}</span> (${d.starterPoints} pts) ➔ <span class="text-amber-600 font-bold">+${d.netGain} PF</span> (Win by +${d.winMargin} pts)`)
+              ? pickMode({
+                  ftlm: `Benched <span class="text-ftlm-green font-bold">${d.benchPlayer}</span> (${d.benchPoints} pts) for <span class="text-ftlm-crimson font-bold">${d.starter}</span> (${d.starterPoints} pts) ➔ <span class="text-ftlm-brass font-bold">+${d.netGain} PF</span> (Win by +${d.winMargin} pts)`,
+                  crt: `Benched <span class="text-sky-300 font-bold">${d.benchPlayer}</span> (${d.benchPoints} pts) for <span class="text-red-400 font-bold">${d.starter}</span> (${d.starterPoints} pts) ➔ <span class="text-emerald-400 font-bold">+${d.netGain} PF</span> (Win by +${d.winMargin} pts)`,
+                  pride: `Benched <span class="text-pink-700 font-bold">${d.benchPlayer}</span> (${d.benchPoints} pts) for <span class="text-purple-600 font-bold">${d.starter}</span> (${d.starterPoints} pts) ➔ <span class="text-amber-600 font-bold">+${d.netGain} PF</span> (Win by +${d.winMargin} pts)`
+                })
               : `Benched winning player for starter`;
-            return isCrt
-              ? `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-sky-950/60 hover:text-sky-200 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+            return pickMode({
+              ftlm: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-ftlm-crimsonTint text-ftlm-ink rounded-sm px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+                  <div>• ${yrStr}Week ${d.week}: ${swapStr}</div>
+                  <span class="text-[9px] text-ftlm-crimson opacity-0 group-hover:opacity-100 transition-opacity ml-2 shrink-0 font-mono">Box ➔</span>
+                </div>`,
+              crt: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-sky-950/60 hover:text-sky-200 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
                   <div>• ${yrStr}Week ${d.week}: ${swapStr}</div>
                   <span class="text-[9px] text-sky-400 opacity-0 group-hover:opacity-100 transition-opacity ml-2 shrink-0 font-mono">📋 Box ➔</span>
-                </div>`
-              : `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-sky-50 hover:text-sky-900 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
+                </div>`,
+              pride: `<div class="py-0.5 text-xs text-left cursor-pointer hover:bg-sky-50 hover:text-sky-900 rounded px-1 transition-colors flex items-center justify-between group" ${clickAttr} title="Click to jump to matchup">
                   <div>• ${yrStr}Week ${d.week}: ${swapStr}</div>
                   <span class="text-[9px] text-sky-600 opacity-0 group-hover:opacity-100 transition-opacity ml-2 shrink-0 font-fredoka">📋 Box ➔</span>
-                </div>`;
+                </div>`
+            });
           }).join('');
 
-          doBadge = isCrt
-            ? `<div class="tooltip-trigger inline-block cursor-pointer">
+          doBadge = pickMode({
+            ftlm: `<div class="tooltip-trigger inline-block cursor-pointer">
+                <span class="px-2 py-0.5 bg-ftlm-crimsonTint text-ftlm-crimson font-bold border border-ftlm-crimson rounded-sm text-xs">${doCount}</span>
+                <div class="tooltip-content tooltip-content-right${rowPopDir} p-3 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl min-w-[280px] text-left z-50">
+                  <div class="font-bold text-ftlm-crimson border-b border-ftlm-rule pb-1 mb-1">${item.teamName} D'Oh! Blunders (${doCount})</div>
+                  ${tooltipList}
+                </div>
+              </div>`,
+            crt: `<div class="tooltip-trigger inline-block cursor-pointer">
                 <span class="px-2 py-0.5 bg-sky-950 text-sky-400 font-bold border border-sky-600 text-xs">${doCount}</span>
                 <div class="tooltip-content tooltip-content-right${rowPopDir} p-2.5 bg-black text-sky-300 rounded border border-sky-600 text-xs shadow-2xl min-w-[280px] text-left z-50">
                   <div class="font-bold text-sky-400 border-b border-sky-900 pb-1 mb-1">🤦‍♂️ ${item.teamName} D'Oh! Blunders (${doCount})</div>
                   ${tooltipList}
                 </div>
-              </div>`
-            : `<div class="tooltip-trigger inline-block cursor-pointer">
+              </div>`,
+            pride: `<div class="tooltip-trigger inline-block cursor-pointer">
                 <span class="px-2 py-0.5 bg-sky-100 text-sky-800 font-bold border border-sky-300 text-xs">${doCount}</span>
                 <div class="tooltip-content tooltip-content-right${rowPopDir} p-2.5 bg-white text-purple-950 rounded border border-sky-500 text-xs shadow-2xl p-3 min-w-[280px] text-left">
                   <div class="font-bold text-sky-700 border-b border-sky-200 pb-1 mb-1">🤦‍♂️ ${item.teamName} D'Oh! Blunders (${doCount})</div>
                   ${tooltipList}
                 </div>
-              </div>`;
+              </div>`
+          });
         } else if (item.dOhs === 0) {
-          doBadge = isCrt
-            ? `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`
-            : `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`;
+          doBadge = pickMode({
+            ftlm: ftlmZeroBadge,
+            crt: `<span class="px-2 py-0.5 bg-black/60 text-emerald-600 font-bold border border-emerald-900/60 text-xs">0</span>`,
+            pride: `<span class="px-2 py-0.5 bg-white/60 text-purple-700 font-bold border border-pink-200/60 text-xs">0</span>`
+          });
         }
 
         const effVal = item.coachingEfficiency !== null && item.coachingEfficiency !== undefined ? `${Number(item.coachingEfficiency).toFixed(1)}%` : '-';
-        const effCell = isCrt
-          ? `<span class="font-bold font-mono text-emerald-300">${effVal}</span>`
-          : `<span class="font-bold font-sans text-pink-700">${effVal}</span>`;
+        const effCell = pickMode({
+          ftlm: `<span class="font-bold font-mono text-ftlm-green">${effVal}</span>`,
+          crt: `<span class="font-bold font-mono text-emerald-300">${effVal}</span>`,
+          pride: `<span class="font-bold font-sans text-pink-700">${effVal}</span>`
+        });
 
         const rawOptVal = item.optimalPointsFor !== undefined && item.optimalPointsFor !== null ? item.optimalPointsFor : item.optimalPF;
         const optPfVal = currentSeason === 'allTime'
           ? (item.optPfg !== undefined && item.optPfg !== null ? Number(item.optPfg).toFixed(1) : (rawOptVal ? (Number(rawOptVal) / (item.wins + item.losses)).toFixed(1) : '-'))
           : (rawOptVal !== undefined && rawOptVal !== null ? Number(rawOptVal).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : '-');
-        const optPfCell = isCrt
-          ? `<span class="font-mono text-emerald-400 font-bold">${optPfVal}</span>`
-          : `<span class="text-pink-600 font-bold">${optPfVal}</span>`;
+        const optPfCell = pickMode({
+          ftlm: `<span class="font-mono text-ftlm-brass font-bold">${optPfVal}</span>`,
+          crt: `<span class="font-mono text-emerald-400 font-bold">${optPfVal}</span>`,
+          pride: `<span class="text-pink-600 font-bold">${optPfVal}</span>`
+        });
 
         const wlCell = currentSeason === 'allTime'
-          ? (isCrt
-              ? `<span class="font-black text-emerald-300">${item.wins}-${item.losses}</span> <span class="text-[10px] text-emerald-400 font-normal">(${item.winPct}%)</span>`
-              : `<span class="font-black text-pink-700">${item.wins}-${item.losses}</span> <span class="text-[10px] text-pink-600 font-normal">(${item.winPct}%)</span>`)
+          ? pickMode({
+              ftlm: `<span class="font-bold text-ftlm-ink font-mono">${item.wins}-${item.losses}</span> <span class="text-[10px] text-ftlm-muted font-normal">(${item.winPct}%)</span>`,
+              crt: `<span class="font-black text-emerald-300">${item.wins}-${item.losses}</span> <span class="text-[10px] text-emerald-400 font-normal">(${item.winPct}%)</span>`,
+              pride: `<span class="font-black text-pink-700">${item.wins}-${item.losses}</span> <span class="text-[10px] text-pink-600 font-normal">(${item.winPct}%)</span>`
+            })
           : `${item.wins}-${item.losses}`;
 
         const ovrCell = currentSeason === 'allTime'
-          ? (isCrt
-              ? `<span class="text-emerald-400 font-bold">${item.ovrRecord || '0-0'}</span> <span class="text-[10px] text-emerald-500 font-normal">(${item.ovrWinPct || 0}%)</span>`
-              : `<span class="text-pink-600 font-bold">${item.ovrRecord || '0-0'}</span> <span class="text-[10px] text-pink-600 font-normal">(${item.ovrWinPct || 0}%)</span>`)
+          ? pickMode({
+              ftlm: `<span class="text-ftlm-green font-bold font-mono">${item.ovrRecord || '0-0'}</span> <span class="text-[10px] text-ftlm-muted font-normal">(${item.ovrWinPct || 0}%)</span>`,
+              crt: `<span class="text-emerald-400 font-bold">${item.ovrRecord || '0-0'}</span> <span class="text-[10px] text-emerald-500 font-normal">(${item.ovrWinPct || 0}%)</span>`,
+              pride: `<span class="text-pink-600 font-bold">${item.ovrRecord || '0-0'}</span> <span class="text-[10px] text-pink-600 font-normal">(${item.ovrWinPct || 0}%)</span>`
+            })
           : (item.ovrRecord || '0-0');
 
         const isWLSort = isStandingsWLSort(standingsSortField);
         const rowNumber = isWLSort ? (item.rank || (idx + 1)) : (idx + 1);
 
-        if (isCrt) {
+        if (isFtlm) {
+          tr.innerHTML = `
+            <td class="p-2.5 text-center font-mono font-bold ${isWLSort ? 'text-ftlm-ink' : 'text-ftlm-muted'}">${rowNumber}</td>
+            <td class="p-2.5">
+              <span class="font-bold block text-ftlm-green hover:underline cursor-pointer" data-owner="${encodeURIComponent(item.ownerName)}" onclick="selectFranchiseByName(decodeURIComponent(this.getAttribute('data-owner')))"><span class="text-ftlm-brass font-mono font-bold mr-1 text-xs">#${item.rank || (idx + 1)}</span> ${item.teamName}</span>
+              <span class="text-[11px] text-ftlm-muted">${item.ownerName}</span>
+            </td>
+            <td class="p-2.5 text-center font-mono text-ftlm-ink">${wlCell}</td>
+            <td class="p-2.5 text-center">${formHtml}</td>
+            <td class="p-2.5 text-center">${luckBadge}</td>
+            <td class="p-2.5 text-center font-mono text-ftlm-ink">${ovrCell}</td>
+            <td class="p-2.5 text-center">${wwBadge}</td>
+            <td class="p-2.5 text-center">${lwBadge}</td>
+            <td class="p-2.5 text-center">${hbBadge}</td>
+            <td class="p-2.5 text-center">${tlBadge}</td>
+            <td class="p-2.5 text-center">${doBadge}</td>
+            <td class="p-2.5 text-center">${effCell}</td>
+            <td class="p-2.5 text-center font-bold font-mono text-ftlm-ink">${currentSeason === 'allTime' ? (item.pfg !== undefined ? item.pfg.toFixed(1) : (item.pointsFor / (item.wins + item.losses)).toFixed(1)) : item.pointsFor.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
+            <td class="p-2.5 text-center font-mono text-ftlm-muted">${currentSeason === 'allTime' ? (item.pag !== undefined ? item.pag.toFixed(1) : (item.pointsAgainst / (item.wins + item.losses)).toFixed(1)) : item.pointsAgainst.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
+          `;
+        } else if (isCrt) {
           tr.innerHTML = `
             <td class="p-2.5 text-center font-bold ${isWLSort ? 'text-emerald-300' : 'text-emerald-500/80'}">${rowNumber}</td>
             <td class="p-2.5">
@@ -1208,11 +1439,15 @@ export function createLeagueApp(config) {
 
       if (label) {
         if (currentSeason === 'allTime') {
-          label.innerText = isModernEraFilter ? 'MODERN_ERA_RECORDS (2022+)' : 'ALL_TIME_RECORDS';
+          label.innerText = isFtlm
+            ? (isModernEraFilter ? 'Modern Era Records (2022+)' : 'All-Time Records')
+            : (isModernEraFilter ? 'MODERN_ERA_RECORDS (2022+)' : 'ALL_TIME_RECORDS');
         } else if (currentSeason === 'playoffs') {
-          label.innerText = isModernEraFilter ? 'MODERN_PLAYOFF_RECORDS' : 'ALL_TIME_PLAYOFF_RECORDS';
+          label.innerText = isFtlm
+            ? (isModernEraFilter ? 'Modern Playoff Records' : 'All-Time Playoff Records')
+            : (isModernEraFilter ? 'MODERN_PLAYOFF_RECORDS' : 'ALL_TIME_PLAYOFF_RECORDS');
         } else {
-          label.innerText = `${currentSeason}_SEASON`;
+          label.innerText = isFtlm ? `${currentSeason} Season` : `${currentSeason}_SEASON`;
         }
       }
 
@@ -1271,7 +1506,9 @@ export function createLeagueApp(config) {
     function filterStats(type) {
       currentStatFilter = type;
       document.querySelectorAll('.stat-filter-btn').forEach(btn => {
-        if (isCrt) {
+        if (isFtlm) {
+          btn.className = 'stat-filter-btn px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border rounded-sm transition-colors bg-ftlm-cotton text-ftlm-ink border-ftlm-rule hover:border-ftlm-green hover:text-ftlm-green';
+        } else if (isCrt) {
           btn.classList.remove('bg-emerald-900', 'text-emerald-300', 'border-emerald-500');
           btn.classList.add('text-emerald-500', 'border-emerald-800');
         } else {
@@ -1281,7 +1518,9 @@ export function createLeagueApp(config) {
       });
       const active = document.getElementById(`stat-filter-${type}`);
       if (active) {
-        if (isCrt) {
+        if (isFtlm) {
+          active.className = 'stat-filter-btn px-3 py-1.5 text-xs font-mono font-bold uppercase tracking-wider border rounded-sm transition-colors bg-ftlm-green text-ftlm-cotton border-ftlm-green shadow-sm';
+        } else if (isCrt) {
           active.classList.add('bg-emerald-900', 'text-emerald-300', 'border-emerald-500');
           active.classList.remove('text-emerald-500', 'border-emerald-800');
         } else {
@@ -1349,11 +1588,23 @@ export function createLeagueApp(config) {
 
         let blowoutsRows = blowouts.map((g, idx) => {
           const gameBadge = g.isPlayoff
-            ? `<span class="px-1.5 py-0.5 bg-amber-950 text-amber-400 font-bold border border-amber-700 text-[10px]">${g.yr} Playoffs W${g.wk}</span>`
+            ? (isFtlm
+                ? `<span class="px-1.5 py-0.5 bg-ftlm-brassTint text-ftlm-brass font-bold border border-ftlm-brass rounded-sm text-[10px] font-mono">${g.yr} Playoffs W${g.wk}</span>`
+                : `<span class="px-1.5 py-0.5 bg-amber-950 text-amber-400 font-bold border border-amber-700 text-[10px]">${g.yr} Playoffs W${g.wk}</span>`)
             : `${g.yr} W${g.wk}`;
 
-          return isCrt
-            ? `
+          return pickMode({
+            ftlm: `
+            <tr class="border-b border-ftlm-rule hover:bg-ftlm-sheet/70">
+              <td class="p-2 text-center font-bold font-mono text-ftlm-green">#${idx + 1}</td>
+              <td class="p-2 font-bold text-ftlm-ink">${g.winner.t} <span class="text-[10px] text-ftlm-muted font-normal">[${g.winner.o}]</span></td>
+              <td class="p-2 text-ftlm-muted">${g.loser.t} <span class="text-[10px] text-ftlm-muted font-normal">[${g.loser.o}]</span></td>
+              <td class="p-2 text-center font-bold font-mono text-ftlm-green">+${g.margin.toFixed(2)}</td>
+              <td class="p-2 text-center font-mono text-ftlm-ink">${g.winner.s.toFixed(2)} - ${g.loser.s.toFixed(2)}</td>
+              <td class="p-2 text-center font-mono text-ftlm-muted">${gameBadge}</td>
+            </tr>
+          `,
+            crt: `
             <tr class="border-b border-emerald-950 hover:bg-emerald-950/30">
               <td class="p-2 text-center font-bold text-emerald-400">#${idx + 1}</td>
               <td class="p-2 font-bold text-emerald-300">${g.winner.t} <span class="text-[10px] text-emerald-600">[${g.winner.o}]</span></td>
@@ -1362,8 +1613,8 @@ export function createLeagueApp(config) {
               <td class="p-2 text-center font-mono text-emerald-500">${g.winner.s.toFixed(2)} - ${g.loser.s.toFixed(2)}</td>
               <td class="p-2 text-center text-emerald-600">${gameBadge}</td>
             </tr>
-          `
-            : `
+          `,
+            pride: `
             <tr class="border-b border-pink-100 hover:bg-pink-50/90">
               <td class="p-2 text-center font-bold text-pink-600">#${idx + 1}</td>
               <td class="p-2 font-bold text-pink-700">${g.winner.t} <span class="text-[10px] text-purple-700">[${g.winner.o}]</span></td>
@@ -1372,16 +1623,29 @@ export function createLeagueApp(config) {
               <td class="p-2 text-center font-sans text-pink-600">${g.winner.s.toFixed(2)} - ${g.loser.s.toFixed(2)}</td>
               <td class="p-2 text-center text-purple-700">${gameBadge}</td>
             </tr>
-          `;
+          `
+          });
         }).join('');
 
         let nailbitersRows = nailbiters.map((g, idx) => {
           const gameBadge = g.isPlayoff
-            ? `<span class="px-1.5 py-0.5 bg-amber-950 text-amber-400 font-bold border border-amber-700 text-[10px]">${g.yr} Playoffs W${g.wk}</span>`
+            ? (isFtlm
+                ? `<span class="px-1.5 py-0.5 bg-ftlm-brassTint text-ftlm-brass font-bold border border-ftlm-brass rounded-sm text-[10px] font-mono">${g.yr} Playoffs W${g.wk}</span>`
+                : `<span class="px-1.5 py-0.5 bg-amber-950 text-amber-400 font-bold border border-amber-700 text-[10px]">${g.yr} Playoffs W${g.wk}</span>`)
             : `${g.yr} W${g.wk}`;
 
-          return isCrt
-            ? `
+          return pickMode({
+            ftlm: `
+            <tr class="border-b border-ftlm-rule hover:bg-ftlm-sheet/70">
+              <td class="p-2 text-center font-bold font-mono text-ftlm-brass">#${idx + 1}</td>
+              <td class="p-2 font-bold text-ftlm-ink">${g.winner.t} <span class="text-[10px] text-ftlm-muted font-normal">[${g.winner.o}]</span></td>
+              <td class="p-2 text-ftlm-muted">${g.loser.t} <span class="text-[10px] text-ftlm-muted font-normal">[${g.loser.o}]</span></td>
+              <td class="p-2 text-center font-bold font-mono text-ftlm-crimson">+${g.margin.toFixed(2)}</td>
+              <td class="p-2 text-center font-mono text-ftlm-ink">${g.winner.s.toFixed(2)} - ${g.loser.s.toFixed(2)}</td>
+              <td class="p-2 text-center font-mono text-ftlm-muted">${gameBadge}</td>
+            </tr>
+          `,
+            crt: `
             <tr class="border-b border-emerald-950 hover:bg-emerald-950/30">
               <td class="p-2 text-center font-bold text-amber-400">#${idx + 1}</td>
               <td class="p-2 font-bold text-amber-300">${g.winner.t} <span class="text-[10px] text-emerald-600">[${g.winner.o}]</span></td>
@@ -1390,8 +1654,8 @@ export function createLeagueApp(config) {
               <td class="p-2 text-center font-mono text-emerald-500">${g.winner.s.toFixed(2)} - ${g.loser.s.toFixed(2)}</td>
               <td class="p-2 text-center text-emerald-600">${gameBadge}</td>
             </tr>
-          `
-            : `
+          `,
+            pride: `
             <tr class="border-b border-pink-100 hover:bg-pink-50/90">
               <td class="p-2 text-center font-bold text-amber-400">#${idx + 1}</td>
               <td class="p-2 font-bold text-amber-800">${g.winner.t} <span class="text-[10px] text-purple-700">[${g.winner.o}]</span></td>
@@ -1400,10 +1664,59 @@ export function createLeagueApp(config) {
               <td class="p-2 text-center font-sans text-pink-600">${g.winner.s.toFixed(2)} - ${g.loser.s.toFixed(2)}</td>
               <td class="p-2 text-center text-purple-700">${gameBadge}</td>
             </tr>
-          `;
+          `
+          });
         }).join('');
 
-        if (isCrt) {
+        if (isFtlm) {
+          container.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="bg-ftlm-cotton border border-ftlm-rule rounded-sm shadow-sm overflow-visible">
+                <div class="bg-ftlm-sheet border-b-2 border-ftlm-green p-3 font-editorial font-bold text-sm text-ftlm-ink flex justify-between items-center">
+                  <span>Top 5 Biggest Blowouts</span>
+                  <span class="font-mono text-xs font-semibold text-ftlm-brass">${minYear === maxYear ? minYear : minYear + '-' + maxYear}</span>
+                </div>
+                <div class="table-scroll-container">
+                  <table class="w-full min-w-[680px] text-xs text-left border-collapse font-mono">
+                    <thead class="bg-ftlm-sheet text-ftlm-ink font-bold border-b border-ftlm-rule text-[11px] uppercase tracking-wider">
+                      <tr>
+                        <th class="p-2 text-center">Rank</th>
+                        <th class="p-2">Winner</th>
+                        <th class="p-2">Loser</th>
+                        <th class="p-2 text-center">Margin</th>
+                        <th class="p-2 text-center">Score</th>
+                        <th class="p-2 text-center">Game</th>
+                      </tr>
+                    </thead>
+                    <tbody>${blowoutsRows}</tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="bg-ftlm-cotton border border-ftlm-rule rounded-sm shadow-sm overflow-visible">
+                <div class="bg-ftlm-sheet border-b-2 border-ftlm-green p-3 font-editorial font-bold text-sm text-ftlm-ink flex justify-between items-center">
+                  <span>Top 5 Closest Nailbiters</span>
+                  <span class="font-mono text-xs font-semibold text-ftlm-brass">${minYear === maxYear ? minYear : minYear + '-' + maxYear}</span>
+                </div>
+                <div class="table-scroll-container">
+                  <table class="w-full min-w-[680px] text-xs text-left border-collapse font-mono">
+                    <thead class="bg-ftlm-sheet text-ftlm-ink font-bold border-b border-ftlm-rule text-[11px] uppercase tracking-wider">
+                      <tr>
+                        <th class="p-2 text-center">Rank</th>
+                        <th class="p-2">Winner</th>
+                        <th class="p-2">Loser</th>
+                        <th class="p-2 text-center">Margin</th>
+                        <th class="p-2 text-center">Score</th>
+                        <th class="p-2 text-center">Game</th>
+                      </tr>
+                    </thead>
+                    <tbody>${nailbitersRows}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (isCrt) {
           container.innerHTML = `
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="crt-box rounded overflow-visible">
@@ -1503,7 +1816,20 @@ export function createLeagueApp(config) {
         return;
       }
 
-      if (isCrt) {
+      if (isFtlm) {
+        container.innerHTML = `
+          <div class="bg-ftlm-cotton border border-ftlm-rule rounded-sm shadow-sm overflow-visible">
+            <div class="table-scroll-container">
+              <table class="w-full min-w-[680px] text-xs text-left border-collapse font-mono">
+                <thead class="bg-ftlm-sheet text-ftlm-ink font-bold border-b-2 border-ftlm-green uppercase tracking-wider text-[11px]">
+                  <tr id="stats-table-header"></tr>
+                </thead>
+                <tbody id="stats-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      } else if (isCrt) {
         container.innerHTML = `
           <div class="crt-box rounded overflow-visible">
             <div class="table-scroll-container">
@@ -1553,7 +1879,24 @@ export function createLeagueApp(config) {
         games.sort((a, b) => currentStatFilter === 'singleGameHigh' ? b.score - a.score : a.score - b.score);
         games.slice(0, 15).forEach((g, idx) => {
           const tr = document.createElement('tr');
-          if (isCrt) {
+          if (isFtlm) {
+            tr.className = 'border-b border-ftlm-rule hover:bg-ftlm-sheet/70';
+            const stageBadge = g.isPlayoff
+              ? `<span class="px-1.5 py-0.5 bg-ftlm-brassTint text-ftlm-brass font-bold border border-ftlm-brass rounded-sm text-[10px] font-mono">Playoffs W${g.wk}</span>`
+              : `<span class="text-ftlm-muted text-xs font-mono">Week ${g.wk}</span>`;
+            const scoreTone = currentStatFilter === 'singleGameHigh' ? 'text-ftlm-green' : 'text-ftlm-crimson';
+
+            tr.innerHTML = `
+              <td class="p-2.5 text-center font-bold font-mono text-ftlm-muted">${idx + 1}</td>
+              <td class="p-2.5 font-bold text-ftlm-ink">
+                ${g.team} <span class="text-[10px] text-ftlm-muted font-normal">[${g.owner}]</span>
+              </td>
+              <td class="p-2.5 text-center font-bold font-mono text-sm ${scoreTone}">${g.score.toFixed(2)}</td>
+              <td class="p-2.5 text-center font-mono text-ftlm-ink">${g.yr}</td>
+              <td class="p-2.5 text-center">${stageBadge}</td>
+              <td class="p-2.5 text-ftlm-muted">vs ${g.opp}</td>
+            `;
+          } else if (isCrt) {
             tr.className = 'border-b border-emerald-950 hover:bg-emerald-950/20';
             const stageBadge = g.isPlayoff
               ? `<span class="px-1.5 py-0.5 bg-amber-950 text-amber-400 font-bold border border-amber-700 text-[10px]">Playoffs W${g.wk}</span>`
@@ -1617,7 +1960,18 @@ export function createLeagueApp(config) {
           list.sort((a, b) => b.pf - a.pf);
           list.slice(0, 15).forEach((g, idx) => {
             const tr = document.createElement('tr');
-            if (isCrt) {
+            if (isFtlm) {
+              tr.className = 'border-b border-ftlm-rule hover:bg-ftlm-sheet/70';
+              tr.innerHTML = `
+                <td class="p-2.5 text-center font-bold font-mono text-ftlm-muted">${idx + 1}</td>
+                <td class="p-2.5 font-bold text-ftlm-ink">
+                  ${g.team} <span class="text-[10px] text-ftlm-muted font-normal">[${g.owner}]</span>
+                </td>
+                <td class="p-2.5 text-center font-bold font-mono text-sm text-ftlm-green">${g.pf.toFixed(1)}</td>
+                <td class="p-2.5 text-center font-mono text-ftlm-ink">${g.yr}</td>
+                <td class="p-2.5 text-center font-semibold text-ftlm-brass">Regular Season</td>
+              `;
+            } else if (isCrt) {
               tr.className = 'border-b border-emerald-950 hover:bg-emerald-950/20';
               tr.innerHTML = `
                 <td class="p-2.5 text-center font-bold text-emerald-400">${idx + 1}</td>
@@ -1662,7 +2016,18 @@ export function createLeagueApp(config) {
           const list = Object.values(seasonTotals).sort((a, b) => b.pf - a.pf);
           list.slice(0, 15).forEach((g, idx) => {
             const tr = document.createElement('tr');
-            if (isCrt) {
+            if (isFtlm) {
+              tr.className = 'border-b border-ftlm-rule hover:bg-ftlm-sheet/70';
+              tr.innerHTML = `
+                <td class="p-2.5 text-center font-bold font-mono text-ftlm-muted">${idx + 1}</td>
+                <td class="p-2.5 font-bold text-ftlm-ink">
+                  ${g.team} <span class="text-[10px] text-ftlm-muted font-normal">[${g.owner}]</span>
+                </td>
+                <td class="p-2.5 text-center font-bold font-mono text-sm text-ftlm-green">${g.pf.toFixed(1)}</td>
+                <td class="p-2.5 text-center font-mono text-ftlm-ink">${g.yr}</td>
+                <td class="p-2.5 text-center font-semibold text-ftlm-brass">${g.games} ${currentStatsStage === 'playoffs' ? 'Playoff' : 'Reg'} GP</td>
+              `;
+            } else if (isCrt) {
               tr.className = 'border-b border-emerald-950 hover:bg-emerald-950/20';
               tr.innerHTML = `
                 <td class="p-2.5 text-center font-bold text-emerald-400">${idx + 1}</td>
@@ -1850,7 +2215,9 @@ export function createLeagueApp(config) {
       tbody.innerHTML = '';
 
       document.querySelectorAll('.streak-filter-btn').forEach(btn => {
-        if (isCrt) {
+        if (isFtlm) {
+          btn.className = 'streak-filter-btn px-2.5 py-1 border border-ftlm-rule text-ftlm-ink hover:border-ftlm-green hover:text-ftlm-green bg-ftlm-cotton font-mono font-bold text-xs rounded-sm transition-colors';
+        } else if (isCrt) {
           btn.className = 'streak-filter-btn px-2.5 py-1 border border-emerald-800 text-emerald-500 hover:bg-emerald-950 hover:text-emerald-300 text-xs';
         } else {
           btn.className = 'streak-filter-btn px-2.5 py-1 border border-pink-200 text-pink-600 hover:border-purple-200 bg-white font-bold text-xs';
@@ -1858,7 +2225,9 @@ export function createLeagueApp(config) {
       });
       const activeBtn = document.getElementById(`streak-filter-${filterType}`);
       if (activeBtn) {
-        if (isCrt) {
+        if (isFtlm) {
+          activeBtn.className = 'streak-filter-btn px-2.5 py-1 border border-ftlm-green bg-ftlm-green text-ftlm-cotton font-mono font-bold text-xs rounded-sm shadow-sm';
+        } else if (isCrt) {
           activeBtn.className = 'streak-filter-btn px-2.5 py-1 border border-emerald-400 bg-emerald-900 text-emerald-300 font-bold text-xs';
         } else {
           activeBtn.className = 'streak-filter-btn px-2.5 py-1 border border-pink-400 bg-pink-100/90 text-pink-700 font-bold text-xs';
@@ -1866,7 +2235,9 @@ export function createLeagueApp(config) {
       }
 
       document.querySelectorAll('.streak-scope-btn').forEach(btn => {
-        if (isCrt) {
+        if (isFtlm) {
+          btn.className = 'streak-scope-btn px-2 py-0.5 border border-ftlm-rule text-ftlm-muted hover:border-ftlm-green hover:text-ftlm-green bg-ftlm-cotton font-mono font-bold text-[10px] rounded-sm';
+        } else if (isCrt) {
           btn.className = 'streak-scope-btn px-2 py-0.5 border border-emerald-900 text-emerald-500 hover:border-emerald-700 bg-black font-bold text-[10px] rounded';
         } else {
           btn.className = 'streak-scope-btn px-2 py-0.5 border border-pink-200 text-pink-600 hover:border-purple-200 bg-white font-bold text-[10px] rounded-full';
@@ -1874,7 +2245,9 @@ export function createLeagueApp(config) {
       });
       const activeScopeBtn = document.getElementById(`streak-scope-${scope}`);
       if (activeScopeBtn) {
-        if (isCrt) {
+        if (isFtlm) {
+          activeScopeBtn.className = 'streak-scope-btn px-2 py-0.5 border border-ftlm-green bg-ftlm-green text-ftlm-cotton font-mono font-bold text-[10px] rounded-sm';
+        } else if (isCrt) {
           activeScopeBtn.className = 'streak-scope-btn px-2 py-0.5 border border-emerald-400 bg-emerald-900 text-emerald-300 font-bold text-[10px] rounded';
         } else {
           activeScopeBtn.className = 'streak-scope-btn px-2 py-0.5 border border-pink-400 bg-pink-100/90 text-pink-700 font-bold text-[10px] rounded-full';
@@ -1904,9 +2277,11 @@ export function createLeagueApp(config) {
       }
 
       if (streaks.length === 0) {
-        tbody.innerHTML = isCrt
-          ? `<tr><td colspan="6" class="p-4 text-center text-emerald-500 italic font-mono">No head-to-head streaks recorded for this filter.</td></tr>`
-          : `<tr><td colspan="6" class="p-4 text-center text-pink-600 italic font-sans">No head-to-head streaks recorded for this filter.</td></tr>`;
+        tbody.innerHTML = pickMode({
+          ftlm: `<tr><td colspan="6" class="p-4 text-center text-ftlm-muted italic font-broadsheet">No head-to-head streaks recorded for this filter.</td></tr>`,
+          crt: `<tr><td colspan="6" class="p-4 text-center text-emerald-500 italic font-mono">No head-to-head streaks recorded for this filter.</td></tr>`,
+          pride: `<tr><td colspan="6" class="p-4 text-center text-pink-600 italic font-sans">No head-to-head streaks recorded for this filter.</td></tr>`
+        });
         return;
       }
 
@@ -1972,7 +2347,71 @@ export function createLeagueApp(config) {
 
         if (r.type === 'single') {
           const s = r.item;
-          if (isCrt) {
+          if (isFtlm) {
+            tr.className = 'border-b border-ftlm-rule hover:bg-ftlm-sheet/70 transition-colors';
+
+            const isTied1st = r.displayRank && r.displayRank.includes('T-') && r.rank === 1;
+            const rankBadge = (r.rank === 1 || isTied1st)
+              ? `<span class="text-ftlm-brass font-black font-mono text-sm">🥇 ${r.displayRank || "#1"}</span>`
+              : (r.rank === 2
+                ? `<span class="text-ftlm-ink font-bold font-mono text-xs">🥈 ${r.displayRank || "#2"}</span>`
+                : (r.rank === 3
+                  ? `<span class="text-ftlm-brass font-bold font-mono text-xs">🥉 ${r.displayRank || "#3"}</span>`
+                  : `<span class="text-ftlm-muted font-bold font-mono text-xs">${r.displayRank || "#" + r.rank}</span>`));
+
+            let gameScoreListHtml = '';
+            if (s.games && s.games.length > 0) {
+              gameScoreListHtml = s.games.map(g => {
+                const yr = g.year || g.seasonYear;
+                const wk = g.week || g.weekNumber;
+                const stgTag = g.isPlayoff ? formatPlayoffStageTag(g.stage, yr) : `W${wk}`;
+                const hIsW = g.homeScore >= g.awayScore;
+                const wS = hIsW ? (g.homeScore || 0) : (g.awayScore || 0);
+                const lS = hIsW ? (g.awayScore || 0) : (g.homeScore || 0);
+                const clickAttr = yr ? `onclick="event.stopPropagation(); window.jumpToMatchup(${yr}, ${wk}, '${(s.winner || '').replace(/'/g, "\\'")}', '${(s.loser || '').replace(/'/g, "\\'")}')"` : '';
+                return `<div class="py-1 border-b border-ftlm-rule flex items-center justify-between text-xs cursor-pointer hover:bg-ftlm-greenTint hover:text-ftlm-ink px-1 rounded-sm transition-colors group/row" ${clickAttr} title="Click to view matchup box score">
+                  <span class="font-bold font-mono text-ftlm-green">${yr} ${stgTag}</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono text-ftlm-ink font-bold">${wS.toFixed(2)} - ${lS.toFixed(2)}</span>
+                    <span class="text-[9px] text-ftlm-green opacity-0 group-hover/row:opacity-100 transition-opacity font-mono font-bold">Box ➔</span>
+                  </div>
+                </div>`;
+              }).join('');
+            } else {
+              gameScoreListHtml = `<div class="text-xs text-ftlm-muted italic font-broadsheet">Game-by-game scores recorded in database.</div>`;
+            }
+
+            const streakBadge = `
+              <div class="tooltip-trigger inline-block cursor-pointer">
+                <span class="px-2 py-0.5 border border-ftlm-green bg-ftlm-greenTint text-ftlm-green font-bold font-mono text-xs rounded-sm hover:bg-ftlm-green hover:text-ftlm-cotton transition-colors">${s.streak} WINS</span>
+                <div class="tooltip-content${rowPopDir} p-3 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl text-left min-w-[260px] z-50">
+                  <div class="font-bold text-ftlm-green border-b border-ftlm-rule pb-1 mb-1.5 flex items-center justify-between">
+                    <span>${s.winner}'s ${s.streak}-Game Streak</span>
+                    <span class="text-[10px] text-ftlm-muted">vs ${s.loser}</span>
+                  </div>
+                  ${gameScoreListHtml}
+                  <div class="text-[10px] text-ftlm-brass font-bold pt-1.5 mt-1 border-t border-ftlm-rule text-center">
+                    Click any score to jump to matchup box score
+                  </div>
+                </div>
+              </div>
+            `;
+
+            const statusBadge = s.active
+              ? `<span class="px-2 py-0.5 bg-ftlm-greenTint text-ftlm-green border border-ftlm-green rounded-sm font-mono font-bold text-[10px]">ACTIVE STREAK</span>`
+              : `<span class="text-ftlm-muted text-[10px] font-mono">Ended in ${s.endYear} W${s.endWeek}</span>`;
+
+            const spanStr = `${s.startYear} W${s.startWeek} ➔ ${s.endYear} W${s.endWeek}`;
+
+            tr.innerHTML = `
+              <td class="p-2.5 text-center">${rankBadge}</td>
+              <td class="p-2.5 font-bold text-ftlm-green cursor-pointer hover:underline" data-winner="${encodeURIComponent(s.winner)}" data-loser="${encodeURIComponent(s.loser)}" onclick="selectH2HMatchup(decodeURIComponent(this.getAttribute('data-winner')), decodeURIComponent(this.getAttribute('data-loser')))">${s.winner}</td>
+              <td class="p-2.5 font-semibold text-ftlm-ink cursor-pointer hover:underline" data-winner="${encodeURIComponent(s.winner)}" data-loser="${encodeURIComponent(s.loser)}" onclick="selectH2HMatchup(decodeURIComponent(this.getAttribute('data-winner')), decodeURIComponent(this.getAttribute('data-loser')))">${s.loser}</td>
+              <td class="p-2.5 text-center">${streakBadge}</td>
+              <td class="p-2.5 text-center font-mono text-ftlm-muted">${spanStr}</td>
+              <td class="p-2.5 text-center">${statusBadge}</td>
+            `;
+          } else if (isCrt) {
             tr.className = 'border-b border-emerald-950 hover:bg-emerald-950/40 transition-colors';
 
             const isTied1st = r.displayRank && r.displayRank.includes('T-') && r.rank === 1;
@@ -2102,7 +2541,55 @@ export function createLeagueApp(config) {
             `;
           }
         } else {
-          if (isCrt) {
+          if (isFtlm) {
+            tr.className = 'border-b border-ftlm-rule hover:bg-ftlm-sheet/70 transition-colors';
+
+            const popoverListHtml = r.items.map(s => `
+              <div class="py-1 border-b border-ftlm-rule flex items-center justify-between text-xs cursor-pointer hover:bg-ftlm-greenTint p-1 rounded-sm" data-winner="${encodeURIComponent(s.winner)}" data-loser="${encodeURIComponent(s.loser)}" onclick="selectH2HMatchup(decodeURIComponent(this.getAttribute('data-winner')), decodeURIComponent(this.getAttribute('data-loser')))">
+                <div>
+                  <span class="font-bold text-ftlm-green">${s.winner}</span>
+                  <span class="text-[10px] text-ftlm-ink"> vs ${s.loser}</span>
+                  <span class="text-[10px] text-ftlm-muted font-mono block">${s.startYear} W${s.startWeek} ➔ ${s.endYear} W${s.endWeek}</span>
+                </div>
+                ${s.active ? '<span class="text-[9px] bg-ftlm-greenTint text-ftlm-green border border-ftlm-green rounded-sm px-1 font-mono font-bold">ACTIVE</span>' : ''}
+              </div>
+            `).join('');
+
+            const multiStreakBadge = `
+              <div class="tooltip-trigger inline-block cursor-pointer">
+                <span class="px-2 py-0.5 border border-ftlm-green bg-ftlm-greenTint text-ftlm-green font-bold font-mono text-xs rounded-sm hover:bg-ftlm-green hover:text-ftlm-cotton transition-colors">${r.streakVal} WINS EACH</span>
+                <div class="tooltip-content${rowPopDir} p-3 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl text-left min-w-[280px] z-50">
+                  <div class="font-bold text-ftlm-green border-b border-ftlm-rule pb-1 mb-1.5 flex items-center justify-between">
+                    <span>${r.count} Tied Streaks (${r.streakVal} Wins Each)</span>
+                    <span class="text-[10px] text-ftlm-muted font-mono">Rank #${r.rank}</span>
+                  </div>
+                  ${popoverListHtml}
+                  <div class="text-[10px] text-ftlm-brass font-bold pt-1.5 mt-1 border-t border-ftlm-rule text-center">
+                    Click any rivalry to view game log
+                  </div>
+                </div>
+              </div>
+            `;
+
+            tr.innerHTML = `
+              <td class="p-2.5 text-center"><span class="text-ftlm-muted font-bold font-mono text-xs">#${r.rank}</span></td>
+              <td class="p-2.5 font-bold text-ftlm-ink" colspan="2">
+                <div class="tooltip-trigger inline-block cursor-pointer">
+                  <span>${r.count} tied with ${r.streakVal} wins</span>
+                  <div class="tooltip-content${rowPopDir} p-3 bg-ftlm-cotton text-ftlm-ink rounded-sm border-2 border-ftlm-green text-xs shadow-xl space-y-1.5 text-left min-w-[280px] z-50">
+                    <div class="font-bold text-ftlm-green border-b border-ftlm-rule pb-1 mb-1 flex items-center justify-between">
+                      <span>${r.count} Tied Streaks (${r.streakVal} Wins Each)</span>
+                      <span class="text-[9px] text-ftlm-muted font-mono">Rank #${r.rank}</span>
+                    </div>
+                    ${popoverListHtml}
+                  </div>
+                </div>
+              </td>
+              <td class="p-2.5 text-center">${multiStreakBadge}</td>
+              <td class="p-2.5 text-center font-mono text-ftlm-muted text-[11px]">${r.count} Rivals Tied</td>
+              <td class="p-2.5 text-center"><span class="px-2 py-0.5 bg-ftlm-sheet border border-ftlm-rule text-ftlm-muted font-mono font-bold text-[10px] rounded-sm">MULTI-TIE</span></td>
+            `;
+          } else if (isCrt) {
             tr.className = 'border-b border-emerald-950 hover:bg-emerald-950/40 transition-colors';
 
             const popoverListHtml = r.items.map(s => `
@@ -2215,18 +2702,22 @@ export function createLeagueApp(config) {
       const label = document.getElementById('h2h-matchup-count-label');
 
       if (o1 === o2) {
-        banner.innerHTML = isCrt
-          ? `<p class="text-amber-400 font-bold text-center">&gt; SELECT TWO DIFFERENT OWNERS FOR H2H QUERY.</p>`
-          : `<p class="text-pink-600 font-bold text-center font-fredoka">Select two different owners for H2H query.</p>`;
+        banner.innerHTML = pickMode({
+          ftlm: `<p class="text-ftlm-brass font-bold font-broadsheet text-center">Select two different managers to examine their rivalry dossier.</p>`,
+          crt: `<p class="text-amber-400 font-bold text-center">&gt; SELECT TWO DIFFERENT OWNERS FOR H2H QUERY.</p>`,
+          pride: `<p class="text-pink-600 font-bold text-center font-fredoka">Select two different owners for H2H query.</p>`
+        });
         tbody.innerHTML = ''; label.innerText = '0 Games';
         return;
       }
 
       const b = getH2HBreakdown(o1, o2);
       if (!b) {
-        banner.innerHTML = isCrt
-          ? `<p class="text-emerald-600 italic text-center">&gt; NO MATCHUP HISTORY FOUND BETWEEN ${o1} AND ${o2}.</p>`
-          : `<p class="text-purple-600 italic text-center font-fredoka">No matchup history found between ${o1} and ${o2}.</p>`;
+        banner.innerHTML = pickMode({
+          ftlm: `<p class="text-ftlm-muted italic font-broadsheet text-center">No matchup history found between ${o1} and ${o2}.</p>`,
+          crt: `<p class="text-emerald-600 italic text-center">&gt; NO MATCHUP HISTORY FOUND BETWEEN ${o1} AND ${o2}.</p>`,
+          pride: `<p class="text-purple-600 italic text-center font-fredoka">No matchup history found between ${o1} and ${o2}.</p>`
+        });
         tbody.innerHTML = ''; label.innerText = '0 Games';
         return;
       }
@@ -2287,7 +2778,9 @@ export function createLeagueApp(config) {
       header.innerHTML = ''; tbody.innerHTML = '';
 
       document.querySelectorAll('.matrix-filter-btn').forEach(btn => {
-        if (isCrt) {
+        if (isFtlm) {
+          btn.className = 'matrix-filter-btn px-2 py-0.5 border border-ftlm-rule text-ftlm-ink hover:border-ftlm-green hover:text-ftlm-green bg-ftlm-cotton font-mono font-bold text-[10px] rounded-sm';
+        } else if (isCrt) {
           btn.className = 'matrix-filter-btn px-2 py-0.5 border border-emerald-900 text-emerald-500 hover:border-emerald-700 bg-black font-bold text-[10px]';
         } else {
           btn.className = 'matrix-filter-btn px-2 py-0.5 border border-pink-200 text-pink-600 hover:border-purple-200 bg-white font-bold text-[10px] rounded-full';
@@ -2295,7 +2788,9 @@ export function createLeagueApp(config) {
       });
       const activeBtn = document.getElementById(`matrix-filter-${filterType}`);
       if (activeBtn) {
-        if (isCrt) {
+        if (isFtlm) {
+          activeBtn.className = 'matrix-filter-btn px-2 py-0.5 border border-ftlm-green bg-ftlm-green text-ftlm-cotton font-mono font-bold text-[10px] rounded-sm';
+        } else if (isCrt) {
           activeBtn.className = 'matrix-filter-btn px-2 py-0.5 border border-emerald-400 bg-emerald-900 text-emerald-300 font-bold text-[10px]';
         } else {
           activeBtn.className = 'matrix-filter-btn px-2 py-0.5 border border-pink-400 bg-pink-100/90 text-pink-700 font-bold text-[10px] rounded-full';
@@ -2303,7 +2798,9 @@ export function createLeagueApp(config) {
       }
 
       document.querySelectorAll('.matrix-scope-btn').forEach(btn => {
-        if (isCrt) {
+        if (isFtlm) {
+          btn.className = 'matrix-scope-btn px-2 py-0.5 border border-ftlm-rule text-ftlm-muted hover:border-ftlm-green hover:text-ftlm-green bg-ftlm-cotton font-mono font-bold text-[10px] rounded-sm';
+        } else if (isCrt) {
           btn.className = 'matrix-scope-btn px-2 py-0.5 border border-emerald-900 text-emerald-500 hover:border-emerald-700 bg-black font-bold text-[10px] rounded';
         } else {
           btn.className = 'matrix-scope-btn px-2 py-0.5 border border-pink-200 text-pink-600 hover:border-purple-200 bg-white font-bold text-[10px] rounded-full';
@@ -2311,7 +2808,9 @@ export function createLeagueApp(config) {
       });
       const activeScopeBtn = document.getElementById(`matrix-scope-${scope}`);
       if (activeScopeBtn) {
-        if (isCrt) {
+        if (isFtlm) {
+          activeScopeBtn.className = 'matrix-scope-btn px-2 py-0.5 border border-ftlm-green bg-ftlm-green text-ftlm-cotton font-mono font-bold text-[10px] rounded-sm';
+        } else if (isCrt) {
           activeScopeBtn.className = 'matrix-scope-btn px-2 py-0.5 border border-emerald-400 bg-emerald-900 text-emerald-300 font-bold text-[10px] rounded';
         } else {
           activeScopeBtn.className = 'matrix-scope-btn px-2 py-0.5 border border-pink-400 bg-pink-100/90 text-pink-700 font-bold text-[10px] rounded-full';
@@ -2332,22 +2831,28 @@ export function createLeagueApp(config) {
       }
       owners.sort();
 
-      let headerTr = isCrt
-        ? '<tr class="bg-emerald-950 text-emerald-400 font-bold"><th class="p-2 text-left">OWNER</th>'
-        : '<tr class="bg-pink-50/90 text-pink-600 font-bold"><th class="p-2 text-left">OWNER</th>';
+      let headerTr = pickMode({
+        ftlm: '<tr class="bg-ftlm-sheet text-ftlm-ink border-b-2 border-ftlm-green font-mono font-bold text-[11px] uppercase"><th class="sticky left-0 z-20 bg-ftlm-sheet p-2 text-left border-r border-ftlm-rule">MANAGER</th>',
+        crt: '<tr class="bg-emerald-950 text-emerald-400 font-bold"><th class="p-2 text-left">OWNER</th>',
+        pride: '<tr class="bg-pink-50/90 text-pink-600 font-bold"><th class="p-2 text-left">OWNER</th>'
+      });
       owners.forEach(o => { headerTr += `<th class="p-1.5 text-center">${o.slice(0, 4)}</th>`; });
       headerTr += '</tr>';
       header.innerHTML = headerTr;
 
       owners.forEach(o1 => {
-        let tr = isCrt
-          ? `<tr class="border-b border-emerald-950"><td class="p-1.5 font-bold text-left text-emerald-300 bg-black/60">${o1}</td>`
-          : `<tr class="border-b border-pink-100"><td class="p-1.5 font-bold text-left text-pink-700 bg-white/60">${o1}</td>`;
+        let tr = pickMode({
+          ftlm: `<tr class="border-b border-ftlm-rule"><td class="sticky left-0 z-10 p-1.5 font-bold font-mono text-left text-ftlm-ink bg-ftlm-cotton border-r border-ftlm-rule">${o1}</td>`,
+          crt: `<tr class="border-b border-emerald-950"><td class="p-1.5 font-bold text-left text-emerald-300 bg-black/60">${o1}</td>`,
+          pride: `<tr class="border-b border-pink-100"><td class="p-1.5 font-bold text-left text-pink-700 bg-white/60">${o1}</td>`
+        });
         owners.forEach(o2 => {
           if (o1 === o2) {
-            tr += isCrt
-              ? `<td class="p-1.5 text-emerald-800 bg-black">-</td>`
-              : `<td class="p-1.5 text-pink-600/40 bg-white">-</td>`;
+            tr += pickMode({
+              ftlm: `<td class="p-1.5 text-ftlm-muted bg-ftlm-sheet font-mono">-</td>`,
+              crt: `<td class="p-1.5 text-emerald-800 bg-black">-</td>`,
+              pride: `<td class="p-1.5 text-pink-600/40 bg-white">-</td>`
+            });
           } else {
             const b = getH2HBreakdown(o1, o2);
             if (b) {
@@ -2361,7 +2866,29 @@ export function createLeagueApp(config) {
               let cellClass = '';
               let diffBadge = '';
               
-              if (isCrt) {
+              if (isFtlm) {
+                if (diff >= 7) {
+                  cellClass = 'bg-ftlm-green text-ftlm-cotton font-bold border border-ftlm-green';
+                  diffBadge = `<span class="text-[9px] text-ftlm-cotton/90 block font-mono font-bold leading-none mt-0.5">+${diff}</span>`;
+                } else if (diff >= 4) {
+                  cellClass = 'bg-ftlm-greenTint text-ftlm-green font-bold border border-ftlm-green/40';
+                  diffBadge = `<span class="text-[9px] text-ftlm-green block font-mono font-semibold leading-none mt-0.5">+${diff}</span>`;
+                } else if (diff >= 2) {
+                  cellClass = 'bg-ftlm-greenTint/60 text-ftlm-green font-semibold';
+                } else if (diff === 1) {
+                  cellClass = 'text-ftlm-green font-medium';
+                } else if (diff === 0) {
+                  cellClass = 'text-ftlm-muted bg-ftlm-sheet/70 font-normal';
+                } else if (diff <= -7) {
+                  cellClass = 'bg-ftlm-crimson text-ftlm-cotton font-bold border border-ftlm-crimson';
+                  diffBadge = `<span class="text-[9px] text-ftlm-cotton/90 block font-mono font-bold leading-none mt-0.5">${diff}</span>`;
+                } else if (diff <= -4) {
+                  cellClass = 'bg-ftlm-crimsonTint text-ftlm-crimson font-bold border border-ftlm-crimson/40';
+                  diffBadge = `<span class="text-[9px] text-ftlm-crimson block font-mono font-semibold leading-none mt-0.5">${diff}</span>`;
+                } else {
+                  cellClass = 'text-ftlm-crimson font-normal';
+                }
+              } else if (isCrt) {
                 if (diff >= 7) {
                   cellClass = 'bg-emerald-900/90 text-emerald-100 font-black border-2 border-emerald-400 shadow-[0_0_10px_rgba(0,255,102,0.4)] crt-glow';
                   diffBadge = `<span class="text-[9px] text-amber-300 block font-bold leading-none mt-0.5">+${diff}</span>`;
@@ -2409,13 +2936,13 @@ export function createLeagueApp(config) {
               }
 
               tr += `
-                <td class="p-1.5 ${cellClass} cursor-pointer ${isCrt ? 'hover:bg-emerald-800/70 rounded-sm' : 'hover:bg-pink-100 rounded-lg'} transition-colors text-center" data-o1="${encodeURIComponent(o1)}" data-o2="${encodeURIComponent(o2)}" onclick="selectH2HMatchup(decodeURIComponent(this.getAttribute('data-o1')), decodeURIComponent(this.getAttribute('data-o2')))" title="Click to view ${o1} vs ${o2} rivalry log">
+                <td class="p-1.5 ${cellClass} cursor-pointer ${pickMode({ ftlm: 'hover:opacity-85 rounded-sm font-mono', crt: 'hover:bg-emerald-800/70 rounded-sm', pride: 'hover:bg-pink-100 rounded-lg' })} transition-colors text-center" data-o1="${encodeURIComponent(o1)}" data-o2="${encodeURIComponent(o2)}" onclick="selectH2HMatchup(decodeURIComponent(this.getAttribute('data-o1')), decodeURIComponent(this.getAttribute('data-o2')))" title="Click to view ${o1} vs ${o2} rivalry log">
                   <span class="font-bold">${cellTotalStr}</span>
                   ${diffBadge}
                 </td>
               `;
             } else {
-              tr += `<td class="p-1.5 ${isCrt ? 'text-emerald-800' : 'text-pink-600/40'}">0-0</td>`;
+              tr += `<td class="p-1.5 ${pickMode({ ftlm: 'text-ftlm-muted font-mono', crt: 'text-emerald-800', pride: 'text-pink-600/40' })}">0-0</td>`;
             }
           }
         });
@@ -2465,7 +2992,11 @@ export function createLeagueApp(config) {
       }
       const pLabel = document.getElementById('champs-playoff-records-label');
       if (pLabel) {
-        pLabel.textContent = isModernEraFilter ? '>_ MODERN_PLAYOFF_RECORDS (2022+)' : '>_ ALL-TIME_PLAYOFF_RECORDS';
+        if (isFtlm) {
+          pLabel.textContent = isModernEraFilter ? 'Modern Playoff Records (2022+)' : 'All-Time Playoff Records';
+        } else {
+          pLabel.textContent = isModernEraFilter ? '>_ MODERN_PLAYOFF_RECORDS (2022+)' : '>_ ALL-TIME_PLAYOFF_RECORDS';
+        }
       }
 
       // Filter out 1-year managers and sort Dynasty Leaderboard
@@ -2523,14 +3054,14 @@ export function createLeagueApp(config) {
       if (legacyBody && Array.isArray(window.LEAGUE_DATA.legacyPodiums)) {
         legacyBody.innerHTML = window.LEAGUE_DATA.legacyPodiums.map(p => {
           const fmt = (team, owner) => owner
-            ? `<span class="font-bold text-[#f3ead8]">${escapeHtml(team)}</span> <span class="text-[10px] text-[#c9a24b]">(${escapeHtml(owner)})</span>`
-            : `<span class="text-[#d4cab5]">${escapeHtml(team || '—')}</span>`;
+            ? `<span class="font-bold text-ftlm-ink">${escapeHtml(team)}</span> <span class="text-[10px] text-ftlm-muted">(${escapeHtml(owner)})</span>`
+            : `<span class="text-ftlm-muted">${escapeHtml(team || '—')}</span>`;
           const badge = p.hasFullSeasonData
-            ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-600">FULL STATS</span>`
-            : `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#1b170e] text-[#c9a24b] border border-[#6e5523]">CLASSIC ERA</span>`;
+            ? `<span class="px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-bold bg-ftlm-greenTint text-ftlm-green border border-ftlm-greenRule">FULL STATS</span>`
+            : `<span class="px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold bg-ftlm-brassTint text-ftlm-brass border border-ftlm-brassRule">CLASSIC ERA</span>`;
           return `
-            <tr class="border-b border-[#1c3227] hover:bg-[#13251c]/70 transition-colors">
-              <td class="p-2 text-center font-mono font-bold text-[#e6c87a]">${p.seasonYear}</td>
+            <tr class="border-b border-ftlm-rowRule hover:bg-ftlm-hover/70 transition-colors">
+              <td class="p-2 text-center font-mono font-bold text-ftlm-green">${p.seasonYear}</td>
               <td class="p-2">${fmt(p.firstTeam, p.firstOwner)}</td>
               <td class="p-2">${fmt(p.secondTeam, p.secondOwner)}</td>
               <td class="p-2">${fmt(p.thirdTeam, p.thirdOwner)}</td>
@@ -2557,26 +3088,56 @@ export function createLeagueApp(config) {
           if (rData) {
             const startersHtml = rData.starters.map(s => {
               const rBadge = getPlayerRingBadgeHtml(s.player);
-              return isCrt
-                ? `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-emerald-950"><span class="text-emerald-400 font-bold"><span class="text-amber-400 font-normal w-9 inline-block">${s.pos}</span>${s.player}${rBadge}</span><span class="text-[10px] text-emerald-600">${s.acq || 'Draft'}</span></div>`
-                : `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-pink-100"><span class="text-purple-950 font-bold"><span class="text-pink-600 font-normal w-9 inline-block">${s.pos}</span>${s.player}${rBadge}</span><span class="text-[10px] text-pink-600">${s.acq || 'Draft'}</span></div>`;
+              return pickMode({
+                ftlm: `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-ftlm-rowRule"><span class="text-ftlm-ink font-bold"><span class="text-ftlm-brass font-mono font-semibold w-9 inline-block">${s.pos}</span>${s.player}${rBadge}</span><span class="text-[10px] text-ftlm-muted font-mono">${s.acq || 'Draft'}</span></div>`,
+                crt: `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-emerald-950"><span class="text-emerald-400 font-bold"><span class="text-amber-400 font-normal w-9 inline-block">${s.pos}</span>${s.player}${rBadge}</span><span class="text-[10px] text-emerald-600">${s.acq || 'Draft'}</span></div>`,
+                pride: `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-pink-100"><span class="text-purple-950 font-bold"><span class="text-pink-600 font-normal w-9 inline-block">${s.pos}</span>${s.player}${rBadge}</span><span class="text-[10px] text-pink-600">${s.acq || 'Draft'}</span></div>`
+              });
             }).join('');
 
             const benchHtml = rData.bench.map(b => {
               const rBadge = getPlayerRingBadgeHtml(b.player);
-              return isCrt
-                ? `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-emerald-950"><span class="text-emerald-300 font-medium"><span class="text-emerald-600 font-normal w-9 inline-block">${b.pos || 'BN'}</span>${b.player}${rBadge}</span><span class="text-[10px] text-emerald-600">${b.acq || 'FA/Trade'}</span></div>`
-                : `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-pink-100"><span class="text-purple-900 font-medium"><span class="text-purple-600 font-normal w-9 inline-block">${b.pos || 'BN'}</span>${b.player}${rBadge}</span><span class="text-[10px] text-purple-700">${b.acq || 'FA/Trade'}</span></div>`;
+              return pickMode({
+                ftlm: `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-ftlm-rowRule"><span class="text-ftlm-ink font-medium"><span class="text-ftlm-muted font-mono font-normal w-9 inline-block">${b.pos || 'BN'}</span>${b.player}${rBadge}</span><span class="text-[10px] text-ftlm-muted font-mono">${b.acq || 'FA/Trade'}</span></div>`,
+                crt: `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-emerald-950"><span class="text-emerald-300 font-medium"><span class="text-emerald-600 font-normal w-9 inline-block">${b.pos || 'BN'}</span>${b.player}${rBadge}</span><span class="text-[10px] text-emerald-600">${b.acq || 'FA/Trade'}</span></div>`,
+                pride: `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-pink-100"><span class="text-purple-900 font-medium"><span class="text-purple-600 font-normal w-9 inline-block">${b.pos || 'BN'}</span>${b.player}${rBadge}</span><span class="text-[10px] text-purple-700">${b.acq || 'FA/Trade'}</span></div>`
+              });
             }).join('');
 
             const draftedHtml = rData.draftedContributors.map(d => {
               const rBadge = getPlayerRingBadgeHtml(d.player);
-              return isCrt
-                ? `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-emerald-950"><span class="text-emerald-400/80"><span class="text-emerald-700 font-normal w-9 inline-block">${d.pos || 'D'}</span>${d.player}${rBadge}</span><span class="text-[10px] text-amber-500/80">${d.draftInfo}</span></div>`
-                : `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-pink-100"><span class="text-purple-900/80"><span class="text-purple-600 font-normal w-9 inline-block">${d.pos || 'D'}</span>${d.player}${rBadge}</span><span class="text-[10px] text-amber-700">${d.draftInfo}</span></div>`;
+              return pickMode({
+                ftlm: `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-ftlm-rowRule"><span class="text-ftlm-slate"><span class="text-ftlm-muted font-mono font-normal w-9 inline-block">${d.pos || 'D'}</span>${d.player}${rBadge}</span><span class="text-[10px] text-ftlm-brass font-mono">${d.draftInfo}</span></div>`,
+                crt: `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-emerald-950"><span class="text-emerald-400/80"><span class="text-emerald-700 font-normal w-9 inline-block">${d.pos || 'D'}</span>${d.player}${rBadge}</span><span class="text-[10px] text-amber-500/80">${d.draftInfo}</span></div>`,
+                pride: `<div class="flex items-center justify-between py-0.5 text-[11px] border-b border-pink-100"><span class="text-purple-900/80"><span class="text-purple-600 font-normal w-9 inline-block">${d.pos || 'D'}</span>${d.player}${rBadge}</span><span class="text-[10px] text-amber-700">${d.draftInfo}</span></div>`
+              });
             }).join('');
 
-            rosterHtml = isCrt ? `
+            rosterHtml = pickMode({
+              ftlm: `
+              <div class="mt-3 pt-2 border-t border-ftlm-rule">
+                <button onclick="toggleTitleRoster(${yr})" id="title-roster-btn-${yr}" class="w-full text-center py-1.5 px-2 bg-ftlm-sheet hover:bg-ftlm-greenTint text-ftlm-green border border-ftlm-greenRule rounded-sm text-[10px] font-mono font-bold tracking-wider uppercase transition-colors">
+                  VIEW TITLE ROSTER (${rData.totalRingsAwarded || (rData.starters.length + rData.bench.length + rData.draftedContributors.length)} Players) ▾
+                </button>
+                <div id="title-roster-collapse-${yr}" class="hidden mt-2 p-2.5 bg-ftlm-cotton border border-ftlm-rule rounded-sm space-y-2 text-left font-mono">
+                  <div>
+                    <div class="text-[10px] font-bold text-ftlm-brass uppercase tracking-widest border-b border-ftlm-rule pb-0.5 mb-1">Title Game Starters</div>
+                    ${startersHtml}
+                  </div>
+                  ${rData.bench && rData.bench.length > 0 ? `
+                  <div>
+                    <div class="text-[10px] font-bold text-ftlm-green uppercase tracking-widest border-b border-ftlm-rule pb-0.5 mb-1 mt-2">Bench Roster</div>
+                    ${benchHtml}
+                  </div>` : ''}
+                  ${rData.draftedContributors && rData.draftedContributors.length > 0 ? `
+                  <div>
+                    <div class="text-[10px] font-bold text-ftlm-muted uppercase tracking-widest border-b border-ftlm-rule pb-0.5 mb-1 mt-2">Drafted Contributors</div>
+                    ${draftedHtml}
+                  </div>` : ''}
+                </div>
+              </div>
+            `,
+              crt: `
               <div class="mt-3 pt-2 border-t border-emerald-900">
                 <button onclick="toggleTitleRoster(${yr})" id="title-roster-btn-${yr}" class="w-full text-center py-1.5 px-2 bg-emerald-950/80 hover:bg-emerald-900 text-amber-300 border border-emerald-700 rounded text-[10px] font-bold tracking-wider uppercase transition-all">
                   💍 VIEW TITLE ROSTER &amp; RING CEREMONY (${rData.totalRingsAwarded || (rData.starters.length + rData.bench.length + rData.draftedContributors.length)} Rings) ▾
@@ -2598,7 +3159,8 @@ export function createLeagueApp(config) {
                   </div>` : ''}
                 </div>
               </div>
-            ` : `
+            `,
+              pride: `
               <div class="mt-3 pt-2 border-t border-pink-200">
                 <button onclick="toggleTitleRoster(${yr})" id="title-roster-btn-${yr}" class="w-full text-center py-1.5 px-2 bg-pink-50 hover:bg-pink-100 text-purple-950 border border-pink-300 rounded-xl text-[10px] font-bold tracking-wider uppercase transition-all shadow-sm">
                   💍 VIEW TITLE ROSTER &amp; RING CEREMONY (${rData.totalRingsAwarded || (rData.starters.length + rData.bench.length + rData.draftedContributors.length)} Rings) ▾
@@ -2620,7 +3182,8 @@ export function createLeagueApp(config) {
                   </div>` : ''}
                 </div>
               </div>
-            `;
+            `
+            });
           }
 
           const sData = window.LEAGUE_DATA.seasonData && window.LEAGUE_DATA.seasonData[String(yr)];
@@ -2629,24 +3192,79 @@ export function createLeagueApp(config) {
           if (sData && sData.standings) {
             const cStanding = sData.standings.find(st => st.rank === 1 || st.ownerName === c.firstOwner);
             if (cStanding && cStanding.coachingEfficiency) {
-              champEffBadge = isCrt
-                ? `<span class="ml-1.5 px-1.5 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-600 rounded text-[10px] font-bold font-mono">🧠 ${Number(cStanding.coachingEfficiency).toFixed(1)}% EFF</span>`
-                : `<span class="ml-1.5 px-2 py-0.5 bg-pink-100 text-purple-900 border border-pink-300 rounded-full text-[10px] font-bold">🧠 ${Number(cStanding.coachingEfficiency).toFixed(1)}% EFF</span>`;
+              champEffBadge = pickMode({
+                ftlm: `<span class="ml-1.5 px-1.5 py-0.5 bg-ftlm-greenTint text-ftlm-green border border-ftlm-greenRule rounded-sm text-[10px] font-bold font-mono">${Number(cStanding.coachingEfficiency).toFixed(1)}% EFF</span>`,
+                crt: `<span class="ml-1.5 px-1.5 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-600 rounded text-[10px] font-bold font-mono">🧠 ${Number(cStanding.coachingEfficiency).toFixed(1)}% EFF</span>`,
+                pride: `<span class="ml-1.5 px-2 py-0.5 bg-pink-100 text-purple-900 border border-pink-300 rounded-full text-[10px] font-bold">🧠 ${Number(cStanding.coachingEfficiency).toFixed(1)}% EFF</span>`
+              });
             }
             const scStanding = sData.standings.find(st => st.isScoringChamp || st.ownerName === c.scoringChampOwner);
             if (scStanding && scStanding.coachingEfficiency) {
-              scEffBadge = isCrt
-                ? `<span class="ml-1.5 px-1.5 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-600 rounded text-[10px] font-bold font-mono">🧠 ${Number(scStanding.coachingEfficiency).toFixed(1)}% EFF</span>`
-                : `<span class="ml-1.5 px-2 py-0.5 bg-pink-100 text-purple-900 border border-pink-300 rounded-full text-[10px] font-bold">🧠 ${Number(scStanding.coachingEfficiency).toFixed(1)}% EFF</span>`;
+              scEffBadge = pickMode({
+                ftlm: `<span class="ml-1.5 px-1.5 py-0.5 bg-ftlm-greenTint text-ftlm-green border border-ftlm-greenRule rounded-sm text-[10px] font-bold font-mono">${Number(scStanding.coachingEfficiency).toFixed(1)}% EFF</span>`,
+                crt: `<span class="ml-1.5 px-1.5 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-600 rounded text-[10px] font-bold font-mono">🧠 ${Number(scStanding.coachingEfficiency).toFixed(1)}% EFF</span>`,
+                pride: `<span class="ml-1.5 px-2 py-0.5 bg-pink-100 text-purple-900 border border-pink-300 rounded-full text-[10px] font-bold">🧠 ${Number(scStanding.coachingEfficiency).toFixed(1)}% EFF</span>`
+              });
             }
           }
 
           const div = document.createElement('div');
-          div.className = isCrt
-            ? 'crt-box p-4 rounded flex flex-col justify-between shadow-md bg-black/60 border border-emerald-900'
-            : 'crt-box p-4 rounded-2xl flex flex-col justify-between shadow-md bg-white border-2 border-pink-200';
+          div.className = pickMode({
+            ftlm: 'bg-ftlm-cotton p-4 rounded-sm flex flex-col justify-between shadow-sm border border-ftlm-rule',
+            crt: 'crt-box p-4 rounded flex flex-col justify-between shadow-md bg-black/60 border border-emerald-900',
+            pride: 'crt-box p-4 rounded-2xl flex flex-col justify-between shadow-md bg-white border-2 border-pink-200'
+          });
 
-          div.innerHTML = isCrt ? `
+          div.innerHTML = pickMode({
+            ftlm: `
+            <div>
+              <div class="flex items-center justify-between mb-3 border-b-2 border-ftlm-green pb-2">
+                <span class="text-2xl font-editorial font-black text-ftlm-ink">${yr}</span>
+                <span class="px-2 py-0.5 bg-ftlm-brassTint text-ftlm-brass font-mono font-bold border border-ftlm-brassRule rounded-sm text-[10px]">Season ${yr}</span>
+              </div>
+
+              <!-- 1st Place / ${config.cupName} Champion -->
+              <div class="mb-3 p-3 bg-ftlm-greenTint border border-ftlm-greenRule rounded-sm">
+                <span class="text-[10px] uppercase font-bold text-ftlm-green block font-mono">🥇 ${config.cupName} CHAMPION</span>
+                <span class="text-base font-editorial font-bold text-ftlm-ink block mt-0.5">${c.firstTeam}</span>
+                <div class="flex items-center mt-1">
+                  <span class="text-xs text-ftlm-muted font-bold">[${c.firstOwner}]</span>
+                  ${champEffBadge}
+                </div>
+                <button type="button" onclick="event.stopPropagation(); window.jumpToMatchup(${yr}, ${titleWk}, '${(c.firstOwner || '').replace(/'/g, "\\'")}', '${(c.secondOwner || '').replace(/'/g, "\\'")}')" class="mt-2 w-full flex items-center justify-center gap-1.5 py-1.5 px-2 bg-ftlm-green hover:bg-ftlm-greenHover text-ftlm-cotton border border-ftlm-green rounded-sm text-[10px] font-mono font-bold tracking-wider uppercase transition-colors cursor-pointer">
+                  JUMP TO TITLE GAME ➔
+                </button>
+              </div>
+
+              <!-- 2nd and 3rd Podium Finishers -->
+              <div class="space-y-1.5 text-xs border-t border-b border-ftlm-rowRule py-2.5 my-2 text-ftlm-ink font-mono">
+                <div class="flex justify-between items-center group cursor-pointer hover:text-ftlm-green" onclick="event.stopPropagation(); window.jumpToMatchup(${yr}, ${titleWk}, '${(c.firstOwner || '').replace(/'/g, "\\'")}', '${(c.secondOwner || '').replace(/'/g, "\\'")}')" title="Jump to Title Game Matchup">
+                  <span class="text-ftlm-slate font-bold">🥈 2nd Place:</span>
+                  <span class="font-bold text-ftlm-ink">${c.secondTeam} <span class="text-[10px] text-ftlm-muted font-normal">[${c.secondOwner}]</span> <span class="text-[9px] text-ftlm-green opacity-0 group-hover:opacity-100 transition-opacity">Box ➔</span></span>
+                </div>
+                <div class="flex justify-between items-center ${c.thirdOwner ? 'group cursor-pointer hover:text-ftlm-green' : ''}" ${c.thirdOwner ? `onclick="event.stopPropagation(); window.jumpToMatchup(${yr}, ${titleWk}, '${(c.thirdOwner || '').replace(/'/g, "\\'")}', '${(c.fourthOwner || '').replace(/'/g, "\\'")}')" title="Jump to 3rd Place Matchup"` : ''}>
+                  <span class="text-ftlm-brass font-bold">🥉 3rd Place:</span>
+                  <span class="font-bold text-ftlm-ink">${c.thirdTeam} <span class="text-[10px] text-ftlm-muted font-normal">[${c.thirdOwner}]</span> ${c.thirdOwner ? '<span class="text-[9px] text-ftlm-green opacity-0 group-hover:opacity-100 transition-opacity">Box ➔</span>' : ''}</span>
+                </div>
+              </div>
+
+              <!-- Regular Season Scoring Champion (Below the Podium) -->
+              <div class="mt-2.5 p-2.5 bg-ftlm-sheet border border-ftlm-rule rounded-sm text-xs flex items-center justify-between font-mono">
+                <div>
+                  <span class="text-[10px] font-bold text-ftlm-brass block uppercase">SCORING CHAMPION</span>
+                  <div class="flex items-center mt-0.5">
+                    <span class="font-bold text-ftlm-ink text-xs">${scTeam} <span class="text-[10px] text-ftlm-muted font-normal">[${scOwner}]</span></span>
+                    ${scEffBadge}
+                  </div>
+                </div>
+                <span class="font-mono font-black text-ftlm-green text-sm">${scPF} pts</span>
+              </div>
+
+              <!-- Championship Title Roster -->
+              ${rosterHtml}
+            </div>
+          `,
+            crt: `
             <div>
               <div class="flex items-center justify-between mb-3 border-b border-emerald-900 pb-2">
                 <span class="text-2xl font-black text-emerald-300 crt-glow">${yr}</span>
@@ -2693,7 +3311,8 @@ export function createLeagueApp(config) {
               <!-- Championship Title Roster -->
               ${rosterHtml}
             </div>
-          ` : `
+          `,
+            pride: `
             <div>
               <div class="flex items-center justify-between mb-3 border-b-2 border-pink-100 pb-2">
                 <span class="text-2xl font-black font-fredoka rainbow-text">${yr}</span>
@@ -2740,7 +3359,8 @@ export function createLeagueApp(config) {
               <!-- Championship Title Roster -->
               ${rosterHtml}
             </div>
-          `;
+          `
+          });
           grid.appendChild(div);
         });
       }
@@ -2752,14 +3372,26 @@ export function createLeagueApp(config) {
         const topRingWinners = (window.LEAGUE_DATA.allTimePlayerRings || []).slice(0, 12);
         topRingWinners.forEach((item, idx) => {
           const div = document.createElement('div');
-          div.className = isCrt
-            ? 'crt-box p-3 rounded text-left tooltip-trigger cursor-pointer hover:border-amber-400 transition-all shadow-md bg-black/80'
-            : 'crt-box p-3 rounded-2xl text-left tooltip-trigger cursor-pointer hover:border-amber-400 transition-all shadow-md bg-white border-2 border-pink-200';
+          div.className = pickMode({
+            ftlm: 'bg-ftlm-cotton p-3 rounded-sm text-left tooltip-trigger cursor-pointer border border-ftlm-rule hover:border-ftlm-brassRule transition-colors shadow-sm',
+            crt: 'crt-box p-3 rounded text-left tooltip-trigger cursor-pointer hover:border-amber-400 transition-all shadow-md bg-black/80',
+            pride: 'crt-box p-3 rounded-2xl text-left tooltip-trigger cursor-pointer hover:border-amber-400 transition-all shadow-md bg-white border-2 border-pink-200'
+          });
 
           const ringBadgeHtml = getPlayerRingBadgeHtml(item.player);
           const yearsListStr = item.rings.map(r => `${r.year}`).join(', ');
 
-          div.innerHTML = isCrt ? `
+          div.innerHTML = pickMode({
+            ftlm: `
+            <div class="flex items-center justify-between border-b border-ftlm-rowRule pb-1 mb-1.5">
+              <span class="text-[11px] font-bold text-ftlm-ink font-mono">#${idx + 1} ${item.player}</span>
+              <span class="px-1.5 py-0.5 bg-ftlm-brassTint text-ftlm-brass font-black border border-ftlm-brassRule rounded-sm text-xs font-mono">💍 ${item.ringsCount}</span>
+            </div>
+            <p class="text-[11px] text-ftlm-green font-bold truncate">${item.rings[0].role} (${item.rings[0].year})</p>
+            <p class="text-[10px] text-ftlm-muted italic mt-0.5 truncate">Championships: ${yearsListStr}</p>
+            ${ringBadgeHtml}
+          `,
+            crt: `
             <div class="flex items-center justify-between border-b border-emerald-900 pb-1 mb-1.5">
               <span class="text-[11px] font-bold text-amber-400 font-mono">#${idx + 1} ${item.player}</span>
               <span class="px-1.5 py-0.5 bg-amber-950 text-amber-300 font-black border border-amber-600 rounded text-xs">💍 ${item.ringsCount}</span>
@@ -2767,7 +3399,8 @@ export function createLeagueApp(config) {
             <p class="text-[11px] text-emerald-300 font-bold truncate">${item.rings[0].role} (${item.rings[0].year})</p>
             <p class="text-[10px] text-emerald-500 italic mt-0.5 truncate">Championships: ${yearsListStr}</p>
             ${ringBadgeHtml}
-          ` : `
+          `,
+            pride: `
             <div class="flex items-center justify-between border-b border-pink-100 pb-1 mb-1.5">
               <span class="text-[11px] font-bold text-purple-950 font-sans">#${idx + 1} ${item.player}</span>
               <span class="px-1.5 py-0.5 bg-amber-100 text-amber-900 font-black border border-amber-300 rounded-lg text-xs">💍 ${item.ringsCount}</span>
@@ -2775,7 +3408,8 @@ export function createLeagueApp(config) {
             <p class="text-[11px] text-pink-700 font-bold truncate">${item.rings[0].role} (${item.rings[0].year})</p>
             <p class="text-[10px] text-purple-700 italic mt-0.5 truncate">Championships: ${yearsListStr}</p>
             ${ringBadgeHtml}
-          `;
+          `
+          });
           ringsGrid.appendChild(div);
         });
       }
@@ -2804,9 +3438,11 @@ export function createLeagueApp(config) {
 
         cardDefs.forEach((card, idx) => {
           const div = document.createElement('div');
-          div.className = isCrt
-            ? 'crt-box p-3 rounded text-center tooltip-trigger cursor-pointer hover:border-emerald-400 transition-all shadow-md'
-            : 'crt-box p-3 rounded text-center tooltip-trigger cursor-pointer hover:border-pink-400 transition-all shadow-md';
+          div.className = pickMode({
+            ftlm: 'bg-ftlm-cotton p-3 rounded-sm text-center tooltip-trigger cursor-pointer border border-ftlm-rule hover:border-ftlm-green transition-colors shadow-sm',
+            crt: 'crt-box p-3 rounded text-center tooltip-trigger cursor-pointer hover:border-emerald-400 transition-all shadow-md',
+            pride: 'crt-box p-3 rounded text-center tooltip-trigger cursor-pointer hover:border-pink-400 transition-all shadow-md'
+          });
           const rowPopDir = idx < 4 ? ' tooltip-content-bottom' : '';
           const val = card.data ? card.data.val : '-';
           const team = card.data ? card.data.team : '-';
@@ -2828,7 +3464,18 @@ export function createLeagueApp(config) {
             popoverHtml = popoverHtml.replace('tooltip-content', 'tooltip-content tooltip-content-left');
           }
 
-          div.innerHTML = isCrt ? `
+          div.innerHTML = pickMode({
+            ftlm: `
+            <div class="text-[11px] font-bold text-ftlm-green border-b border-ftlm-rowRule pb-1 mb-2 flex items-center justify-between font-mono">
+              <span>${card.title}</span>
+              <span class="text-[9px] text-ftlm-brass font-normal">${card.data && card.data.year ? 'Click to Jump ➔' : 'Top 5'}</span>
+            </div>
+            <p class="text-xl font-black font-mono text-ftlm-ink">${val}</p>
+            <p class="text-xs font-bold text-ftlm-ink truncate mt-1">${team} <span class="text-[10px] text-ftlm-muted font-normal">[${owner}]</span></p>
+            <p class="text-[10px] text-ftlm-muted italic mt-0.5 truncate">${sub}</p>
+            ${popoverHtml}
+          `,
+            crt: `
             <div class="text-[11px] font-bold text-emerald-400 border-b border-emerald-900 pb-1 mb-2 flex items-center justify-between font-mono">
               <span>&gt; ${card.title}</span>
               <span class="text-[9px] text-emerald-600 font-normal">${card.data && card.data.year ? 'Click to Jump 📋' : 'Top 5 🔍'}</span>
@@ -2837,7 +3484,8 @@ export function createLeagueApp(config) {
             <p class="text-xs font-bold text-emerald-400 truncate mt-1">${team} <span class="text-[10px] text-emerald-600 font-normal">[${owner}]</span></p>
             <p class="text-[10px] text-emerald-500 italic mt-0.5 truncate">${sub}</p>
             ${popoverHtml}
-          ` : `
+          `,
+            pride: `
             <div class="text-[11px] font-bold text-pink-600 border-b border-pink-200 pb-1 mb-2 flex items-center justify-between">
               <span>${card.title}</span>
               <span class="text-[9px] text-purple-700 font-normal">${card.data && card.data.year ? 'Click to Jump 📋' : 'Hover Top 5 🔍'}</span>
@@ -2846,7 +3494,8 @@ export function createLeagueApp(config) {
             <p class="text-xs font-bold text-purple-900 truncate mt-1">${team} <span class="text-[10px] text-pink-600 font-normal">[${owner}]</span></p>
             <p class="text-[10px] text-pink-600 italic mt-0.5 truncate">${sub}</p>
             ${popoverHtml}
-          `;
+          `
+          });
           statGrid.appendChild(div);
         });
       }
@@ -2871,13 +3520,17 @@ export function createLeagueApp(config) {
       if (btnContainer) {
         btnContainer.innerHTML = owners.map(o => {
           const isActive = o === currentFranchiseOwner;
-          const activeClass = isCrt
-            ? 'bg-emerald-950 border-emerald-400 text-emerald-300 font-extrabold shadow-[0_0_8px_rgba(0,255,102,0.3)]'
-            : 'bg-pink-100/90 border-pink-400 text-pink-700 font-black shadow-sm font-fredoka';
-          const inactiveClass = isCrt
-            ? 'bg-black/80 border-emerald-900 text-emerald-600 hover:border-emerald-700 hover:text-emerald-400 font-bold'
-            : 'bg-white border-pink-200 text-purple-700 hover:border-purple-300 hover:text-pink-600 font-bold font-fredoka';
-          const radiusClass = isCrt ? 'rounded' : 'rounded-xl';
+          const activeClass = pickMode({
+            ftlm: 'bg-ftlm-green border-ftlm-green text-ftlm-cotton font-mono font-bold shadow-sm',
+            crt: 'bg-emerald-950 border-emerald-400 text-emerald-300 font-extrabold shadow-[0_0_8px_rgba(0,255,102,0.3)]',
+            pride: 'bg-pink-100/90 border-pink-400 text-pink-700 font-black shadow-sm font-fredoka'
+          });
+          const inactiveClass = pickMode({
+            ftlm: 'bg-ftlm-cotton border-ftlm-rule text-ftlm-ink hover:border-ftlm-green hover:text-ftlm-green font-mono font-semibold',
+            crt: 'bg-black/80 border-emerald-900 text-emerald-600 hover:border-emerald-700 hover:text-emerald-400 font-bold',
+            pride: 'bg-white border-pink-200 text-purple-700 hover:border-purple-300 hover:text-pink-600 font-bold font-fredoka'
+          });
+          const radiusClass = pickMode({ ftlm: 'rounded-sm', crt: 'rounded', pride: 'rounded-xl' });
           return `<button type="button" data-owner="${encodeURIComponent(o)}" onclick="selectFranchiseByName(decodeURIComponent(this.getAttribute('data-owner')))" class="px-3 py-1.5 text-xs ${radiusClass} border transition-all ${isActive ? activeClass : inactiveClass}">${o}</button>`;
         }).join('');
       }
@@ -3527,7 +4180,7 @@ export function createLeagueApp(config) {
             mostPainfulDOh: (s.dOhDetails && s.dOhDetails.length > 0) ? s.dOhDetails[0] : null
           }))
           .sort((a, b) => b.coachingEfficiency - a.coachingEfficiency);
-      } else if (selSeason === 2026 || selSeason === '2026') {
+      } else if ((selSeason === 2026 || selSeason === '2026') && !(window.LEAGUE_DATA.seasonData['2026']?.standings?.some(s => (s.wins + s.losses) > 0))) {
         leaderboard = [];
       } else {
         const lineups = await loadY2KLineups();
@@ -3595,29 +4248,44 @@ export function createLeagueApp(config) {
       list.sort((a, b) => b.luck - a.luck);
       list.forEach(item => {
         const tr = document.createElement('tr');
-        tr.className = isCrt ? 'border-b border-emerald-950 hover:bg-emerald-950/20' : 'border-b border-pink-100 hover:bg-pink-50/90/20';
-        const luckColor = isCrt
-          ? (item.luck > 0 ? 'text-emerald-400 font-bold' : (item.luck < 0 ? 'text-red-500 font-bold' : 'text-emerald-700'))
-          : (item.luck > 0 ? 'text-pink-600 font-bold' : (item.luck < 0 ? 'text-red-500 font-bold' : 'text-purple-800/60'));
-        tr.innerHTML = isCrt ? `
+        tr.className = pickMode({
+          ftlm: 'border-b border-ftlm-rowRule hover:bg-ftlm-hover/70 transition-colors',
+          crt: 'border-b border-emerald-950 hover:bg-emerald-950/20',
+          pride: 'border-b border-pink-100 hover:bg-pink-50/90/20'
+        });
+        const luckColor = pickMode({
+          ftlm: item.luck > 0 ? 'text-ftlm-green font-bold font-mono' : (item.luck < 0 ? 'text-ftlm-crimson font-bold font-mono' : 'text-ftlm-muted font-mono'),
+          crt: item.luck > 0 ? 'text-emerald-400 font-bold' : (item.luck < 0 ? 'text-red-500 font-bold' : 'text-emerald-700'),
+          pride: item.luck > 0 ? 'text-pink-600 font-bold' : (item.luck < 0 ? 'text-red-500 font-bold' : 'text-purple-800/60')
+        });
+        tr.innerHTML = pickMode({
+          ftlm: `
+          <td class="p-2 font-bold text-ftlm-ink">${item.owner}</td>
+          <td class="p-2 text-center font-bold font-mono text-ftlm-ink">${item.actualW}</td>
+          <td class="p-2 text-center font-mono text-ftlm-muted">${item.expW}</td>
+          <td class="p-2 text-center ${luckColor}">${item.luck > 0 ? '+' + item.luck : item.luck}</td>
+        `,
+          crt: `
           <td class="p-2 font-bold text-emerald-300">${item.owner}</td>
           <td class="p-2 text-center font-bold text-emerald-300">${item.actualW}</td>
           <td class="p-2 text-center text-emerald-600">${item.expW}</td>
           <td class="p-2 text-center ${luckColor}">${item.luck > 0 ? '+' + item.luck : item.luck}</td>
-        ` : `
+        `,
+          pride: `
           <td class="p-2 font-bold text-pink-700">${item.owner}</td>
           <td class="p-2 text-center font-bold text-pink-700">${item.actualW}</td>
           <td class="p-2 text-center text-purple-700">${item.expW}</td>
           <td class="p-2 text-center ${luckColor}">${item.luck > 0 ? '+' + item.luck : item.luck}</td>
-        `;
+        `
+        });
         tbody.appendChild(tr);
       });
     }
 
     function renderAnalyticsCharts() {
-      const textColor = isFtlm ? '#e6c87a' : (isCrt ? '#00ff66' : '#831843');
-      const gridColor = isFtlm ? 'rgba(201, 162, 75, 0.16)' : (isCrt ? 'rgba(0, 255, 102, 0.15)' : 'rgba(244, 114, 182, 0.25)');
-      const chartFont = isFtlm ? 'JetBrains Mono' : (isCrt ? 'Courier Prime' : 'Plus Jakarta Sans');
+      const textColor = isFtlm ? (theme.charts?.textColor || '#191d19') : (isCrt ? '#00ff66' : '#831843');
+      const gridColor = isFtlm ? (theme.charts?.gridColor || 'rgba(22, 66, 44, 0.14)') : (isCrt ? 'rgba(0, 255, 102, 0.15)' : 'rgba(244, 114, 182, 0.25)');
+      const chartFont = isFtlm ? (theme.charts?.font || 'JetBrains Mono') : (isCrt ? 'Courier Prime' : 'Plus Jakarta Sans');
 
       const luckCanvas = document.getElementById('luckChart');
       const luckCtx = luckCanvas && typeof luckCanvas.getContext === 'function' ? luckCanvas.getContext('2d') : null;
@@ -3638,9 +4306,9 @@ export function createLeagueApp(config) {
               label: 'Luck Score (Actual W - Exp W)',
               data: luckData.map(d => d.luck),
               backgroundColor: luckData.map(d => d.luck >= 0
-                ? (isFtlm ? '#c9a24b' : (isCrt ? '#00ff66' : '#ec4899'))
-                : (isFtlm ? '#993b3b' : (isCrt ? '#ff3333' : '#f43f5e'))),
-              borderRadius: isCrt ? 2 : 6
+                ? (isFtlm ? (theme.charts?.positiveBar || '#1f5a3c') : (isCrt ? '#00ff66' : '#ec4899'))
+                : (isFtlm ? (theme.charts?.negativeBar || '#9b2626') : (isCrt ? '#ff3333' : '#f43f5e'))),
+              borderRadius: isFtlm ? 2 : (isCrt ? 2 : 6)
             }]
           },
           options: {
@@ -3680,8 +4348,8 @@ export function createLeagueApp(config) {
           datasets: [{
             label: 'Per-Game Scoring (PF/G vs PA/G)',
             data: pfPaData,
-            backgroundColor: isFtlm ? '#c9a24b' : (isCrt ? '#00ff66' : '#ec4899'),
-            borderColor: isFtlm ? '#f0d78c' : (isCrt ? '#66ff99' : '#db2777'),
+            backgroundColor: isFtlm ? (theme.charts?.scatterBg || '#16422c') : (isCrt ? '#00ff66' : '#ec4899'),
+            borderColor: isFtlm ? (theme.charts?.scatterBorder || '#855a16') : (isCrt ? '#66ff99' : '#db2777'),
             borderWidth: 1.5,
             pointRadius: 7,
             pointHoverRadius: 10
@@ -3762,7 +4430,17 @@ export function createLeagueApp(config) {
       const previewBtn = document.getElementById('matchup-mode-preview');
       const recapBtn = document.getElementById('matchup-mode-recap');
       if (previewBtn && recapBtn) {
-        if (isCrt) {
+        if (isFtlm) {
+          const ftlmActive = 'matchup-mode-btn px-4 py-1 text-xs font-mono font-bold uppercase tracking-wider transition-colors bg-ftlm-green text-ftlm-cotton border border-ftlm-green rounded-sm shadow-sm';
+          const ftlmIdle = 'matchup-mode-btn px-4 py-1 text-xs font-mono font-bold uppercase tracking-wider transition-colors text-ftlm-muted hover:text-ftlm-green border border-transparent rounded-sm';
+          if (mode === 'preview') {
+            previewBtn.className = ftlmActive;
+            recapBtn.className = ftlmIdle;
+          } else {
+            recapBtn.className = ftlmActive;
+            previewBtn.className = ftlmIdle;
+          }
+        } else if (isCrt) {
           if (mode === 'preview') {
             previewBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all bg-emerald-900 text-emerald-300 border border-emerald-500';
             recapBtn.className = 'matchup-mode-btn px-4 py-1 text-xs font-bold transition-all text-emerald-600 hover:text-emerald-300 border border-transparent';
@@ -3865,17 +4543,22 @@ export function createLeagueApp(config) {
         const isActive = (w === currentMatchupWeek);
         const isPlayoff = sData && w > sData.settings.regularSeasonWeeks;
 
-        const activeClass = isCrt
-          ? (isActive
+        const activeClass = pickMode({
+          ftlm: isActive
+            ? 'bg-ftlm-green text-ftlm-cotton border-ftlm-green font-bold shadow-sm'
+            : 'bg-ftlm-cotton text-ftlm-ink hover:border-ftlm-green hover:text-ftlm-green border-ftlm-rule font-semibold',
+          crt: isActive
             ? 'bg-emerald-900 text-emerald-300 border-emerald-400 font-black shadow-[0_0_8px_rgba(52,211,153,0.5)]'
-            : 'bg-black/80 text-emerald-600 hover:text-emerald-300 border-emerald-900 font-bold')
-          : (isActive
+            : 'bg-black/80 text-emerald-600 hover:text-emerald-300 border-emerald-900 font-bold',
+          pride: isActive
             ? 'bg-pink-100/90 text-pink-700 border-pink-400 font-black shadow-[0_0_12px_rgba(236,72,153,0.6)]'
-            : 'bg-white/80 text-purple-700 hover:text-pink-700 border-pink-200 font-bold');
+            : 'bg-white/80 text-purple-700 hover:text-pink-700 border-pink-200 font-bold'
+        });
 
-        const fontClass = isCrt ? 'font-mono' : 'font-sans';
+        const fontClass = (isFtlm || isCrt) ? 'font-mono' : 'font-sans';
+        const radiusClass = isFtlm ? 'rounded-sm' : 'rounded';
         const label = isPlayoff ? `P-W${w}` : `W${w}`;
-        html += `<button onclick="switchMatchupWeek(${w})" class="px-2 py-1 text-xs border rounded transition-all ${fontClass} ${activeClass}">${label}</button>`;
+        html += `<button onclick="switchMatchupWeek(${w})" class="px-2 py-1 text-xs border ${radiusClass} transition-all ${fontClass} ${activeClass}">${label}</button>`;
       }
       container.innerHTML = html;
     }
@@ -3905,13 +4588,17 @@ export function createLeagueApp(config) {
       }
       if (btn) {
         if (matchupShowReportScores) {
-          if (isCrt) {
+          if (isFtlm) {
+            btn.classList.add('bg-ftlm-green', 'border-ftlm-green', 'text-ftlm-cotton');
+          } else if (isCrt) {
             btn.classList.add('bg-emerald-900', 'border-emerald-400', 'text-amber-300');
           } else {
             btn.classList.add('bg-pink-100', 'border-pink-500', 'text-pink-800');
           }
         } else {
-          if (isCrt) {
+          if (isFtlm) {
+            btn.classList.remove('bg-ftlm-green', 'border-ftlm-green', 'text-ftlm-cotton');
+          } else if (isCrt) {
             btn.classList.remove('bg-emerald-900', 'border-emerald-400', 'text-amber-300');
           } else {
             btn.classList.remove('bg-pink-100', 'border-pink-500', 'text-pink-800');
@@ -4060,11 +4747,17 @@ export function createLeagueApp(config) {
       if (currentMatchupManager !== 'all') {
         // Manager single-view: show all season games for this manager
         if (pillsContainer) pillsContainer.classList.add('hidden');
-        if (heading) heading.innerHTML = `👤 ${currentMatchupManager.toUpperCase()} — ${currentMatchupSeason} COMPLETE SCHEDULE &amp; LOG`;
+        if (heading) {
+          heading.innerHTML = isFtlm
+            ? `${currentMatchupManager.toUpperCase()} — ${currentMatchupSeason} COMPLETE SCHEDULE &amp; LOG`
+            : `👤 ${currentMatchupManager.toUpperCase()} — ${currentMatchupSeason} COMPLETE SCHEDULE &amp; LOG`;
+        }
         if (badge) {
-          badge.innerHTML = isCrt
-            ? `<span class="text-emerald-400 font-mono">📅 ALL GAMES</span>`
-            : `<span class="text-pink-600 font-bold font-fredoka">📅 ALL GAMES</span>`;
+          badge.innerHTML = pickMode({
+            ftlm: `<span class="text-ftlm-green font-mono font-bold">ALL GAMES</span>`,
+            crt: `<span class="text-emerald-400 font-mono">📅 ALL GAMES</span>`,
+            pride: `<span class="text-pink-600 font-bold font-fredoka">📅 ALL GAMES</span>`
+          });
         }
         const sMatchups = (currentMatchupSeason === 2026 && sData && sData.schedule2026)
           ? sData.schedule2026
@@ -4083,12 +4776,16 @@ export function createLeagueApp(config) {
         if (pillsContainer) pillsContainer.classList.remove('hidden');
         renderWeekPills();
         if (heading) {
-          heading.innerHTML = isCrt
-            ? `🏈 ${currentMatchupSeason} ${leagueDisplayName.toUpperCase()}: WEEK ${currentMatchupWeek} ${isPlayoffWeek ? 'PLAYOFF ' : ''}${currentMatchupMode.toUpperCase()}`
+          heading.innerHTML = isFtlm
+            ? `${currentMatchupSeason} ${leagueDisplayName.toUpperCase()}: WEEK ${currentMatchupWeek} ${isPlayoffWeek ? 'PLAYOFF ' : ''}${currentMatchupMode.toUpperCase()}`
             : `🏈 ${currentMatchupSeason} ${leagueDisplayName.toUpperCase()}: WEEK ${currentMatchupWeek} ${isPlayoffWeek ? 'PLAYOFF ' : ''}${currentMatchupMode.toUpperCase()}`;
         }
         if (badge) {
-          if (isCrt) {
+          if (isFtlm) {
+            badge.innerHTML = currentMatchupMode === 'preview'
+              ? `<span class="text-ftlm-green font-mono font-bold">PRE-GAME PREVIEW</span>`
+              : `<span class="text-ftlm-brass font-mono font-bold">POST-GAME RECAP</span>`;
+          } else if (isCrt) {
             badge.innerHTML = currentMatchupMode === 'preview'
               ? `<span class="text-emerald-400">⚡ PRE-GAME PREVIEW</span>`
               : `<span class="text-amber-400">📊 POST-GAME RECAP</span>`;
@@ -4153,7 +4850,20 @@ export function createLeagueApp(config) {
         return;
       }
 
-      const bannerHtml = isCrt ? `
+      const bannerHtml = pickMode({
+        ftlm: `
+        <div class="flex items-center justify-between px-4 py-2.5 bg-ftlm-brassTint border-2 border-ftlm-brassRule text-ftlm-ink rounded-sm font-mono text-xs mb-5 shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="text-ftlm-brass font-bold">↩ DEEPLINK ACTIVE:</span>
+            <span>Jumped from <span class="font-bold text-ftlm-green underline">${hist.sourceLabel}</span></span>
+          </div>
+          <button type="button" onclick="window.returnFromMatchupJump()" class="px-3 py-1.5 bg-ftlm-cotton hover:bg-ftlm-green hover:text-ftlm-cotton text-ftlm-green border border-ftlm-green rounded-sm text-xs font-bold transition-colors flex items-center gap-1.5 shadow-sm cursor-pointer">
+            <span>↩ Return to ${hist.sourceLabel}</span>
+            <kbd class="px-1.5 py-0.5 bg-ftlm-sheet text-ftlm-muted border border-ftlm-rule rounded-sm text-[10px]">Esc</kbd>
+          </button>
+        </div>
+      `,
+        crt: `
         <div class="flex items-center justify-between px-4 py-2.5 bg-amber-950/80 border-2 border-amber-500/80 text-amber-300 rounded font-mono text-xs mb-5 shadow-[0_0_20px_rgba(245,158,11,0.3)]">
           <div class="flex items-center gap-2">
             <span class="text-amber-400 font-bold">↩ DEEPLINK ACTIVE:</span>
@@ -4164,7 +4874,8 @@ export function createLeagueApp(config) {
             <kbd class="px-1.5 py-0.5 bg-black text-amber-300 border border-amber-600 rounded text-[10px]">Esc</kbd>
           </button>
         </div>
-      ` : `
+      `,
+        pride: `
         <div class="flex items-center justify-between px-4 py-3 bg-amber-50/95 border-2 border-amber-300 text-amber-950 rounded-2xl text-xs mb-5 shadow-sm font-sans">
           <div class="flex items-center gap-2">
             <span class="text-amber-700 font-extrabold">↩ DEEPLINK ACTIVE:</span>
@@ -4175,7 +4886,8 @@ export function createLeagueApp(config) {
             <kbd class="px-1.5 py-0.5 bg-white text-amber-900 border border-amber-300 rounded text-[10px]">Esc</kbd>
           </button>
         </div>
-      `;
+      `
+      });
 
       if (!banner) {
         banner = document.createElement('div');
@@ -4186,17 +4898,26 @@ export function createLeagueApp(config) {
       banner.innerHTML = bannerHtml;
       banner.classList.remove('hidden');
 
-      const floatingBtnHtml = isCrt ? `
+      const floatingBtnHtml = pickMode({
+        ftlm: `
+        <button type="button" onclick="window.returnFromMatchupJump()" class="flex items-center gap-2 px-4 py-2.5 bg-ftlm-cotton text-ftlm-green border-2 border-ftlm-green rounded-sm shadow-lg font-mono text-xs font-bold hover:bg-ftlm-green hover:text-ftlm-cotton transition-colors cursor-pointer">
+          <span>↩ Return to ${hist.sourceLabel}</span>
+          <kbd class="px-1.5 py-0.5 bg-ftlm-sheet text-ftlm-muted border border-ftlm-rule rounded-sm text-[10px]">Esc</kbd>
+        </button>
+      `,
+        crt: `
         <button type="button" onclick="window.returnFromMatchupJump()" class="flex items-center gap-2 px-4 py-2.5 bg-black/95 text-amber-300 border-2 border-amber-400 rounded-lg shadow-[0_0_25px_rgba(245,158,11,0.6)] font-mono text-xs font-bold hover:bg-amber-950 hover:border-amber-300 hover:scale-105 transition-all cursor-pointer">
           <span>↩ Return to ${hist.sourceLabel}</span>
           <kbd class="px-1.5 py-0.5 bg-amber-950 text-amber-400 border border-amber-600 rounded text-[10px]">Esc</kbd>
         </button>
-      ` : `
+      `,
+        pride: `
         <button type="button" onclick="window.returnFromMatchupJump()" class="flex items-center gap-2 px-4 py-2.5 bg-white/95 text-pink-700 border-2 border-pink-400 rounded-full shadow-[0_4px_20px_rgba(236,72,153,0.35)] font-sans text-xs font-extrabold hover:bg-pink-50 hover:border-pink-500 hover:scale-105 transition-all cursor-pointer">
           <span>↩ Return to ${hist.sourceLabel}</span>
           <kbd class="px-1.5 py-0.5 bg-pink-100 text-pink-700 border border-pink-300 rounded text-[10px]">Esc</kbd>
         </button>
-      `;
+      `
+      });
 
       if (!floatingBtn) {
         floatingBtn = document.createElement('div');
@@ -4324,7 +5045,12 @@ export function createLeagueApp(config) {
           if (typeof card.scrollIntoView === 'function') {
             card.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
-          if (isCrt) {
+          if (isFtlm) {
+            card.classList.add('ring-4', 'ring-ftlm-green', 'shadow-lg', 'transition-all', 'duration-500');
+            setTimeout(() => {
+              card.classList.remove('ring-4', 'ring-ftlm-green', 'shadow-lg');
+            }, 3500);
+          } else if (isCrt) {
             card.classList.add('ring-4', 'ring-amber-400', 'shadow-[0_0_30px_rgba(245,158,11,0.8)]', 'transition-all', 'duration-500');
             setTimeout(() => {
               card.classList.remove('ring-4', 'ring-amber-400', 'shadow-[0_0_30px_rgba(245,158,11,0.8)]');

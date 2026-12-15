@@ -5,7 +5,7 @@
 import { getStatCardTop5 } from '../analytics/statRecords.js';
 import { getPlayerRingInfo } from '../analytics/rings.js';
 import { getPlayerLifetimeDraftHistory } from '../analytics/draft.js';
-import { CRT_THEME } from '../theme/theme.js';
+import { CRT_THEME, pickTheme } from '../theme/theme.js';
 import { escapeHtml } from '../core/sanitizer.js';
 
 /**
@@ -32,12 +32,16 @@ export function buildStatCardTop5Popover({
     const clickAttr = hasMatchup
       ? `onclick="event.stopPropagation(); window.jumpToMatchup(${item.year}, ${item.week}, '${safeOwner}', '${safeOppOwner}')"`
       : '';
-    const isPride = theme.name === 'pride';
     const hoverClass = hasMatchup
-      ? (isPride ? 'cursor-pointer hover:bg-pink-50 hover:scale-[1.01] transition-all group' : 'cursor-pointer hover:bg-emerald-900/60 hover:scale-[1.01] transition-all group')
+      ? pickTheme(theme, {
+          pride: 'cursor-pointer hover:bg-pink-50 hover:scale-[1.01] transition-all group',
+          ftlm: 'cursor-pointer hover:bg-ftlm-greenTint hover:scale-[1.01] transition-all group',
+          crt: 'cursor-pointer hover:bg-emerald-900/60 hover:scale-[1.01] transition-all group'
+        })
       : '';
+    const jumpTextCls = pickTheme(theme, { pride: 'text-pink-600', ftlm: 'text-ftlm-green', crt: 'text-amber-400' });
     const jumpHint = hasMatchup
-      ? `<span class="text-[9px] opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono ${isPride ? 'text-pink-600' : 'text-amber-400'} font-bold">➔ Jump</span>`
+      ? `<span class="text-[9px] opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono ${jumpTextCls} font-bold">➔ Jump</span>`
       : '';
 
     return `
@@ -119,19 +123,20 @@ export function getPlayerRingBadgeHtml({
   const ringsCount = ringInfo.ringsCount;
   const ringBadgeText = ringsCount > 1 ? `💍 x${ringsCount}` : `💍`;
 
-  const isPride = theme.name === 'pride';
+  const rowHoverCls = pickTheme(theme, { pride: 'hover:bg-pink-50', ftlm: 'hover:bg-ftlm-greenTint', crt: 'hover:bg-emerald-950/60' });
+  const accentHintCls = pickTheme(theme, { pride: 'text-pink-600', ftlm: 'text-ftlm-brass', crt: 'text-amber-400' });
   const rowsHtml = ringInfo.rings.map(r => {
     const titleWk = r.year >= 2021 ? 17 : 16;
     const clickAttr = `onclick="event.stopPropagation(); window.jumpToMatchup(${r.year}, ${titleWk}, '${(r.owner || '').replace(/'/g, "\\'")}')"`;
     return `
-      <div class="${cfg.rowClass} cursor-pointer ${isPride ? 'hover:bg-pink-50' : 'hover:bg-emerald-950/60'} px-1 py-1 rounded transition-colors group/ring" ${clickAttr} title="Jump to ${r.year} Title Matchup">
+      <div class="${cfg.rowClass} cursor-pointer ${rowHoverCls} px-1 py-1 rounded transition-colors group/ring" ${clickAttr} title="Jump to ${r.year} Title Matchup">
         <div>
           <span class="${cfg.titleClass}">🏆 ${r.year} Champion (Ring #${r.ringNumber})</span>
           <span class="${cfg.roleClass}">${r.role} • ${r.draftInfo || 'Championship Roster'}</span>
         </div>
         <div class="text-right flex flex-col items-end shrink-0 ml-2">
           <span class="${cfg.ownerClass}">${r.owner}</span>
-          <span class="text-[9px] opacity-0 group-hover/ring:opacity-100 transition-opacity font-mono font-bold ${isPride ? 'text-pink-600' : 'text-amber-400'}">📋 Title Box ➔</span>
+          <span class="text-[9px] opacity-0 group-hover/ring:opacity-100 transition-opacity font-mono font-bold ${accentHintCls}">📋 Title Box ➔</span>
         </div>
       </div>
     `;
@@ -147,7 +152,7 @@ export function getPlayerRingBadgeHtml({
         </div>
         <div class="${cfg.subtitleClass}">Championship Ring History:</div>
         ${rowsHtml}
-        <div class="text-[9px] ${isPride ? 'text-pink-600' : 'text-amber-400'} font-bold pt-1 mt-1 border-t border-current/20 text-center font-mono">
+        <div class="text-[9px] ${accentHintCls} font-bold pt-1 mt-1 border-t border-current/20 text-center font-mono">
           💡 Click any ring to jump to title game
         </div>
       </div>
