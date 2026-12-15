@@ -16,6 +16,8 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     expect(normalizeFtlmManager('John Culton', 'Pork Chop Express')).toBe('John');
     expect(normalizeFtlmManager('Micah-Ian', 'Da Bearsss')).toBe('Micah');
     expect(normalizeFtlmManager('Patrick', 'Sam I Am Seeing Ghosts')).toBe('Pat');
+    expect(normalizeFtlmManager('Shadd Soth', 'Real Dawgs')).toBe('Shadd');
+    expect(normalizeFtlmManager('Douglass', "All 'bout the Bosa !")).toBe('Doug');
 
     // New historical manager auto-normalization
     expect(normalizeFtlmManager('gregory smith', 'Number One')).toBe('Gregory');
@@ -98,14 +100,17 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     const d = JSON.parse(rawDataStr);
     const lineups = JSON.parse(rawLineupsStr);
 
-    // Complete 2021-2025 + active 2026 included (partial historical seasons skipped automatically)
-    for (const yr of [2021, 2022, 2023, 2024, 2025, 2026]) {
+    // Complete 2020-2025 + active 2026 included (partial historical seasons skipped automatically)
+    for (const yr of [2020, 2021, 2022, 2023, 2024, 2025, 2026]) {
       expect(d.seasons).toContain(yr);
       expect(d.seasonData[String(yr)]).toBeDefined();
     }
+    // Partial 2019 (missing championship Wk 16) stays out of live data until Wk 16 patch arrives
+    expect(d.seasonData['2019']).toBeUndefined();
 
-    // Every completed season (2021-2025) has 6 classified playoff matchups (2 byes, no 5th-place/consolation)
+    // Every completed season (2020-2025) has 6 classified playoff matchups (2 byes, no 5th-place/consolation)
     const expectedChamps = {
+      2020: { firstOwner: 'Dylan', secondOwner: 'Pat', thirdOwner: 'Justin', scoringChampOwner: 'Dylan' },
       2021: { firstOwner: 'Dylan', secondOwner: 'Heather', thirdOwner: 'Pat', scoringChampOwner: 'Dylan' },
       2022: { firstOwner: 'Pat', secondOwner: 'Alex', thirdOwner: 'Dylan', scoringChampOwner: 'Alex' },
       2023: { firstOwner: 'Taylor', secondOwner: 'John', thirdOwner: 'Pat', scoringChampOwner: 'John' },
@@ -144,12 +149,13 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     expect(d.h2hStreaks.length).toBeGreaterThan(0);
     expect(d.championshipRosters['2025'].championOwner).toBe('Dylan');
     expect(d.championshipRosters['2021'].championOwner).toBe('Dylan');
+    expect(d.championshipRosters['2020'].championOwner).toBe('Dylan');
     expect(d.allTimePlayerRings.length).toBeGreaterThan(0);
     expect(d.legacyPodiums).toHaveLength(21);
     expect(d.legacyPodiums[0].seasonYear).toBe(2025);
     expect(d.legacyPodiums[20].seasonYear).toBe(2005);
 
-    // Lineups volume (at least 5 completed seasons * 98 + 2026 78 = 568 matchups)
-    expect(lineups.length).toBeGreaterThanOrEqual(568);
+    // Lineups volume (2020 92 + 2021-2025 5*98 + 2026 78 = 660 matchups)
+    expect(lineups.length).toBeGreaterThanOrEqual(660);
   });
 });
