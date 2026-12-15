@@ -31,7 +31,8 @@
     const t = normalizeText(str);
     if (!t) return true;
     const lower = t.toLowerCase();
-    if (lower === '--hidden--' || lower === 'hidden' || lower === 'private' || lower === '--') {
+    const stripped = t.replace(/\s*commissioner$/i, '').trim().toLowerCase();
+    if (!stripped || stripped === '--hidden--' || stripped === 'hidden' || stripped === 'private' || stripped === '--' || /^--?hidden--?$/i.test(stripped)) {
       return true;
     }
     if (t.includes('@') || lower.includes('mailto:') || lower.includes('tel:')) {

@@ -50,6 +50,26 @@ export const FTLM_MANAGER_ALIASES = {
   'doug': 'Doug'
 };
 
+export const FTLM_TEAM_OWNER_FALLBACKS = {
+  'penguin blackbelt': 'Paul',
+  'corn hole': 'Justin',
+  'da bearsss': 'Micah',
+  'eatsleepdraftrepeat': 'Heather',
+  'real dawgs': 'Shadd',
+  'stiff one': 'Brock',
+  'laces out dan!': 'Brock',
+  'leeroy jenkins!!!!': 'Brock',
+  'boner garage': 'Joel',
+  'ghost monkeys': 'Joel',
+  'cult 45': 'John',
+  'the broken bell': 'Jon G',
+  'golden grahams': 'Pat',
+  'manning attack': 'Doug',
+  'yo adrian!': 'Pat',
+  'show me the tds !!!': 'Doug',
+  'average joes': 'Dylan'
+};
+
 export function normalizeText(str = '') {
   if (str === null || str === undefined) return '';
   return String(str)
@@ -68,8 +88,9 @@ function isPiiLike(str = '') {
   const t = normalizeText(str);
   if (!t) return true;
   const lower = t.toLowerCase();
-  if (lower === '--hidden--' || lower === 'hidden' || lower === 'private' || lower === '--') return true;
-  if (t.includes('@') || lower.includes('mailto:')) return true;
+  const stripped = t.replace(/\s*commissioner$/i, '').trim().toLowerCase();
+  if (!stripped || stripped === '--hidden--' || stripped === 'hidden' || stripped === 'private' || stripped === '--' || /^--?hidden--?$/i.test(stripped)) return true;
+  if (t.includes('@') || lower.includes('mailto:') || lower.includes('tel:')) return true;
   if (/(?:\(\d{3}\)|\b\d{3})[\s.-]*\d{3}[\s.-]*\d{4}\b/.test(t)) return true;
   return false;
 }
@@ -78,18 +99,24 @@ export function normalizeFtlmManager(rawManagerName, teamName = '', unknownColle
   const raw = normalizeText(rawManagerName || '');
   if (raw && !isPiiLike(raw)) {
     const cleaned = raw.replace(/\s*commissioner$/i, '').trim();
-    const key = cleaned.toLowerCase();
-    const rawKey = raw.toLowerCase();
-    if (FTLM_MANAGER_ALIASES[rawKey]) return FTLM_MANAGER_ALIASES[rawKey];
-    if (FTLM_MANAGER_ALIASES[key]) return FTLM_MANAGER_ALIASES[key];
+    if (cleaned && !isPiiLike(cleaned)) {
+      const key = cleaned.toLowerCase();
+      const rawKey = raw.toLowerCase();
+      if (FTLM_MANAGER_ALIASES[rawKey]) return FTLM_MANAGER_ALIASES[rawKey];
+      if (FTLM_MANAGER_ALIASES[key]) return FTLM_MANAGER_ALIASES[key];
 
-    const firstToken = cleaned.split(/\s+/)[0] || cleaned;
-    const formatted = firstToken.charAt(0).toUpperCase() + firstToken.slice(1);
-    if (unknownCollector) unknownCollector.add(`${raw} -> ${formatted}`);
-    return formatted;
+      const firstToken = cleaned.split(/\s+/)[0] || cleaned;
+      const formatted = firstToken.charAt(0).toUpperCase() + firstToken.slice(1);
+      if (unknownCollector) unknownCollector.add(`${raw} -> ${formatted}`);
+      return formatted;
+    }
   }
 
   const teamClean = normalizeText(teamName || '');
+  const teamKey = teamClean.toLowerCase();
+  if (teamKey && FTLM_TEAM_OWNER_FALLBACKS[teamKey]) {
+    return FTLM_TEAM_OWNER_FALLBACKS[teamKey];
+  }
   return teamClean || 'Unknown';
 }
 

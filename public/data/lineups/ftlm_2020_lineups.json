@@ -11126,7 +11126,7 @@
           "slot": "BN",
           "player": "Dion Lewis",
           "playerName": "Dion Lewis",
-          "position": "FLEX",
+          "position": "RB",
           "nflTeam": "",
           "points": 1.5,
           "projectedPoints": 9.7,
@@ -11310,13 +11310,13 @@
           "slot": "BN",
           "player": "Dion Lewis",
           "playerName": "Dion Lewis",
-          "position": "FLEX",
+          "position": "RB",
           "nflTeam": "",
           "points": 1.5,
           "projectedPoints": 9.7,
           "injuryStatus": "ACTIVE",
           "isBench": true,
-          "normPos": "FLEX"
+          "normPos": "RB"
         },
         {
           "slot": "BN",
@@ -32970,7 +32970,7 @@
           "slot": "BN",
           "player": "Adam Humphries",
           "playerName": "Adam Humphries",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 1.95,
           "projectedPoints": 7.7,
@@ -33197,13 +33197,13 @@
           "slot": "BN",
           "player": "Adam Humphries",
           "playerName": "Adam Humphries",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 1.95,
           "projectedPoints": 7.7,
           "injuryStatus": "ACTIVE",
           "isBench": true,
-          "normPos": "FLEX"
+          "normPos": "WR"
         },
         {
           "slot": "BN",
@@ -37201,7 +37201,7 @@
           "slot": "BN",
           "player": "Adam Humphries",
           "playerName": "Adam Humphries",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 0,
           "projectedPoints": 7.18,
@@ -37450,13 +37450,13 @@
           "slot": "BN",
           "player": "Adam Humphries",
           "playerName": "Adam Humphries",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 0,
           "projectedPoints": 7.18,
           "injuryStatus": "ACTIVE",
           "isBench": true,
-          "normPos": "FLEX"
+          "normPos": "WR"
         },
         {
           "slot": "BN",
@@ -64601,7 +64601,7 @@
           "slot": "W/T",
           "player": "Dez Bryant",
           "playerName": "Dez Bryant",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 0,
           "projectedPoints": 0,
@@ -64875,13 +64875,13 @@
           "slot": "W/T",
           "player": "Dez Bryant",
           "playerName": "Dez Bryant",
-          "position": "FLEX",
+          "position": "WR",
           "nflTeam": "",
           "points": 0,
           "projectedPoints": 0,
           "injuryStatus": "ACTIVE",
           "isBench": false,
-          "normPos": "FLEX"
+          "normPos": "WR"
         },
         {
           "slot": "BN",

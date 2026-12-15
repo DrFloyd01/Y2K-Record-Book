@@ -187,6 +187,12 @@ describe('FTLM Browser Harvester Parser Suite', () => {
               <td>--hidden--</td>
               <td>Mon Dec 14 5:00pm PST</td>
             </tr>
+            <tr>
+              <td><a href="/f1/10211/5">Penguin Blackbelt</a></td>
+              <td>--hidden--Commissioner</td>
+              <td>--hidden--</td>
+              <td>Mon Dec 14 6:00pm PST</td>
+            </tr>
           </tbody>
         </table>
       </body></html>
@@ -198,7 +204,8 @@ describe('FTLM Browser Harvester Parser Suite', () => {
       { teamId: 1, teamName: 'Pork Chop Express', managerName: 'Jeff' },
       { teamId: 2, teamName: 'Average Joes', managerName: null },
       { teamId: 3, teamName: 'Da Bearsss', managerName: null },
-      { teamId: 4, teamName: 'Touch of the Downs', managerName: 'Dylan' }
+      { teamId: 4, teamName: 'Touch of the Downs', managerName: 'Dylan' },
+      { teamId: 5, teamName: 'Penguin Blackbelt', managerName: null }
     ]);
   });
 
