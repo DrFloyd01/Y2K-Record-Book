@@ -40,3 +40,4 @@ coverage/
 *.tmp
 *.csv
 !resources/adp/**/*.csv
+resources/ftlm_harvest/
