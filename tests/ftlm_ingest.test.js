@@ -12,8 +12,10 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     expect(normalizeFtlmManager('Paul BuxtonCommissioner', 'Penguin Blackbelt')).toBe('Paul');
     expect(normalizeFtlmManager('alexmueller453', "Josh Allen's Hot Wife")).toBe('Alex');
     expect(normalizeFtlmManager('Brock Stiffler', 'Yeah man')).toBe('Brock');
-    expect(normalizeFtlmManager('Cult 45', 'Pork Chop Express')).toBe('Cult 45');
-    expect(normalizeFtlmManager('Micah-Ian', 'Da Bearsss')).toBe('Micah-Ian');
+    expect(normalizeFtlmManager('Cult 45', 'Pork Chop Express')).toBe('John');
+    expect(normalizeFtlmManager('John Culton', 'Pork Chop Express')).toBe('John');
+    expect(normalizeFtlmManager('Micah-Ian', 'Da Bearsss')).toBe('Micah');
+    expect(normalizeFtlmManager('Patrick', 'Sam I Am Seeing Ghosts')).toBe('Pat');
 
     // New historical manager auto-normalization
     expect(normalizeFtlmManager('gregory smith', 'Number One')).toBe('Gregory');
@@ -130,7 +132,7 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
     expect(d.seasonData['2026'].standings).toHaveLength(12);
     expect(d.seasonData['2026'].standings[0]).toMatchObject({
       rank: 1,
-      ownerName: 'Cult 45',
+      ownerName: 'John',
       teamName: 'Pork Chop Express',
       wins: 9,
       losses: 4,
