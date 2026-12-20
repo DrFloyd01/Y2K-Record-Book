@@ -109,18 +109,22 @@
   - 💵 **Payout**: **$10.00** (Win #3 pays $10.00)  
   - 🥈 **Runner-Up**: Mike (`IRked`) — +32.76 pt margin (124.66 ➔ 91.90 over AARPFL)  
   - 🥉 **3rd Place**: Phillip (`Ho Chi Win City`) — +40.22 pt margin (125.28 ➔ 85.06 over Darnold Schwarzenegger)
-- **Week 14**: Regular Season Scoring Title — Overall Total Points For (PF) champion heading into the playoffs
+- **Week 14**: Regular Season Scoring Title — Overall Total Points For (PF) champion heading into the playoffs  
+  - 👑 **Winner**: **Dylan** (`Globo Gym`) — **2204.48 PF** (13-1)  
+  - 💵 **Payout**: **$5.00** (Win #3 pays $5.00)  
+  - 🥈 **Runner-Up**: Dustin (`Dusty’s Dingleberries`) — 2090.24 PF (10-4)  
+  - 🥉 **3rd Place**: Boaz (`Aaron codger`) — 1931.30 PF (10-4)
 
 ---
 
-## 🏆 2026 WIN COUNT & PAYOUT SUMMARY (Through Week 13)
+## 🏆 2026 WIN COUNT & PAYOUT SUMMARY (Through Week 14)
 
 | Manager | Wins | Total Payout | Status |
 | :--- | :---: | :---: | :--- |
 | **Bo (Boaz)** | 3 | $20.00 | **Qualified** (Next win pays $10.00) |
+| **Dylan** | 3 | $10.00 | **Qualified** (Next win pays $5.00) |
 | **Mike** | 3 | $10.00 | **Qualified** (Next win pays $5.00) |
 | **Dusty (Dustin)** | 2 | $25.00 | **Qualified** (Next win pays $25.00) |
-| **Dylan** | 2 | $5.00 | **Qualified** (Next win pays $5.00) |
 | **Cooper** | 2 | $5.00 | **Qualified** (Next win pays $5.00) |
 | **Tess** | 1 | $0.00 | **Qualified** (Next win pays $10.00) |
 | **Trace** | 0 | $0.00 | Needs Win #1 to qualify ($10.00 repeat rate) |
