@@ -84,13 +84,20 @@ describe('Popovers Component Module', () => {
     const path = await import('path');
     const crtCss = fs.readFileSync(path.resolve(__dirname, '../src/styles/crt.css'), 'utf-8');
     const prideCss = fs.readFileSync(path.resolve(__dirname, '../src/styles/pride.css'), 'utf-8');
+    const tokensCss = fs.readFileSync(path.resolve(__dirname, '../src/styles/tokens.css'), 'utf-8');
 
-    expect(crtCss).toContain('scrollbar-width: none !important');
-    expect(crtCss).toContain('.tooltip-content::-webkit-scrollbar');
-    expect(crtCss).toContain('display: none !important');
+    expect(crtCss).toContain("@import './tokens.css';");
+    expect(prideCss).toContain("@import './tokens.css';");
 
-    expect(prideCss).toContain('scrollbar-width: none !important');
-    expect(prideCss).toContain('.tooltip-content::-webkit-scrollbar');
-    expect(prideCss).toContain('display: none !important');
+    const crtComposed = `${tokensCss}\n${crtCss}`;
+    const prideComposed = `${tokensCss}\n${prideCss}`;
+
+    expect(crtComposed).toContain('scrollbar-width: none !important');
+    expect(crtComposed).toContain('.tooltip-content::-webkit-scrollbar');
+    expect(crtComposed).toContain('display: none !important');
+
+    expect(prideComposed).toContain('scrollbar-width: none !important');
+    expect(prideComposed).toContain('.tooltip-content::-webkit-scrollbar');
+    expect(prideComposed).toContain('display: none !important');
   });
 });

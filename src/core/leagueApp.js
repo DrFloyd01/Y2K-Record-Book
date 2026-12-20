@@ -39,6 +39,15 @@ import {
 } from '../components/matchupsView.js';
 import { computeManagerialLeaderboard } from '../analytics/managerial.js';
 import { buildRecordsShowcaseHtml } from '../components/recordsView.js';
+import {
+  getFranchiseDraftYearButtonClass,
+  buildFranchiseDraftPicksHtml,
+  getDraftSeasonButtonClass,
+  resolveDraftOrderList,
+  buildDraftInsightsHtml,
+  buildDraftOrderRowHtml,
+  buildPlayerDraftRowsHtml
+} from '../components/draftView.js';
 
 // Setup Lucide icons wrapper
 function renderLucideIcons() {
@@ -2818,95 +2827,21 @@ export function createLeagueApp(config) {
       if (!container || !forcedYear) return;
 
       // Update button active classes
+      const inactiveCls = getFranchiseDraftYearButtonClass(false, theme);
       document.querySelectorAll('.franchise-draft-year-btn').forEach(btn => {
-        btn.className = isCrt
-          ? 'franchise-draft-year-btn px-2.5 py-1 text-xs rounded border transition-all bg-black border-emerald-900 text-emerald-600 hover:border-emerald-700 hover:text-emerald-400 font-bold'
-          : 'franchise-draft-year-btn px-2.5 py-1 text-xs rounded-xl border transition-all bg-white border-pink-200 text-purple-700 hover:border-purple-300 hover:text-pink-600 font-bold font-fredoka';
+        btn.className = inactiveCls;
       });
       const activeBtn = document.getElementById(`btn-franchise-draft-${forcedYear}`);
       if (activeBtn) {
-        activeBtn.className = isCrt
-          ? 'franchise-draft-year-btn px-2.5 py-1 text-xs rounded border transition-all bg-emerald-950 border-emerald-400 text-emerald-300 font-extrabold shadow-[0_0_6px_rgba(0,255,102,0.3)]'
-          : 'franchise-draft-year-btn px-2.5 py-1 text-xs rounded-xl border transition-all bg-pink-100/90 border-pink-400 text-pink-700 font-black shadow-sm font-fredoka';
+        activeBtn.className = getFranchiseDraftYearButtonClass(true, theme);
       }
 
-      const sData = window.LEAGUE_DATA.seasonData[forcedYear];
-      if (!sData || !sData.draftPicks) {
-        container.innerHTML = isCrt
-          ? `<div class="p-4 text-center text-xs text-emerald-500 font-mono">No draft records found for ${forcedYear}.</div>`
-          : `<div class="p-4 text-center text-xs text-purple-600 font-sans">No draft records found for ${forcedYear}.</div>`;
-        return;
-      }
-
-      const ownerPicks = sData.draftPicks
-        .filter(p => p.ownerName === owner && p.player && p.player !== 'Empty / Bye')
-        .sort((a, b) => (a.overallPick || 0) - (b.overallPick || 0));
-
-      if (ownerPicks.length === 0) {
-        container.innerHTML = isCrt
-          ? `<div class="p-4 text-center text-xs text-emerald-500 font-mono">No draft picks recorded for ${owner} in ${forcedYear}.</div>`
-          : `<div class="p-4 text-center text-xs text-purple-600 font-sans">No draft picks recorded for ${owner} in ${forcedYear}.</div>`;
-        return;
-      }
-
-      let pickRows = ownerPicks.map(p => {
-        const pName = p.playerName || p.player || 'Unknown Player';
-        const pos = p.position || p.pos || '-';
-        const rnd = p.round || '-';
-        const pickNum = p.pickInRound ? `${p.round}.${p.pickInRound < 10 ? '0' : ''}${p.pickInRound}` : (p.overallPick || '-');
-        const ovr = p.overallPick ? `#${p.overallPick}` : '-';
-        const team = p.teamName || '-';
-
-        return isCrt ? `
-          <tr class="border-b border-emerald-950/80 hover:bg-emerald-950/30 transition-colors">
-            <td class="p-2.5 font-mono font-bold text-emerald-400 text-center">${rnd}</td>
-            <td class="p-2.5 font-mono font-bold text-emerald-300 text-center">${pickNum} <span class="text-[10px] text-emerald-600">(${ovr})</span></td>
-            <td class="p-2.5 font-bold text-emerald-300 font-mono">${pName}</td>
-            <td class="p-2.5 text-center font-mono font-bold text-amber-400"><span class="px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-600/60 text-[11px]">${pos}</span></td>
-            <td class="p-2.5 font-mono text-emerald-500 text-xs">${team}</td>
-          </tr>
-        ` : `
-          <tr class="border-b border-pink-100 hover:bg-pink-50/50 transition-colors">
-            <td class="p-2.5 font-mono font-bold text-pink-700 text-center">${rnd}</td>
-            <td class="p-2.5 font-mono font-bold text-purple-900 text-center">${pickNum} <span class="text-[10px] text-purple-500">(${ovr})</span></td>
-            <td class="p-2.5 font-bold text-pink-700">${pName}</td>
-            <td class="p-2.5 text-center font-bold"><span class="px-2 py-0.5 rounded-full bg-pink-100 border border-pink-300 text-pink-800 text-[11px]">${pos}</span></td>
-            <td class="p-2.5 font-sans text-purple-700 text-xs">${team}</td>
-          </tr>
-        `;
-      }).join('');
-
-      container.innerHTML = isCrt ? `
-        <table class="w-full min-w-[680px] text-xs text-left border-collapse font-mono">
-          <thead class="bg-[#052611] text-emerald-300 font-bold border-b border-emerald-600 text-xs">
-            <tr>
-              <th class="p-2.5 text-center w-16">ROUND</th>
-              <th class="p-2.5 text-center w-28">PICK</th>
-              <th class="p-2.5">PLAYER SELECTED</th>
-              <th class="p-2.5 text-center w-20">POS</th>
-              <th class="p-2.5">FRANCHISE NAME</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${pickRows}
-          </tbody>
-        </table>
-      ` : `
-        <table class="w-full min-w-[680px] text-xs text-left border-collapse">
-          <thead class="bg-pink-50/90 text-pink-600 font-bold border-b border-purple-200 text-xs">
-            <tr>
-              <th class="p-2.5 text-center w-16">ROUND</th>
-              <th class="p-2.5 text-center w-28">PICK</th>
-              <th class="p-2.5">PLAYER SELECTED</th>
-              <th class="p-2.5 text-center w-20">POS</th>
-              <th class="p-2.5">FRANCHISE NAME</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${pickRows}
-          </tbody>
-        </table>
-      `;
+      container.innerHTML = buildFranchiseDraftPicksHtml({
+        owner,
+        year: forcedYear,
+        seasonData: window.LEAGUE_DATA.seasonData || {},
+        theme
+      });
     };
 
 
@@ -2923,9 +2858,7 @@ export function createLeagueApp(config) {
         const btn = document.createElement('button');
         btn.id = `btn-draft-${yr}`;
         btn.onclick = () => selectDraftSeason(yr);
-        btn.className = isCrt
-          ? `px-2.5 py-1 text-xs font-bold transition-all border ${yr === currentDraftSeason ? 'bg-emerald-900 text-emerald-300 border-emerald-400' : 'bg-black text-emerald-600 border-emerald-900 hover:border-emerald-700'}`
-          : `px-2.5 py-1 text-xs font-bold transition-all border ${yr === currentDraftSeason ? 'bg-pink-100/90 text-pink-700 border-pink-400' : 'bg-white text-purple-700 border-pink-200 hover:border-purple-200'}`;
+        btn.className = getDraftSeasonButtonClass(String(yr) === String(currentDraftSeason), theme);
         btn.innerText = yr;
         container.appendChild(btn);
       });
@@ -2935,16 +2868,13 @@ export function createLeagueApp(config) {
 
     function selectDraftSeason(yr) {
       currentDraftSeason = yr;
+      const inactiveCls = getDraftSeasonButtonClass(false, theme);
       document.querySelectorAll('#draft-season-selector button').forEach(btn => {
-        btn.className = isCrt
-          ? 'px-2.5 py-1 text-xs font-bold transition-all border bg-black text-emerald-600 border-emerald-900 hover:border-emerald-700'
-          : 'px-2.5 py-1 text-xs font-bold transition-all border bg-white text-purple-700 border-pink-200 hover:border-purple-200';
+        btn.className = inactiveCls;
       });
       const activeBtn = document.getElementById(`btn-draft-${yr}`);
       if (activeBtn) {
-        activeBtn.className = isCrt
-          ? 'px-2.5 py-1 text-xs font-bold transition-all border bg-emerald-900 text-emerald-300 border-emerald-400'
-          : 'px-2.5 py-1 text-xs font-bold transition-all border bg-pink-100/90 text-pink-700 border-pink-400';
+        activeBtn.className = getDraftSeasonButtonClass(true, theme);
       }
       renderDraftPage();
     }
@@ -2959,253 +2889,41 @@ export function createLeagueApp(config) {
       title.innerText = `${currentDraftSeason} Official Draft Order`;
 
       const yrInt = parseInt(currentDraftSeason);
-      let draftList = window.LEAGUE_DATA.draftOrders ? window.LEAGUE_DATA.draftOrders[currentDraftSeason] : null;
+      const draftList = resolveDraftOrderList({
+        year: currentDraftSeason,
+        draftOrders: window.LEAGUE_DATA.draftOrders || {},
+        seasonData: window.LEAGUE_DATA.seasonData || {}
+      });
       const champ = window.LEAGUE_DATA.championships.find(c => c.seasonYear === yrInt);
+      const rData = (window.LEAGUE_DATA.championshipRosters || {})[currentDraftSeason] || null;
 
-      if (!draftList) {
-        if (yrInt === 2018 && window.LEAGUE_DATA.seasonData['2018']) {
-          const sStandings = window.LEAGUE_DATA.seasonData['2018'].standings || [];
-          const picksR1 = window.LEAGUE_DATA.seasonData['2018'].draftPicks ? window.LEAGUE_DATA.seasonData['2018'].draftPicks.slice(0, 10) : [];
-          draftList = picksR1.map(p => {
-            const st = sStandings.find(s => s.ownerName === p.ownerName);
-            return {
-              pick: p.pickInRound,
-              teamName: p.teamName,
-              ownerName: p.ownerName,
-              prevRank: 'Inaugural Draft',
-              prevRecord: '-',
-              curRank: st ? st.rank : '-',
-              curRecord: st ? `${st.wins}-${st.losses}` : '-'
-            };
-          });
-        }
-      }
+      grid.innerHTML = buildDraftInsightsHtml({
+        year: currentDraftSeason,
+        draftList,
+        champ,
+        championshipRoster: rData,
+        cupName: config.cupName,
+        getPlayerRingBadgeHtml,
+        theme
+      });
 
       if (!draftList || draftList.length === 0) {
-        grid.innerHTML = isCrt ? `
-          <div class="crt-box p-3 rounded col-span-1 sm:col-span-3 text-center">
-            <span class="text-[10px] uppercase font-bold text-amber-400 block">⚠️ ${currentDraftSeason} DRAFT LOG PENDING</span>
-            <span class="text-xs text-emerald-500 block mt-1">Official standings & matchup history intact.</span>
-          </div>
-        ` : `
-          <div class="crt-box p-3 rounded-2xl col-span-1 sm:col-span-3 text-center bg-white border-2 border-pink-200">
-            <span class="text-[10px] uppercase font-bold text-amber-800 block">⚠️ ${currentDraftSeason} DRAFT LOG PENDING</span>
-            <span class="text-xs text-purple-700 block mt-1">Official standings & matchup history intact.</span>
-          </div>
-        `;
         renderPlayerDraftPicks();
         return;
       }
 
       const prevYear = yrInt - 1;
-
-      let champDraftPick = '-';
-      if (champ) {
-        const champPickObj = draftList.find(d => d.ownerName === champ.firstOwner);
-        if (champPickObj) {
-          champDraftPick = `Pick #${champPickObj.pick} (${champ.firstOwner})`;
-        } else {
-          champDraftPick = `${champ.firstOwner} (${champ.firstTeam})`;
-        }
-      }
-
-      const rData = (window.LEAGUE_DATA.championshipRosters || {})[currentDraftSeason] || null;
-
-      let titleProvenanceHtml = '';
-      if (rData && champ) {
-        const startersItems = rData.starters.map(s => {
-          const rBadge = getPlayerRingBadgeHtml(s.player);
-          return isCrt ? `
-            <div class="flex items-start justify-between py-1 border-b border-emerald-950/80 text-[11px] font-mono">
-              <div>
-                <span class="font-bold text-emerald-300"><span class="text-amber-400 font-semibold w-10 inline-block">${s.pos}</span>${s.player}${rBadge}</span>
-                <span class="text-[10px] text-emerald-500 block pl-10">${s.draftInfo || s.acq || 'Championship Roster'}</span>
-              </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded ${s.acq === 'Draft' ? 'bg-emerald-950 text-emerald-400 border border-emerald-700' : 'bg-amber-950/70 text-amber-300 border border-amber-600'} font-bold">${s.acq || 'FA/Trade'}</span>
-            </div>
-          ` : `
-            <div class="flex items-start justify-between py-1 border-b border-pink-100 text-[11px] font-sans">
-              <div>
-                <span class="font-bold text-purple-950"><span class="text-pink-600 font-semibold w-10 inline-block">${s.pos}</span>${s.player}${rBadge}</span>
-                <span class="text-[10px] text-purple-700 block pl-10">${s.draftInfo || s.acq || 'Championship Roster'}</span>
-              </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded-full ${s.acq === 'Draft' ? 'bg-pink-100 text-pink-700 border border-pink-300' : 'bg-amber-100 text-amber-800 border border-amber-300'} font-bold">${s.acq || 'FA/Trade'}</span>
-            </div>
-          `;
-        }).join('');
-
-        const benchItems = rData.bench.map(b => {
-          const rBadge = getPlayerRingBadgeHtml(b.player);
-          return isCrt ? `
-            <div class="flex items-start justify-between py-1 border-b border-emerald-950/80 text-[11px] font-mono">
-              <div>
-                <span class="font-bold text-emerald-400"><span class="text-emerald-600 font-semibold w-10 inline-block">${b.pos || 'BN'}</span>${b.player}${rBadge}</span>
-                <span class="text-[10px] text-emerald-500 block pl-10">${b.draftInfo || b.acq || 'Free Agent'}</span>
-              </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded ${b.acq === 'Draft' ? 'bg-emerald-950 text-emerald-400 border border-emerald-700' : 'bg-amber-950/70 text-amber-300 border border-amber-600'} font-bold">${b.acq || 'FA/Trade'}</span>
-            </div>
-          ` : `
-            <div class="flex items-start justify-between py-1 border-b border-pink-100 text-[11px] font-sans">
-              <div>
-                <span class="font-bold text-purple-900"><span class="text-purple-600 font-semibold w-10 inline-block">${b.pos || 'BN'}</span>${b.player}${rBadge}</span>
-                <span class="text-[10px] text-purple-700 block pl-10">${b.draftInfo || b.acq || 'Free Agent'}</span>
-              </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded-full ${b.acq === 'Draft' ? 'bg-pink-100 text-pink-700 border border-pink-300' : 'bg-amber-100 text-amber-800 border border-amber-300'} font-bold">${b.acq || 'FA/Trade'}</span>
-            </div>
-          `;
-        }).join('');
-
-        const draftedItems = rData.draftedContributors.map(d => {
-          const rBadge = getPlayerRingBadgeHtml(d.player);
-          return isCrt ? `
-            <div class="flex items-start justify-between py-1 border-b border-emerald-950/80 text-[11px] font-mono">
-              <div>
-                <span class="font-medium text-emerald-400/90"><span class="text-amber-500 font-semibold w-10 inline-block">${d.pos || 'D'}</span>${d.player}${rBadge}</span>
-                <span class="text-[10px] text-amber-400/90 block pl-10">${d.draftInfo}</span>
-              </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-bold">Ring Recipient</span>
-            </div>
-          ` : `
-            <div class="flex items-start justify-between py-1 border-b border-pink-100 text-[11px] font-sans">
-              <div>
-                <span class="font-medium text-purple-900/90"><span class="text-amber-700 font-semibold w-10 inline-block">${d.pos || 'D'}</span>${d.player}${rBadge}</span>
-                <span class="text-[10px] text-amber-800 block pl-10">${d.draftInfo}</span>
-              </div>
-              <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-pink-100 text-pink-700 border border-pink-300 font-bold">Ring Recipient</span>
-            </div>
-          `;
-        }).join('');
-
-        titleProvenanceHtml = isCrt ? `
-          <div class="mt-3 p-3 bg-black/90 border-2 border-emerald-600 rounded text-left font-mono">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-emerald-800 pb-2 mb-3 gap-1">
-              <div>
-                <div class="text-[10px] font-bold text-amber-400 tracking-widest uppercase">&gt;_ CHAMPION TITLE ROSTER &amp; DRAFT PROVENANCE</div>
-                <div class="text-sm font-black text-emerald-300 crt-glow">🏆 ${champ.firstTeam} <span class="text-xs text-emerald-400 font-normal">[${champ.firstOwner}]</span></div>
-              </div>
-              <span class="px-2 py-0.5 bg-amber-950 text-amber-300 font-bold border border-amber-600 rounded text-xs">${rData.totalRingsAwarded || (rData.starters.length + rData.bench.length + rData.draftedContributors.length)} Championship Rings Awarded</span>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-              <!-- Starters -->
-              <div class="bg-[#030e06] p-2.5 rounded border border-emerald-800">
-                <div class="text-[10px] font-black text-amber-400 uppercase tracking-wider border-b border-amber-900/60 pb-1 mb-1.5 flex items-center justify-between">
-                  <span>🌟 TITLE GAME STARTERS</span>
-                  <span class="text-[9px] text-emerald-400">${rData.starters.length} Players</span>
-                </div>
-                ${startersItems}
-              </div>
-
-              <!-- Bench -->
-              <div class="bg-[#030e06] p-2.5 rounded border border-emerald-800">
-                <div class="text-[10px] font-black text-emerald-400 uppercase tracking-wider border-b border-emerald-900/60 pb-1 mb-1.5 flex items-center justify-between">
-                  <span>🛡️ BENCH ROSTER</span>
-                  <span class="text-[9px] text-emerald-400">${rData.bench.length} Players</span>
-                </div>
-                ${benchItems}
-              </div>
-
-              <!-- Drafted Contributors -->
-              <div class="bg-[#030e06] p-2.5 rounded border border-emerald-800">
-                <div class="text-[10px] font-black text-amber-500 uppercase tracking-wider border-b border-amber-900/60 pb-1 mb-1.5 flex items-center justify-between">
-                  <span>🎯 DRAFTED NO LONGER ON TEAM</span>
-                  <span class="text-[9px] text-amber-400">${rData.draftedContributors.length} Players</span>
-                </div>
-                ${draftedItems}
-              </div>
-            </div>
-          </div>
-        ` : `
-          <div class="mt-3 p-3 bg-white border-2 border-pink-300 rounded-2xl text-left font-sans shadow-sm">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b-2 border-pink-100 pb-2 mb-3 gap-1">
-              <div>
-                <div class="text-[10px] font-bold text-amber-800 tracking-widest uppercase font-fredoka">🏆 CHAMPION TITLE ROSTER &amp; DRAFT PROVENANCE</div>
-                <div class="text-sm font-black text-purple-950">🏆 ${champ.firstTeam} <span class="text-xs text-pink-600 font-bold">[${champ.firstOwner}]</span></div>
-              </div>
-              <span class="px-2.5 py-0.5 bg-amber-100 text-amber-900 font-bold border border-amber-300 rounded-full text-xs">${rData.totalRingsAwarded || (rData.starters.length + rData.bench.length + rData.draftedContributors.length)} Championship Rings Awarded</span>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-              <!-- Starters -->
-              <div class="bg-pink-50/60 p-2.5 rounded-xl border border-pink-200">
-                <div class="text-[10px] font-black text-amber-800 uppercase tracking-wider border-b border-pink-200 pb-1 mb-1.5 flex items-center justify-between">
-                  <span>🌟 TITLE GAME STARTERS</span>
-                  <span class="text-[9px] text-pink-700 font-bold">${rData.starters.length} Players</span>
-                </div>
-                ${startersItems}
-              </div>
-
-              <!-- Bench -->
-              <div class="bg-pink-50/60 p-2.5 rounded-xl border border-pink-200">
-                <div class="text-[10px] font-black text-purple-900 uppercase tracking-wider border-b border-pink-200 pb-1 mb-1.5 flex items-center justify-between">
-                  <span>🛡️ BENCH ROSTER</span>
-                  <span class="text-[9px] text-pink-700 font-bold">${rData.bench.length} Players</span>
-                </div>
-                ${benchItems}
-              </div>
-
-              <!-- Drafted Contributors -->
-              <div class="bg-pink-50/60 p-2.5 rounded-xl border border-pink-200">
-                <div class="text-[10px] font-black text-amber-800 uppercase tracking-wider border-b border-pink-200 pb-1 mb-1.5 flex items-center justify-between">
-                  <span>🎯 DRAFTED NO LONGER ON TEAM</span>
-                  <span class="text-[9px] text-amber-800 font-bold">${rData.draftedContributors.length} Players</span>
-                </div>
-                ${draftedItems}
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      grid.innerHTML = isCrt ? `
-        <div class="crt-box p-4 rounded text-center col-span-1 sm:col-span-3">
-          <span class="text-xs uppercase font-extrabold text-amber-400 tracking-wider block font-mono">🏆 CHAMPION DRAFT SLOT</span>
-          <span class="text-lg font-black text-emerald-300 crt-glow block mt-1">${champDraftPick}</span>
-          <span class="text-xs text-emerald-400 italic">${currentDraftSeason} ${config.cupName} Winner (${champ ? champ.firstTeam : ''})</span>
-          ${titleProvenanceHtml}
-        </div>
-      ` : `
-        <div class="crt-box p-4 rounded-2xl text-center col-span-1 sm:col-span-3 bg-white border-2 border-pink-200 shadow-sm">
-          <span class="text-xs uppercase font-black text-amber-800 tracking-wider block font-fredoka">🏆 CHAMPION DRAFT SLOT</span>
-          <span class="text-lg font-black text-purple-950 block mt-1">${champDraftPick}</span>
-          <span class="text-xs text-pink-600 font-bold italic">${currentDraftSeason} ${config.cupName} Winner (${champ ? champ.firstTeam : ''})</span>
-          ${titleProvenanceHtml}
-        </div>
-      `;
-
       draftList.forEach(item => {
+        const dp = (window.LEAGUE_DATA.draftProfiles || {})[item.ownerName] || null;
+        const { rowClass, cellsHtml } = buildDraftOrderRowHtml({
+          item,
+          prevYear,
+          draftProfile: dp,
+          theme
+        });
         const tr = document.createElement('tr');
-        tr.className = isCrt
-          ? 'border-b border-emerald-950 hover:bg-emerald-950/20'
-          : 'border-b border-pink-100 hover:bg-pink-50/80 transition-colors';
-
-        const prevFinishStr = (item.prevRank === 'New' || item.prevRank === 'Inaugural Draft')
-          ? `<span class="${isCrt ? 'text-emerald-400' : 'text-pink-600'} font-bold">${item.prevRank === 'Inaugural Draft' ? 'Inaugural Draft' : 'New Expansion Team'}</span>`
-          : `<span class="font-bold">#${item.prevRank} in ${prevYear} (${item.prevRecord})</span>`;
-
-        const dp = (window.LEAGUE_DATA.draftProfiles || {})[item.ownerName];
-        const archetypeBadge = dp ? (isCrt
-          ? `<div class="mt-1"><span class="inline-block px-2 py-0.5 rounded text-[10px] font-mono border ${dp.reachColor || 'border-emerald-700 bg-emerald-950 text-emerald-300'} font-bold">🎯 ${dp.archetype}</span></div>`
-          : `<div class="mt-1"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-fredoka border ${dp.reachColor || 'border-pink-300 bg-pink-50 text-pink-700'} font-bold shadow-xs">🎯 ${dp.archetype}</span></div>`
-        ) : '';
-
-        tr.innerHTML = isCrt ? `
-          <td class="p-2.5 text-center font-black text-sm text-emerald-300 crt-glow font-mono">Pick #${item.pick}</td>
-          <td class="p-2.5">
-            <span class="font-bold text-emerald-300 block">${item.teamName} <span class="text-[10px] text-emerald-600 font-normal">[${item.ownerName}]</span></span>
-            ${archetypeBadge}
-          </td>
-          <td class="p-2.5 text-center">${prevFinishStr}</td>
-          <td class="p-2.5 text-center font-bold">#${item.curRank} (${item.curRecord})</td>
-        ` : `
-          <td class="p-2.5 text-center font-black text-sm text-pink-700 crt-glow-pink-pink font-mono">Pick #${item.pick}</td>
-          <td class="p-2.5">
-            <span class="font-bold text-pink-700 block">${item.teamName} <span class="text-[10px] text-purple-700 font-normal">[${item.ownerName}]</span></span>
-            ${archetypeBadge}
-          </td>
-          <td class="p-2.5 text-center">${prevFinishStr}</td>
-          <td class="p-2.5 text-center font-bold">#${item.curRank} (${item.curRecord})</td>
-        `;
+        tr.className = rowClass;
+        tr.innerHTML = cellsHtml;
         tbody.appendChild(tr);
       });
 
@@ -3274,74 +2992,17 @@ export function createLeagueApp(config) {
       const searchVal = (searchInput && searchInput.value) ? searchInput.value : '';
       const roundVal = (roundSel && roundSel.value) ? roundSel.value : 'all';
 
-      pTbody.innerHTML = '';
       const sData = window.LEAGUE_DATA.seasonData[currentDraftSeason];
       const picks = (sData && sData.draftPicks) ? sData.draftPicks : [];
+      const filtered = picks.length > 0 ? filterDraftPicks(picks, { searchVal, roundVal }) : [];
 
-      if (picks.length === 0) {
-        pTbody.innerHTML = isCrt
-          ? `<tr><td colspan="4" class="p-4 text-center text-emerald-600 italic">No player draft records ingested for ${currentDraftSeason}.</td></tr>`
-          : `<tr><td colspan="4" class="p-4 text-center text-purple-700 italic">No player draft records ingested for ${currentDraftSeason}.</td></tr>`;
-        return;
-      }
-
-      const filtered = filterDraftPicks(picks, { searchVal, roundVal });
-
-      if (filtered.length === 0) {
-        pTbody.innerHTML = isCrt
-          ? `<tr><td colspan="4" class="p-4 text-center text-emerald-600 italic">No picks matching filter query.</td></tr>`
-          : `<tr><td colspan="4" class="p-4 text-center text-purple-700 italic">No picks matching filter query.</td></tr>`;
-        return;
-      }
-
-      filtered.forEach((p, idx) => {
-        const tr = document.createElement('tr');
-        tr.className = isCrt
-          ? 'border-b border-emerald-900/40 hover:bg-emerald-950/40 transition-colors'
-          : 'border-b border-pink-100 hover:bg-pink-50/80 transition-colors';
-        const rowPopDir = idx < 6 ? ' tooltip-content-bottom' : '';
-
-        const isRound1 = p.round === 1;
-        const roundBadge = isCrt
-          ? (isRound1
-            ? `<span class="px-2 py-0.5 bg-amber-950/80 text-amber-300 font-bold border border-amber-600 rounded text-xs shadow-sm">R${p.round}P${p.pickInRound}</span>`
-            : `<span class="px-2 py-0.5 bg-emerald-950 text-emerald-300 font-bold border border-emerald-700 rounded text-xs">R${p.round}P${p.pickInRound}</span>`)
-          : (isRound1
-            ? `<span class="px-2 py-0.5 bg-amber-100 text-amber-900 font-bold border border-amber-300 rounded text-xs shadow-sm">R${p.round}P${p.pickInRound}</span>`
-            : `<span class="px-2 py-0.5 bg-pink-100 text-pink-700 font-bold border border-pink-300 rounded text-xs shadow-sm">R${p.round}P${p.pickInRound}</span>`);
-
-        const popoverHtml = getPlayerLifetimeDraftPopover(p.player, rowPopDir);
-
-        tr.innerHTML = isCrt ? `
-          <td class="p-2.5 text-center font-black text-emerald-300">Pick #${p.overallPick}</td>
-          <td class="p-2.5 text-center">${roundBadge}</td>
-          <td class="p-2.5 font-bold text-emerald-200">
-            <div class="tooltip-trigger inline-block cursor-pointer">
-              <span class="hover:underline hover:text-emerald-300 transition-colors">${p.player}</span>
-              ${popoverHtml}
-            </div>
-            ${getPlayerRingBadgeHtml(p.player)}
-          </td>
-          <td class="p-2.5">
-            <span class="font-bold text-emerald-300">${p.teamName}</span>
-            <span class="text-[10px] text-emerald-400 block font-mono">[${p.ownerName}]</span>
-          </td>
-        ` : `
-          <td class="p-2.5 text-center font-black text-pink-700">Pick #${p.overallPick}</td>
-          <td class="p-2.5 text-center">${roundBadge}</td>
-          <td class="p-2.5 font-bold text-purple-950">
-            <div class="tooltip-trigger inline-block cursor-pointer">
-              <span class="hover:underline hover:text-pink-600 transition-colors">${p.player} 🔍</span>
-              ${popoverHtml}
-            </div>
-            ${getPlayerRingBadgeHtml(p.player)}
-          </td>
-          <td class="p-2.5">
-            <span class="font-bold text-purple-950">${p.teamName}</span>
-            <span class="text-[10px] text-pink-600 block font-bold">[${p.ownerName}]</span>
-          </td>
-        `;
-        pTbody.appendChild(tr);
+      pTbody.innerHTML = buildPlayerDraftRowsHtml({
+        year: currentDraftSeason,
+        picks,
+        filteredPicks: filtered,
+        getPlayerLifetimeDraftPopover,
+        getPlayerRingBadgeHtml,
+        theme
       });
     }
 
@@ -3480,7 +3141,7 @@ export function createLeagueApp(config) {
       list.sort((a, b) => b.luck - a.luck);
       list.forEach(item => {
         const tr = document.createElement('tr');
-        tr.className = isCrt ? 'border-b border-emerald-950 hover:bg-emerald-950/20' : 'border-b border-pink-100 hover:bg-pink-50/90/20';
+        tr.className = isCrt ? 'border-b border-emerald-950 hover:bg-emerald-950/20' : 'border-b border-pink-100 hover:bg-pink-50/80';
         const luckColor = isCrt
           ? (item.luck > 0 ? 'text-emerald-400 font-bold' : (item.luck < 0 ? 'text-red-500 font-bold' : 'text-emerald-700'))
           : (item.luck > 0 ? 'text-pink-600 font-bold' : (item.luck < 0 ? 'text-red-500 font-bold' : 'text-purple-800/60'));
@@ -3500,71 +3161,82 @@ export function createLeagueApp(config) {
     }
 
     function renderAnalyticsCharts() {
-      const textColor = isCrt ? '#00ff66' : '#831843';
-      const gridColor = isCrt ? 'rgba(0, 255, 102, 0.15)' : 'rgba(244, 114, 182, 0.25)';
-      const chartFont = isCrt ? 'Courier Prime' : 'Plus Jakarta Sans';
+      const chartTokens = theme.charts || {};
+      const textColor = chartTokens.textColor || (isCrt ? '#00ff66' : '#831843');
+      const gridColor = chartTokens.gridColor || (isCrt ? 'rgba(0, 255, 102, 0.15)' : 'rgba(244, 114, 182, 0.25)');
+      const chartFont = chartTokens.font || (isCrt ? 'Courier Prime' : 'Plus Jakarta Sans');
+      const positiveBar = chartTokens.positiveBar || (isCrt ? '#00ff66' : '#ec4899');
+      const negativeBar = chartTokens.negativeBar || (isCrt ? '#ff3333' : '#f43f5e');
+      const scatterBg = chartTokens.scatterBg || (isCrt ? '#00ff66' : '#ec4899');
+      const scatterBorder = chartTokens.scatterBorder || (isCrt ? '#66ff99' : '#db2777');
+      const barRadius = chartTokens.barRadius ?? (isCrt ? 2 : 6);
 
-      const luckCtx = document.getElementById('luckChart').getContext('2d');
-      const luckData = window.LEAGUE_DATA.allTimeStandings
-        .filter(st => !isOneYearManager(st.ownerName))
-        .map(st => ({
-          owner: st.ownerName,
-          luck: st.luck || 0
-        })).sort((a, b) => b.luck - a.luck);
-
-      if (luckChartInstance) luckChartInstance.destroy();
-      luckChartInstance = new Chart(luckCtx, {
-        type: 'bar',
-        data: {
-          labels: luckData.map(d => d.owner),
-          datasets: [{
-            label: 'Luck Score (Actual W - Exp W)',
-            data: luckData.map(d => d.luck),
-            backgroundColor: luckData.map(d => d.luck >= 0 ? (isCrt ? '#00ff66' : '#ec4899') : (isCrt ? '#ff3333' : '#f43f5e')),
-            borderRadius: isCrt ? 2 : 6
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            x: { ticks: { color: textColor, font: { family: chartFont } }, grid: { display: false } },
-            y: { ticks: { color: textColor, font: { family: chartFont } }, grid: { color: gridColor } }
-          }
-        }
-      });
-
-      const pfPaCtx = document.getElementById('pfPaChart').getContext('2d');
-      const pfPaData = window.LEAGUE_DATA.allTimeStandings
-        .filter(st => !isOneYearManager(st.ownerName))
-        .map(st => {
-          const totalGames = (st.wins + st.losses) || 1;
-          const avgPfG = parseFloat((st.pointsFor / totalGames).toFixed(2));
-          const avgPaG = parseFloat((st.pointsAgainst / totalGames).toFixed(2));
-          return {
-            x: avgPfG,
-            y: avgPaG,
+      const luckCanvas = document.getElementById('luckChart');
+      const luckCtx = luckCanvas && typeof luckCanvas.getContext === 'function' ? luckCanvas.getContext('2d') : null;
+      if (luckCtx) {
+        const luckData = window.LEAGUE_DATA.allTimeStandings
+          .filter(st => !isOneYearManager(st.ownerName))
+          .map(st => ({
             owner: st.ownerName,
-            seasons: st.seasonsCount,
-            games: totalGames
-          };
-        });
+            luck: st.luck || 0
+          })).sort((a, b) => b.luck - a.luck);
 
-      if (pfPaChartInstance) pfPaChartInstance.destroy();
-      pfPaChartInstance = new Chart(pfPaCtx, {
-        type: 'scatter',
-        data: {
-          datasets: [{
-            label: 'Per-Game Scoring (PF/G vs PA/G)',
-            data: pfPaData,
-            backgroundColor: isCrt ? '#00ff66' : '#ec4899',
-            borderColor: isCrt ? '#66ff99' : '#db2777',
-            borderWidth: 1.5,
-            pointRadius: 7,
-            pointHoverRadius: 10
-          }]
-        },
+        if (luckChartInstance) luckChartInstance.destroy();
+        luckChartInstance = new Chart(luckCtx, {
+          type: 'bar',
+          data: {
+            labels: luckData.map(d => d.owner),
+            datasets: [{
+              label: 'Luck Score (Actual W - Exp W)',
+              data: luckData.map(d => d.luck),
+              backgroundColor: luckData.map(d => d.luck >= 0 ? positiveBar : negativeBar),
+              borderRadius: barRadius
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: textColor, font: { family: chartFont } }, grid: { display: false } },
+              y: { ticks: { color: textColor, font: { family: chartFont } }, grid: { color: gridColor } }
+            }
+          }
+        });
+      }
+
+      const pfPaCanvas = document.getElementById('pfPaChart');
+      const pfPaCtx = pfPaCanvas && typeof pfPaCanvas.getContext === 'function' ? pfPaCanvas.getContext('2d') : null;
+      if (pfPaCtx) {
+        const pfPaData = window.LEAGUE_DATA.allTimeStandings
+          .filter(st => !isOneYearManager(st.ownerName))
+          .map(st => {
+            const totalGames = (st.wins + st.losses) || 1;
+            const avgPfG = parseFloat((st.pointsFor / totalGames).toFixed(2));
+            const avgPaG = parseFloat((st.pointsAgainst / totalGames).toFixed(2));
+            return {
+              x: avgPfG,
+              y: avgPaG,
+              owner: st.ownerName,
+              seasons: st.seasonsCount,
+              games: totalGames
+            };
+          });
+
+        if (pfPaChartInstance) pfPaChartInstance.destroy();
+        pfPaChartInstance = new Chart(pfPaCtx, {
+          type: 'scatter',
+          data: {
+            datasets: [{
+              label: 'Per-Game Scoring (PF/G vs PA/G)',
+              data: pfPaData,
+              backgroundColor: scatterBg,
+              borderColor: scatterBorder,
+              borderWidth: 1.5,
+              pointRadius: 7,
+              pointHoverRadius: 10
+            }]
+          },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -3581,6 +3253,7 @@ export function createLeagueApp(config) {
           }
         }
       });
+      }
     }
 
     // WEEKLY MATCHUP HUBS LOGIC

@@ -2,6 +2,18 @@
  * Theme Configurations for Y2K (CRT Green) and Pride Guys (Pastel Rainbow)
  */
 
+export function resolveThemeMode(theme) {
+  const name = String(theme?.name || 'crt').toLowerCase();
+  if (name === 'pride') return 'pride';
+  if (name === 'ftlm') return 'ftlm';
+  return 'crt';
+}
+
+export function pickTheme(theme, variants) {
+  const mode = resolveThemeMode(theme);
+  return variants[mode] !== undefined ? variants[mode] : variants.crt;
+}
+
 export const CRT_THEME = {
   name: 'crt',
   fontFamily: 'font-mono',
@@ -66,6 +78,19 @@ export const CRT_THEME = {
     ownerClass: 'font-bold text-emerald-300',
     rankClass: 'text-emerald-500 font-mono',
     accentText: 'text-emerald-400 font-mono'
+  },
+
+  // Chart.js palette for Analytics tab
+  charts: {
+    textColor: '#00ff66',
+    mutedColor: '#10b981',
+    gridColor: 'rgba(0, 255, 102, 0.15)',
+    positiveBar: '#00ff66',
+    negativeBar: '#ff3333',
+    scatterBg: '#00ff66',
+    scatterBorder: '#66ff99',
+    barRadius: 2,
+    font: 'Courier Prime'
   }
 };
 
@@ -133,5 +158,18 @@ export const PRIDE_THEME = {
     ownerClass: 'font-bold text-purple-950',
     rankClass: 'text-pink-600',
     accentText: 'text-pink-700'
+  },
+
+  // Chart.js palette for Analytics tab
+  charts: {
+    textColor: '#831843',
+    mutedColor: '#7e22ce',
+    gridColor: 'rgba(244, 114, 182, 0.25)',
+    positiveBar: '#ec4899',
+    negativeBar: '#f43f5e',
+    scatterBg: '#ec4899',
+    scatterBorder: '#db2777',
+    barRadius: 6,
+    font: 'Plus Jakarta Sans'
   }
 };
