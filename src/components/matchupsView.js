@@ -1104,9 +1104,12 @@ export function getWeeklyMatchupDefaultState({
 } = {}) {
   // 1. Identify weeks with completed games in schedule (falling back to allMatchups for historical seasons)
   const rawSchedule = seasonData.schedule || seasonData.schedule2026 || [];
+  const playoffSchedule = Array.isArray(seasonData.playoffMatchups) ? seasonData.playoffMatchups : [];
   const schedule = rawSchedule.length > 0
-    ? rawSchedule
-    : (allMatchups || []).filter(m => Number(m.seasonYear || m.year) === Number(season));
+    ? [...rawSchedule, ...playoffSchedule]
+    : (playoffSchedule.length > 0
+      ? playoffSchedule
+      : (allMatchups || []).filter(m => Number(m.seasonYear || m.year) === Number(season)));
   const completedWeeks = new Set();
   let maxScheduleWeek = Number(regularSeasonWeeks) || 14;
   schedule.forEach(m => {

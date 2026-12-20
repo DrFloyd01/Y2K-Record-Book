@@ -3809,9 +3809,16 @@ export function createLeagueApp(config) {
 
       let mList = [];
       if (season === 2026 && sData && sData.schedule2026) {
-        mList = sData.schedule2026.filter(m => (m.weekNumber || m.week) === week);
-      } else {
-        mList = (window.LEAGUE_DATA.allMatchups || []).filter(m => (m.seasonYear || m.year) === season && (m.weekNumber || m.week) === week);
+        mList = sData.schedule2026.filter(m => Number(m.weekNumber || m.week) === Number(week));
+      }
+      if (mList.length === 0 && sData && Array.isArray(sData.playoffMatchups)) {
+        mList = sData.playoffMatchups.filter(m => Number(m.weekNumber || m.week) === Number(week));
+      }
+      if (mList.length === 0) {
+        mList = (window.LEAGUE_DATA.allMatchups || []).filter(m =>
+          Number(m.seasonYear || m.year) === Number(season) &&
+          Number(m.weekNumber || m.week) === Number(week)
+        );
       }
 
       const customComm = window.LEAGUE_DATA.weeklyCommentary?.[String(season)]?.[String(week)];
@@ -3945,7 +3952,12 @@ export function createLeagueApp(config) {
             : `<span class="text-pink-600 font-bold font-fredoka">📅 ALL GAMES</span>`;
         }
         const sMatchups = (currentMatchupSeason === 2026 && sData && sData.schedule2026)
-          ? sData.schedule2026
+          ? [
+              ...sData.schedule2026,
+              ...(Array.isArray(sData.playoffMatchups)
+                ? sData.playoffMatchups.filter(pm => !sData.schedule2026.some(sm => Number(sm.weekNumber || sm.week) === Number(pm.weekNumber || pm.week)))
+                : [])
+            ]
           : window.LEAGUE_DATA.allMatchups;
         container.innerHTML = buildManagerSeasonGameLogHtml({
           owner: currentMatchupManager,
@@ -3980,6 +3992,9 @@ export function createLeagueApp(config) {
         let mList = [];
         if (currentMatchupSeason === 2026 && sData && sData.schedule2026) {
           mList = sData.schedule2026.filter(m => Number(m.weekNumber || m.week) === Number(currentMatchupWeek));
+        }
+        if (mList.length === 0 && sData && Array.isArray(sData.playoffMatchups)) {
+          mList = sData.playoffMatchups.filter(m => Number(m.weekNumber || m.week) === Number(currentMatchupWeek));
         }
         if (mList.length === 0) {
           mList = (window.LEAGUE_DATA.allMatchups || []).filter(m =>

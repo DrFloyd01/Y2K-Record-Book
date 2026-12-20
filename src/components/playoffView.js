@@ -31,8 +31,11 @@ export function buildConsolationLadderHtml({ season, consolationMatchups = [], s
   const maxDraftPick = consTeamCount;
 
   // Standings ranking: 7th..10th (10-team) or 7th..12th (12-team)
+  const allFinalMatchupsCompleted = finalMatchups.length >= 2 && finalMatchups.every(
+    mGame => (Number(mGame.homeScore || 0) > 0 || Number(mGame.awayScore || 0) > 0) && mGame.winner !== 'TBD'
+  );
   const ladderPlacements = [];
-  if (finalMatchups.length >= 2) {
+  if (allFinalMatchupsCompleted) {
     finalMatchups.forEach((mGame, idx) => {
       const winner = mGame.homeScore > mGame.awayScore ? mGame.homeOwner : mGame.awayOwner;
       const winnerTeam = mGame.homeScore > mGame.awayScore ? mGame.homeTeam : mGame.awayTeam;
@@ -105,8 +108,9 @@ export function buildConsolationLadderHtml({ season, consolationMatchups = [], s
     else wkTitle = `${wkLabel}: PROMOTION / RELEGATION`;
 
     wkGames.forEach((m, gIdx) => {
-      const isHomeWin = m.homeScore > m.awayScore;
-      const isAwayWin = m.awayScore > m.homeScore;
+      const isUpcoming = (Number(m.homeScore || 0) === 0 && Number(m.awayScore || 0) === 0) || m.winner === 'TBD';
+      const isHomeWin = !isUpcoming && m.homeScore > m.awayScore;
+      const isAwayWin = !isUpcoming && m.awayScore > m.homeScore;
       const rankHi = 7 + gIdx * 2;
       const rankLo = 8 + gIdx * 2;
       const pickHi = 1 + gIdx * 2;
@@ -123,29 +127,34 @@ export function buildConsolationLadderHtml({ season, consolationMatchups = [], s
       }
 
       const homeCardHighlight = isCrt
-        ? (isHomeWin ? 'font-bold text-emerald-300 bg-emerald-950/80 px-1 py-0.5 rounded border border-emerald-500 crt-glow' : 'text-emerald-600 px-1')
-        : (isHomeWin ? 'font-bold text-pink-700 bg-pink-50/80 px-1 py-0.5 rounded border border-pink-300 crt-glow-pink-pink' : 'text-purple-800 px-1');
+        ? (isHomeWin ? 'font-bold text-emerald-300 bg-emerald-950/80 px-1 py-0.5 rounded border border-emerald-500 crt-glow' : (isUpcoming ? 'text-emerald-300 px-1' : 'text-emerald-600 px-1'))
+        : (isHomeWin ? 'font-bold text-pink-700 bg-pink-50/80 px-1 py-0.5 rounded border border-pink-300 crt-glow-pink-pink' : (isUpcoming ? 'text-purple-900 px-1' : 'text-purple-800 px-1'));
 
       const awayCardHighlight = isCrt
-        ? (isAwayWin ? 'font-bold text-emerald-300 bg-emerald-950/80 px-1 py-0.5 rounded border border-emerald-500 crt-glow' : 'text-emerald-600 px-1')
-        : (isAwayWin ? 'font-bold text-pink-700 bg-pink-50/80 px-1 py-0.5 rounded border border-pink-300 crt-glow-pink-pink' : 'text-purple-800 px-1');
+        ? (isAwayWin ? 'font-bold text-emerald-300 bg-emerald-950/80 px-1 py-0.5 rounded border border-emerald-500 crt-glow' : (isUpcoming ? 'text-emerald-300 px-1' : 'text-emerald-600 px-1'))
+        : (isAwayWin ? 'font-bold text-pink-700 bg-pink-50/80 px-1 py-0.5 rounded border border-pink-300 crt-glow-pink-pink' : (isUpcoming ? 'text-purple-900 px-1' : 'text-purple-800 px-1'));
 
       const safeHomeOwner = (m.homeOwner || '').replace(/'/g, "\\'");
       const safeAwayOwner = (m.awayOwner || '').replace(/'/g, "\\'");
+      const consActionBadge = isUpcoming
+        ? `<span class="text-[8px] px-1 py-0.5 rounded border ${isCrt ? 'border-amber-600/70 bg-amber-950/50 text-amber-300 font-mono' : 'border-amber-300 bg-amber-100 text-amber-900 font-bold'}">UPCOMING</span>`
+        : `<span class="text-[8px] opacity-0 group-hover:opacity-100 transition-opacity ${isCrt ? 'text-amber-400 font-mono' : 'text-pink-600 font-bold'}">📋 Box ➔</span>`;
+      const homeScoreDisplay = isUpcoming ? 'TBD' : (m.homeScore || 0).toFixed(2);
+      const awayScoreDisplay = isUpcoming ? 'TBD' : (m.awayScore || 0).toFixed(2);
 
       wkListHtml += `
-        <div class="${isCrt ? 'bg-black/95 border-emerald-900 hover:border-emerald-500' : 'bg-white/95 border-pink-200 hover:border-pink-400'} p-2.5 rounded-xl border shadow-sm text-xs space-y-1 cursor-pointer transition-all hover:scale-[1.01] group" onclick="window.jumpToMatchup(${season}, ${m.weekNumber || m.week}, '${safeHomeOwner}', '${safeAwayOwner}')" title="Click to view consolation matchup & rosters">
+        <div class="${isCrt ? 'bg-black/95 border-emerald-900 hover:border-emerald-500' : 'bg-white/95 border-pink-200 hover:border-pink-400'} p-2.5 rounded-xl border shadow-sm text-xs space-y-1 cursor-pointer transition-all hover:scale-[1.01] group" onclick="window.jumpToMatchup(${season}, ${m.weekNumber || m.week}, '${safeHomeOwner}', '${safeAwayOwner}')" title="${isUpcoming ? 'Click to view upcoming consolation matchup preview' : 'Click to view consolation matchup & rosters'}">
           <div class="text-[9px] font-bold ${isCrt ? 'text-emerald-500 border-emerald-950' : 'text-purple-900/70 border-pink-100'} border-b pb-0.5 flex justify-between">
             <span>${rungLabel}</span>
-            <span class="text-[8px] opacity-0 group-hover:opacity-100 transition-opacity ${isCrt ? 'text-amber-400 font-mono' : 'text-pink-600 font-bold'}">📋 Box ➔</span>
+            ${consActionBadge}
           </div>
           <div class="flex justify-between items-center ${homeCardHighlight}">
             <span class="truncate">#${m.homeSeed} ${m.homeTeam} <span class="text-[10px] ${isCrt ? 'text-emerald-700' : 'text-purple-700'} font-normal">[${m.homeOwner}]</span></span>
-            <span class="${isCrt ? 'font-mono' : 'font-sans'} ml-2 font-bold">${(m.homeScore || 0).toFixed(2)}</span>
+            <span class="${isCrt ? 'font-mono' : 'font-sans'} ml-2 font-bold">${homeScoreDisplay}</span>
           </div>
           <div class="flex justify-between items-center ${awayCardHighlight}">
             <span class="truncate">#${m.awaySeed} ${m.awayTeam} <span class="text-[10px] ${isCrt ? 'text-emerald-700' : 'text-purple-700'} font-normal">[${m.awayOwner}]</span></span>
-            <span class="${isCrt ? 'font-mono' : 'font-sans'} ml-2 font-bold">${(m.awayScore || 0).toFixed(2)}</span>
+            <span class="${isCrt ? 'font-mono' : 'font-sans'} ml-2 font-bold">${awayScoreDisplay}</span>
           </div>
         </div>
       `;
@@ -235,8 +244,9 @@ export function buildPlayoffBracketHtml({ season, playoffMatchups = [], champion
     let mListHtml = '';
 
     stgMatchups.forEach(m => {
-      const isHomeWinner = m.homeScore > m.awayScore;
-      const isAwayWinner = m.awayScore > m.homeScore;
+      const isUpcoming = (Number(m.homeScore || 0) === 0 && Number(m.awayScore || 0) === 0) || m.winner === 'TBD';
+      const isHomeWinner = !isUpcoming && m.homeScore > m.awayScore;
+      const isAwayWinner = !isUpcoming && m.awayScore > m.homeScore;
 
       let cardBorder = isCrt ? 'border-emerald-800' : 'border-pink-200';
       if (stg === 'Nebuchadnezzar Cup' || stg === 'Championship Final') {
@@ -256,12 +266,12 @@ export function buildPlayoffBracketHtml({ season, playoffMatchups = [], champion
         : (isAwayWinner ? 'bg-pink-50/80 border border-pink-400 font-bold' : '');
 
       const homeTextClass = isCrt
-        ? (isHomeWinner ? 'text-emerald-300 crt-glow' : 'text-emerald-600')
-        : (isHomeWinner ? 'text-pink-700 crt-glow-pink-pink' : 'text-purple-700');
+        ? (isUpcoming ? 'text-emerald-300' : (isHomeWinner ? 'text-emerald-300 crt-glow' : 'text-emerald-600'))
+        : (isUpcoming ? 'text-purple-900' : (isHomeWinner ? 'text-pink-700 crt-glow-pink-pink' : 'text-purple-700'));
 
       const awayTextClass = isCrt
-        ? (isAwayWinner ? 'text-emerald-300 crt-glow' : 'text-emerald-600')
-        : (isAwayWinner ? 'text-pink-700 crt-glow-pink-pink' : 'text-purple-700');
+        ? (isUpcoming ? 'text-emerald-300' : (isAwayWinner ? 'text-emerald-300 crt-glow' : 'text-emerald-600'))
+        : (isUpcoming ? 'text-purple-900' : (isAwayWinner ? 'text-pink-700 crt-glow-pink-pink' : 'text-purple-700'));
 
       const seedBadge = isCrt
         ? 'bg-emerald-900 text-emerald-300 border border-emerald-700'
@@ -270,12 +280,17 @@ export function buildPlayoffBracketHtml({ season, playoffMatchups = [], champion
       const wkLabel = formatPlayoffWeek(season, m.weekNumber || m.week, m.stage, isPride);
       const safeHomeOwner = (m.homeOwner || '').replace(/'/g, "\\'");
       const safeAwayOwner = (m.awayOwner || '').replace(/'/g, "\\'");
+      const actionBadge = isUpcoming
+        ? `<span class="text-[9px] px-1.5 py-0.5 rounded border ${isCrt ? 'border-amber-600/70 bg-amber-950/50 text-amber-300 font-mono' : 'border-amber-300 bg-amber-100 text-amber-900 font-bold'}">UPCOMING</span>`
+        : `<span class="text-[9px] opacity-0 group-hover:opacity-100 transition-opacity ${isCrt ? 'text-amber-400 font-mono font-bold' : 'text-pink-600 font-bold'}">📋 Box ➔</span>`;
+      const homeScoreDisplay = isUpcoming ? 'TBD' : (m.homeScore || 0).toFixed(2);
+      const awayScoreDisplay = isUpcoming ? 'TBD' : (m.awayScore || 0).toFixed(2);
 
       mListHtml += `
-        <div class="${isCrt ? 'bg-black/90 hover:border-emerald-400' : 'bg-white/90 hover:border-pink-400'} p-3 rounded border ${cardBorder} cursor-pointer transition-all hover:scale-[1.01] group" onclick="window.jumpToMatchup(${season}, ${m.weekNumber || m.week}, '${safeHomeOwner}', '${safeAwayOwner}')" title="Click to view playoff box score & rosters">
+        <div class="${isCrt ? 'bg-black/90 hover:border-emerald-400' : 'bg-white/90 hover:border-pink-400'} p-3 rounded border ${cardBorder} cursor-pointer transition-all hover:scale-[1.01] group" onclick="window.jumpToMatchup(${season}, ${m.weekNumber || m.week}, '${safeHomeOwner}', '${safeAwayOwner}')" title="${isUpcoming ? 'Click to view upcoming playoff matchup preview' : 'Click to view playoff box score & rosters'}">
           <div class="text-[10px] font-bold tracking-wider ${isCrt ? 'text-emerald-500' : 'text-pink-600'} mb-2 flex justify-between uppercase">
             <span>[${m.stage}]</span>
-            <span class="flex items-center gap-1">${wkLabel} <span class="text-[9px] opacity-0 group-hover:opacity-100 transition-opacity ${isCrt ? 'text-amber-400 font-mono font-bold' : 'text-pink-600 font-bold'}">📋 Box ➔</span></span>
+            <span class="flex items-center gap-1">${wkLabel} ${actionBadge}</span>
           </div>
           <div class="space-y-1.5 text-xs">
             <div class="flex justify-between items-center p-1.5 rounded ${homeWinnerClass}">
@@ -284,7 +299,7 @@ export function buildPlayoffBracketHtml({ season, playoffMatchups = [], champion
                 <span class="${homeTextClass}">${m.homeTeam || m.homeOwner}</span>
                 <span class="text-[10px] ${isCrt ? 'text-emerald-700' : 'text-purple-800/60'} font-normal">[${m.homeOwner}]</span>
               </div>
-              <span class="${isCrt ? 'font-mono' : 'font-sans'} font-bold ${homeTextClass}">${(m.homeScore || 0).toFixed(2)}</span>
+              <span class="${isCrt ? 'font-mono' : 'font-sans'} font-bold ${homeTextClass}">${homeScoreDisplay}</span>
             </div>
 
             <div class="flex justify-between items-center p-1.5 rounded ${awayWinnerClass}">
@@ -293,7 +308,7 @@ export function buildPlayoffBracketHtml({ season, playoffMatchups = [], champion
                 <span class="${awayTextClass}">${m.awayTeam || m.awayOwner}</span>
                 <span class="text-[10px] ${isCrt ? 'text-emerald-700' : 'text-purple-800/60'} font-normal">[${m.awayOwner}]</span>
               </div>
-              <span class="${isCrt ? 'font-mono' : 'font-sans'} font-bold ${awayTextClass}">${(m.awayScore || 0).toFixed(2)}</span>
+              <span class="${isCrt ? 'font-mono' : 'font-sans'} font-bold ${awayTextClass}">${awayScoreDisplay}</span>
             </div>
           </div>
         </div>

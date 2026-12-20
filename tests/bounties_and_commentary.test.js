@@ -17,6 +17,7 @@ import {
   evaluateWeek13,
   evaluateWeek14,
   computeLedgerSummary,
+  finalizeIndexHtmlWeek14Markers,
   BUY_IN_TIERS,
   normalizeManager
 } from '../scripts/evaluate_y2k_bounties.js';
@@ -539,12 +540,26 @@ describe('Commentary Draft Generation Suite', () => {
     expect(livePride.weeklyCommentary['2026']['14'].matchups.some(m => m.isGameOfTheWeek)).toBe(true);
   });
 
-  it('should have all 14 Y2K bounty cards populated in index.html with Dylan (Globo Gym) preemptively on Week 14', () => {
+  it('should have all 14 Y2K bounty cards populated in index.html with Dylan (Globo Gym) on Week 14', () => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
     const winnerMatches = [...html.matchAll(/👑 Winner:<\/span>\s*<span[^>]*>([^<]+)<\/span>/g)].map(m => m[1].trim());
     expect(winnerMatches).toHaveLength(14);
     expect(winnerMatches.every(w => w !== 'TBD' && w !== '—' && w.length > 0)).toBe(true);
     expect(winnerMatches[13]).toBe('Dylan (Globo Gym)');
-    expect(html).toContain('2053.50 PF*');
+    const w14Section = html.slice(html.indexOf('WEEK 14'));
+    expect(w14Section).toMatch(/\d{4}\.\d{2} PF/);
+  });
+
+  it('should clear stale Week 14 projected markers via finalizeIndexHtmlWeek14Markers', () => {
+    const sampleHtml = `
+      <span class="text-xs text-emerald-500 font-normal">Weeks 1–13 Final • W14 Projected</span>
+      <strong class="text-amber-300">Mike (3W • $10.00), Dylan (3W* • $10.00*), Cooper (2W • $5.00)</strong>
+    `;
+    const finalized = finalizeIndexHtmlWeek14Markers(sampleHtml, 'Dylan');
+    expect(finalized).toContain('Weeks 1–14 Final');
+    expect(finalized).not.toContain('W14 Projected');
+    expect(finalized).toContain('Dylan (3W • $10.00)');
+    expect(finalized).not.toContain('3W*');
+    expect(finalized).not.toContain('$10.00*');
   });
 });

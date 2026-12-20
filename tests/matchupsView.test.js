@@ -315,9 +315,38 @@ describe('Matchups View Component', () => {
         now: new Date('2026-12-07T12:00:00'), // Monday
         regularSeasonWeeks: 14
       });
-
       expect(state.week).toBe(17);
       expect(state.mode).toBe('recap');
+    });
+
+    it('should advance from completed Week 14 into scheduled Week 15 playoff preview on Thu-Mon and keep Week 14 recap on Tue-Wed', () => {
+      const regGames = Array.from({ length: 14 }, (_, i) => ({
+        weekNumber: i + 1,
+        homeScore: 120 + i,
+        awayScore: 110 + i
+      }));
+      const seasonDataWithPlayoffs = {
+        schedule2026: regGames,
+        playoffMatchups: [
+          { weekNumber: 15, stage: 'Wild Card', homeOwner: 'Dustin', awayOwner: 'Alex', homeScore: 0, awayScore: 0, winner: 'TBD', isPlayoff: true }
+        ]
+      };
+
+      const tueState = getWeeklyMatchupDefaultState({
+        season: 2026,
+        seasonData: seasonDataWithPlayoffs,
+        now: new Date('2026-12-15T12:00:00'), // Tuesday
+        regularSeasonWeeks: 14
+      });
+      expect(tueState).toEqual({ week: 14, mode: 'recap' });
+
+      const thuState = getWeeklyMatchupDefaultState({
+        season: 2026,
+        seasonData: seasonDataWithPlayoffs,
+        now: new Date('2026-12-17T12:00:00'), // Thursday
+        regularSeasonWeeks: 14
+      });
+      expect(thuState).toEqual({ week: 15, mode: 'preview' });
     });
   });
 

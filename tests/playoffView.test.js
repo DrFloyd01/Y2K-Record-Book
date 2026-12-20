@@ -116,5 +116,33 @@ describe('Playoff View Component', () => {
     expect(html).toContain('Pick #6');
     expect(html).toContain('11TH / 12TH PLACE (DRAFT PICK #5 vs #6)');
   });
+
+  it('should render upcoming 0-0 / TBD playoff and consolation matchups without crowning a winner', () => {
+    const upcomingMatchups = [
+      { seasonYear: 2026, weekNumber: 15, stage: 'Wild Card', homeOwner: 'Dustin', homeTeam: 'Dusty’s Dingleberries', homeSeed: 2, homeScore: 0, awayOwner: 'Alex', awayTeam: 'Darnold Schwarzenegger', awaySeed: 7, awayScore: 0, winner: 'TBD', isPlayoff: true },
+      { seasonYear: 2026, weekNumber: 15, stage: 'Consolation Ladder', homeOwner: 'Aidan', homeTeam: "Aidan's Last Dance", homeSeed: 7, homeScore: 0, awayOwner: 'Brendan', awayTeam: 'Stroking my penix', awaySeed: 8, awayScore: 0, winner: 'TBD', isPlayoff: true },
+      { seasonYear: 2026, weekNumber: 15, stage: 'Consolation Ladder', homeOwner: 'Michael', homeTeam: 'CTESPN', homeSeed: 9, homeScore: 0, awayOwner: 'Andrew', awayTeam: 'L Central', awaySeed: 10, awayScore: 0, winner: 'TBD', isPlayoff: true }
+    ];
+    const standings = [
+      { rank: 7, ownerName: 'Aidan', teamName: "Aidan's Last Dance" },
+      { rank: 8, ownerName: 'Brendan', teamName: 'Stroking my penix' },
+      { rank: 9, ownerName: 'Michael', teamName: 'CTESPN' },
+      { rank: 10, ownerName: 'Andrew', teamName: 'L Central' }
+    ];
+
+    const html = buildPlayoffBracketHtml({
+      season: 2026,
+      playoffMatchups: upcomingMatchups,
+      championship: null,
+      standings,
+      theme: PRIDE_THEME
+    });
+
+    expect(html).toContain('UPCOMING');
+    expect(html).toContain('>TBD<');
+    expect(html).not.toContain('crt-glow-pink-pink');
+    // Standings fallback assigns Pick #1 to #7 Aidan (home), not away team Brendan
+    expect(html).toMatch(/Pick #1[\s\S]*?Aidan's Last Dance/);
+  });
 });
 

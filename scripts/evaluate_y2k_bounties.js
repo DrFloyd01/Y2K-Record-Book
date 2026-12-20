@@ -1044,9 +1044,31 @@ export function updateIndexHtmlWeek13Bounty(winnerName, teamName, marginPts, pay
   return updateIndexHtmlCard(13, winnerName, teamName, resultHtml);
 }
 
+export function finalizeIndexHtmlWeek14Markers(html, winnerName = 'Dylan') {
+  let updated = html.replace('Weeks 1–13 Final • W14 Projected', 'Weeks 1–14 Final');
+  const escapedWinner = String(winnerName || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (escapedWinner) {
+    updated = updated.replace(
+      new RegExp(`(${escapedWinner}\\s*\\(\\d+W)\\*(\\s*•\\s*\\$\\d+\\.\\d{2})\\*(\\))`, 'g'),
+      '$1$2$3'
+    );
+  }
+  return updated;
+}
+
 export function updateIndexHtmlWeek14Bounty(winnerName, teamName, pointsFor, payoutNote) {
   const resultHtml = `${pointsFor} PF <span class="text-emerald-400 text-[10px]">(${payoutNote})</span>`;
-  return updateIndexHtmlCard(14, winnerName, teamName, resultHtml);
+  const updated = updateIndexHtmlCard(14, winnerName, teamName, resultHtml);
+  const indexPath = resolve(process.cwd(), 'index.html');
+  if (existsSync(indexPath)) {
+    const html = readFileSync(indexPath, 'utf8');
+    const finalizedHtml = finalizeIndexHtmlWeek14Markers(html, winnerName);
+    if (finalizedHtml !== html) {
+      writeFileSync(indexPath, finalizedHtml, 'utf8');
+      return true;
+    }
+  }
+  return updated;
 }
 
 /**
