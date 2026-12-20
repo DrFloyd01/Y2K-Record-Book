@@ -50,7 +50,8 @@ export function classifyY2kPlayoffMatchups({
   standings = [],
   seasonYear = 2026,
   regularSeasonWeeks = 14,
-  playoffTeamCount = 7
+  playoffTeamCount = 7,
+  includeScheduled = false
 } = {}) {
   const seedMap = buildSeedMap(standings);
   const byeCount = playoffTeamCount === 7 ? 1 : (playoffTeamCount === 6 ? 2 : 0);
@@ -68,7 +69,8 @@ export function classifyY2kPlayoffMatchups({
     const wk = Number(m.weekNumber || m.week);
     const hs = Number(m.homeScore || 0);
     const as = Number(m.awayScore || 0);
-    return wk >= w1 && wk <= w3 && (hs > 0 || as > 0);
+    const hasBothOwners = Boolean(m.homeOwner && m.awayOwner && m.homeOwner !== 'TBD' && m.awayOwner !== 'TBD');
+    return wk >= w1 && wk <= w3 && hasBothOwners && ((hs > 0 || as > 0) || includeScheduled);
   });
 
   const byWeek = { [w1]: [], [w2]: [], [w3]: [] };
@@ -224,7 +226,8 @@ export function classifyPridePlayoffMatchups({
   standings = [],
   seasonYear = 2026,
   regularSeasonWeeks = 14,
-  playoffTeamCount = 6
+  playoffTeamCount = 6,
+  includeScheduled = false
 } = {}) {
   const seedMap = buildSeedMap(standings);
   const byeCount = playoffTeamCount === 6 ? 2 : (playoffTeamCount === 7 ? 1 : 0);
@@ -244,7 +247,7 @@ export function classifyPridePlayoffMatchups({
     const as = Number(m.awayScore || 0);
     // Ignore bye-week phantom entries where one side is missing / TBD
     const hasBothOwners = Boolean(m.homeOwner && m.awayOwner && m.homeOwner !== 'TBD' && m.awayOwner !== 'TBD');
-    return wk >= w1 && wk <= w3 && hasBothOwners && (hs > 0 || as > 0);
+    return wk >= w1 && wk <= w3 && hasBothOwners && ((hs > 0 || as > 0) || includeScheduled);
   });
 
   const byWeek = { [w1]: [], [w2]: [], [w3]: [] };

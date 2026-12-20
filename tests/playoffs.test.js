@@ -187,4 +187,89 @@ describe('Playoff Classification & Sync Engine', () => {
       expect(selectWeeksToSync([14, 15, 16], existing, { skipCompleted: true, regularSeasonWeeks: 14 })).toEqual([16]);
     });
   });
+
+  describe('scheduled upcoming playoff matchup support (includeScheduled)', () => {
+    const y2kStandings = [
+      { rank: 1, ownerName: 'Dylan', teamName: 'Globo Gym', pointsFor: 2150.4 },
+      { rank: 2, ownerName: 'Dustin', teamName: 'Dusty’s Dingleberries', pointsFor: 2180.2 },
+      { rank: 3, ownerName: 'Boaz', teamName: 'Aaron codger', pointsFor: 1990.0 },
+      { rank: 4, ownerName: 'Cooper', teamName: 'Trenches cooper', pointsFor: 1950.5 },
+      { rank: 5, ownerName: 'Alex', teamName: 'Darnold Schwarzenegger', pointsFor: 1920.1 },
+      { rank: 6, ownerName: 'Phillip', teamName: 'Ho Chi Win City', pointsFor: 1880.0 },
+      { rank: 7, ownerName: 'Mike', teamName: 'IRked', pointsFor: 1840.6 }
+    ];
+
+    const prideStandings12 = [
+      { rank: 1, ownerName: 'Austin Geller', teamName: 'Justin Herbooty', pointsFor: 1750.0 },
+      { rank: 2, ownerName: 'Tyler Hicks', teamName: 'South Memphis Football Club', pointsFor: 1710.0 },
+      { rank: 3, ownerName: 'Nathan Wells', teamName: 'Defense Contractor #1', pointsFor: 1680.0 },
+      { rank: 4, ownerName: 'Brodie Pirtle', teamName: 'BloodSword2000', pointsFor: 1640.0 },
+      { rank: 5, ownerName: 'Dylan Soth', teamName: 'Human Eros TDs', pointsFor: 1610.0 },
+      { rank: 6, ownerName: 'Trace Bakulich', teamName: 'ProudER', pointsFor: 1590.0 },
+      { rank: 7, ownerName: "Aidan O'Sullivan", teamName: "Aidan's Last Dance", pointsFor: 1540.0 },
+      { rank: 8, ownerName: 'Brendan Sanders', teamName: 'Stroking my penix', pointsFor: 1510.0 }
+    ];
+
+    it('classifies scheduled 0-0 Y2K Week 15 Wild Card games when includeScheduled is true and omits them by default', () => {
+      const scheduledY2k = [
+        { week: 15, homeOwner: 'Dustin', homeTeam: 'Dusty’s Dingleberries', homeScore: 0, awayOwner: 'Mike', awayTeam: 'IRked', awayScore: 0 },
+        { week: 15, homeOwner: 'Boaz', homeTeam: 'Aaron codger', homeScore: 0, awayOwner: 'Phillip', awayTeam: 'Ho Chi Win City', awayScore: 0 },
+        { week: 15, homeOwner: 'Cooper', homeTeam: 'Trenches cooper', homeScore: 0, awayOwner: 'Alex', awayTeam: 'Darnold Schwarzenegger', awayScore: 0 }
+      ];
+
+      const defaultRun = classifyY2kPlayoffMatchups({
+        rawMatchups: scheduledY2k,
+        standings: y2kStandings,
+        seasonYear: 2026,
+        regularSeasonWeeks: 14,
+        playoffTeamCount: 7
+      });
+      expect(defaultRun.playoffMatchups).toHaveLength(0);
+      expect(defaultRun.championship).toBeNull();
+
+      const scheduledRun = classifyY2kPlayoffMatchups({
+        rawMatchups: scheduledY2k,
+        standings: y2kStandings,
+        seasonYear: 2026,
+        regularSeasonWeeks: 14,
+        playoffTeamCount: 7,
+        includeScheduled: true
+      });
+      expect(scheduledRun.playoffMatchups).toHaveLength(3);
+      expect(scheduledRun.playoffMatchups.every(m => m.stage === 'Wild Card' && m.winner === 'TBD')).toBe(true);
+      expect(scheduledRun.championship).toBeNull();
+    });
+
+    it('classifies scheduled 0-0 Pride Guys Week 15 Wild Card & Consolation Ladder games when includeScheduled is true', () => {
+      const scheduledPride = [
+        { week: 15, homeOwner: 'Austin Geller', homeTeam: 'Justin Herbooty', homeScore: 0, awayOwner: 'TBD', awayTeam: 'TBD', awayScore: 0, playoffTierType: 'WINNERS_BRACKET' },
+        { week: 15, homeOwner: 'Brodie Pirtle', homeTeam: 'BloodSword2000', homeScore: 0, awayOwner: 'Dylan Soth', awayTeam: 'Human Eros TDs', awayScore: 0, playoffTierType: 'WINNERS_BRACKET' },
+        { week: 15, homeOwner: 'Nathan Wells', homeTeam: 'Defense Contractor #1', homeScore: 0, awayOwner: 'Trace Bakulich', awayTeam: 'ProudER', awayScore: 0, playoffTierType: 'WINNERS_BRACKET' },
+        { week: 15, homeOwner: "Aidan O'Sullivan", homeTeam: "Aidan's Last Dance", homeScore: 0, awayOwner: 'Brendan Sanders', awayTeam: 'Stroking my penix', awayScore: 0, playoffTierType: 'LOSERS_CONSOLATION_LADDER' }
+      ];
+
+      const defaultRun = classifyPridePlayoffMatchups({
+        rawMatchups: scheduledPride,
+        standings: prideStandings12,
+        seasonYear: 2026,
+        regularSeasonWeeks: 14,
+        playoffTeamCount: 6
+      });
+      expect(defaultRun.playoffMatchups).toHaveLength(0);
+
+      const scheduledRun = classifyPridePlayoffMatchups({
+        rawMatchups: scheduledPride,
+        standings: prideStandings12,
+        seasonYear: 2026,
+        regularSeasonWeeks: 14,
+        playoffTeamCount: 6,
+        includeScheduled: true
+      });
+      expect(scheduledRun.playoffMatchups).toHaveLength(3);
+      expect(scheduledRun.playoffMatchups.filter(m => m.stage === 'Wild Card')).toHaveLength(2);
+      expect(scheduledRun.playoffMatchups.filter(m => m.stage === 'Consolation Ladder')).toHaveLength(1);
+      expect(scheduledRun.playoffMatchups.every(m => m.winner === 'TBD')).toBe(true);
+      expect(scheduledRun.championship).toBeNull();
+    });
+  });
 });

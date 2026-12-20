@@ -191,7 +191,7 @@ async function updateEspnScores() {
       const hScore = m.home?.totalPoints || 0.0;
       const aScore = m.away?.totalPoints || 0.0;
       const isCompleted = (hScore > 0 || aScore > 0) && (m.winner !== 'UNDECIDED' || week < currentWeek);
-      if (isCompleted) {
+      if (homeInfo.ownerName !== 'TBD' && awayInfo.ownerName !== 'TBD') {
         rawPlayoffGames.push({
           week,
           weekNumber: week,
@@ -200,10 +200,11 @@ async function updateEspnScores() {
           matchupId: m.id,
           homeTeam: homeInfo.teamName,
           homeOwner: homeInfo.ownerName,
-          homeScore: hScore,
+          homeScore: isCompleted ? hScore : 0.0,
           awayTeam: awayInfo.teamName,
           awayOwner: awayInfo.ownerName,
-          awayScore: aScore,
+          awayScore: isCompleted ? aScore : 0.0,
+          winner: isCompleted ? undefined : 'TBD',
           playoffTierType: m.playoffTierType || ''
         });
       }
@@ -516,13 +517,28 @@ async function updateEspnScores() {
         standings: standingsList,
         seasonYear,
         regularSeasonWeeks,
-        playoffTeamCount
+        playoffTeamCount,
+        includeScheduled: true
       });
 
       if (playoffMatchups.length > 0) {
         prideData.seasonData[seasonYear.toString()].playoffMatchups = playoffMatchups;
         if (prideData.allMatchups && Array.isArray(prideData.allMatchups)) {
-          playoffMatchups.forEach(pm => {
+          // Remove any stale unplayed 0-0 / TBD postseason entries so H2H/allMatchups stays completed-only
+          prideData.allMatchups = prideData.allMatchups.filter(am => {
+            const isSeasonPostseason = (am.seasonYear || am.year) === seasonYear &&
+              (am.isPlayoff || Number(am.weekNumber || am.week) > regularSeasonWeeks);
+            if (!isSeasonPostseason) return true;
+            const isDone = am.winner && am.winner !== 'TBD' && (Number(am.homeScore || 0) > 0 || Number(am.awayScore || 0) > 0);
+            return Boolean(isDone);
+          });
+
+          const completedPlayoffs = playoffMatchups.filter(
+            pm => pm.winner && pm.winner !== 'TBD' && (Number(pm.homeScore || 0) > 0 || Number(pm.awayScore || 0) > 0)
+          );
+          const scheduledCount = playoffMatchups.length - completedPlayoffs.length;
+
+          completedPlayoffs.forEach(pm => {
             const existingIdx = prideData.allMatchups.findIndex(am =>
               (am.seasonYear || am.year) === seasonYear &&
               (am.weekNumber || am.week) === pm.week &&
@@ -535,8 +551,8 @@ async function updateEspnScores() {
               prideData.allMatchups.push(pm);
             }
           });
+          console.log(`🏆 Synced ${playoffMatchups.length} Pride Guys ${seasonYear} playoff & consolation matchup(s) (${completedPlayoffs.length} completed, ${scheduledCount} scheduled)!`);
         }
-        console.log(`🏆 Synced ${playoffMatchups.length} Pride Guys ${seasonYear} playoff & consolation matchup(s)!`);
       }
 
       if (championship && Array.isArray(prideData.championships)) {

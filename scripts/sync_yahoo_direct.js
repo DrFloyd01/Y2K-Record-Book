@@ -671,12 +671,28 @@ export async function syncYahooLeague(leagueId = '501321', totalWeeks = 17, regu
         standings: standingsList,
         seasonYear: 2026,
         regularSeasonWeeks,
-        playoffTeamCount: leagueData.seasonData['2026'].settings?.playoffTeamCount || 7
+        playoffTeamCount: leagueData.seasonData['2026'].settings?.playoffTeamCount || 7,
+        includeScheduled: true
       });
 
       if (playoffMatchups.length > 0) {
         leagueData.seasonData['2026'].playoffMatchups = playoffMatchups;
-        playoffMatchups.forEach(pm => {
+
+        // Remove any stale unplayed 0-0 / TBD 2026 playoff entries so H2H/allMatchups stays completed-only
+        leagueData.allMatchups = leagueData.allMatchups.filter(gm => {
+          const is2026Postseason = (gm.seasonYear === 2026 || gm.year === 2026) &&
+            (gm.isPlayoff || Number(gm.weekNumber || gm.week) > regularSeasonWeeks);
+          if (!is2026Postseason) return true;
+          const isDone = gm.winner && gm.winner !== 'TBD' && (Number(gm.homeScore || 0) > 0 || Number(gm.awayScore || 0) > 0);
+          return Boolean(isDone);
+        });
+
+        const completedPlayoffs = playoffMatchups.filter(
+          pm => pm.winner && pm.winner !== 'TBD' && (Number(pm.homeScore || 0) > 0 || Number(pm.awayScore || 0) > 0)
+        );
+        const scheduledCount = playoffMatchups.length - completedPlayoffs.length;
+
+        completedPlayoffs.forEach(pm => {
           const existingIdx = leagueData.allMatchups.findIndex(
             gm => (gm.seasonYear === 2026 || gm.year === 2026) &&
                   (gm.weekNumber === pm.week || gm.week === pm.week) &&
@@ -689,7 +705,7 @@ export async function syncYahooLeague(leagueId = '501321', totalWeeks = 17, regu
             leagueData.allMatchups.push(pm);
           }
         });
-        console.log(`🏆 Synced ${playoffMatchups.length} Y2K 2026 playoff matchup(s) into playoffMatchups & allMatchups!`);
+        console.log(`🏆 Synced ${playoffMatchups.length} Y2K 2026 playoff matchup(s) (${completedPlayoffs.length} completed, ${scheduledCount} scheduled)!`);
       }
 
       if (championship && Array.isArray(leagueData.championships)) {
