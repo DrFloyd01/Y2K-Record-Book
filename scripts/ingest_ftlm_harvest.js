@@ -475,7 +475,8 @@ function classifyFtlm6TeamPlayoffs({
   seasonYear,
   regularSeasonWeeks,
   playoffTeamCount = 6,
-  podiumHint = null
+  podiumHint = null,
+  includeScheduled = false
 }) {
   const seedMap = {};
   const teamByOwner = {};
@@ -491,11 +492,14 @@ function classifyFtlm6TeamPlayoffs({
   const w2 = regularSeasonWeeks + 2;
   const w3 = regularSeasonWeeks + 3;
 
-  const completed = rawMatchups.filter(m => m.weekNumber >= w1 && m.weekNumber <= w3 && (m.homeScore > 0 || m.awayScore > 0));
+  const eligible = rawMatchups.filter(m => {
+    const hasOwners = Boolean(m.homeOwner && m.awayOwner && m.homeOwner !== 'TBD' && m.awayOwner !== 'TBD');
+    return m.weekNumber >= w1 && m.weekNumber <= w3 && hasOwners && ((m.homeScore > 0 || m.awayScore > 0) || includeScheduled);
+  });
   const byWeek = {
-    [w1]: completed.filter(m => m.weekNumber === w1),
-    [w2]: completed.filter(m => m.weekNumber === w2),
-    [w3]: completed.filter(m => m.weekNumber === w3)
+    [w1]: eligible.filter(m => m.weekNumber === w1),
+    [w2]: eligible.filter(m => m.weekNumber === w2),
+    [w3]: eligible.filter(m => m.weekNumber === w3)
   };
 
   const classified = [];
@@ -506,13 +510,14 @@ function classifyFtlm6TeamPlayoffs({
   const resolveWinLose = m => {
     const hs = Number(m.homeScore || 0);
     const as = Number(m.awayScore || 0);
-    if (hs > as) return { winner: m.homeOwner, loser: m.awayOwner };
-    if (as > hs) return { winner: m.awayOwner, loser: m.homeOwner };
+    if (hs === 0 && as === 0) return { winner: 'TBD', loser: 'TBD', isCompleted: false };
+    if (hs > as) return { winner: m.homeOwner, loser: m.awayOwner, isCompleted: true };
+    if (as > hs) return { winner: m.awayOwner, loser: m.homeOwner, isCompleted: true };
     const hSeed = seedMap[m.homeOwner] || 99;
     const aSeed = seedMap[m.awayOwner] || 99;
     return hSeed <= aSeed
-      ? { winner: m.homeOwner, loser: m.awayOwner }
-      : { winner: m.awayOwner, loser: m.homeOwner };
+      ? { winner: m.homeOwner, loser: m.awayOwner, isCompleted: true }
+      : { winner: m.awayOwner, loser: m.homeOwner, isCompleted: true };
   };
 
   // Round 1 (Wild Card)
@@ -523,8 +528,8 @@ function classifyFtlm6TeamPlayoffs({
     const isSeedWildCard = hs > byeCount && hs <= playoffTeamCount && as > byeCount && as <= playoffTeamCount;
     if (!isChampBracket && !isSeedWildCard) return;
 
-    const { winner } = resolveWinLose(m);
-    wildCardWinners.add(winner);
+    const { winner, isCompleted } = resolveWinLose(m);
+    if (isCompleted) wildCardWinners.add(winner);
     classified.push({
       week: w1,
       weekNumber: w1,
@@ -539,7 +544,7 @@ function classifyFtlm6TeamPlayoffs({
       awayScore: round2(m.awayScore),
       awaySeed: as,
       winner,
-      margin: round2(Math.abs(m.homeScore - m.awayScore)),
+      margin: isCompleted ? round2(Math.abs(m.homeScore - m.awayScore)) : 0,
       isPlayoff: true,
       stage: 'Wild Card'
     });
@@ -552,9 +557,11 @@ function classifyFtlm6TeamPlayoffs({
     const bothInPool = semiPool.size > 0 && semiPool.has(m.homeOwner) && semiPool.has(m.awayOwner);
     if (!isChampBracket && !bothInPool) return;
 
-    const { winner, loser } = resolveWinLose(m);
-    semiWinners.add(winner);
-    semiLosers.add(loser);
+    const { winner, loser, isCompleted } = resolveWinLose(m);
+    if (isCompleted) {
+      semiWinners.add(winner);
+      semiLosers.add(loser);
+    }
     classified.push({
       week: w2,
       weekNumber: w2,
@@ -569,7 +576,7 @@ function classifyFtlm6TeamPlayoffs({
       awayScore: round2(m.awayScore),
       awaySeed: seedMap[m.awayOwner] || 99,
       winner,
-      margin: round2(Math.abs(m.homeScore - m.awayScore)),
+      margin: isCompleted ? round2(Math.abs(m.homeScore - m.awayScore)) : 0,
       isPlayoff: true,
       stage: 'Semi-Finals'
     });
@@ -585,7 +592,7 @@ function classifyFtlm6TeamPlayoffs({
     const bothSemiLosers = semiLosers.size === 2 && semiLosers.has(m.homeOwner) && semiLosers.has(m.awayOwner);
 
     if (bothSemiWinners || (semiWinners.size === 0 && isChampBracket)) {
-      const { winner } = resolveWinLose(m);
+      const { winner, isCompleted } = resolveWinLose(m);
       const entry = {
         week: w3,
         weekNumber: w3,
@@ -600,14 +607,14 @@ function classifyFtlm6TeamPlayoffs({
         awayScore: round2(m.awayScore),
         awaySeed: seedMap[m.awayOwner] || 99,
         winner,
-        margin: round2(Math.abs(m.homeScore - m.awayScore)),
+        margin: isCompleted ? round2(Math.abs(m.homeScore - m.awayScore)) : 0,
         isPlayoff: true,
         stage: 'FTLM Championship'
       };
       classified.push(entry);
-      championshipGame = entry;
+      if (isCompleted) championshipGame = entry;
     } else if (bothSemiLosers) {
-      const { winner } = resolveWinLose(m);
+      const { winner, isCompleted } = resolveWinLose(m);
       const entry = {
         week: w3,
         weekNumber: w3,
@@ -622,12 +629,12 @@ function classifyFtlm6TeamPlayoffs({
         awayScore: round2(m.awayScore),
         awaySeed: seedMap[m.awayOwner] || 99,
         winner,
-        margin: round2(Math.abs(m.homeScore - m.awayScore)),
+        margin: isCompleted ? round2(Math.abs(m.homeScore - m.awayScore)) : 0,
         isPlayoff: true,
         stage: '3rd Place Game'
       };
       classified.push(entry);
-      thirdPlaceGame = entry;
+      if (isCompleted) thirdPlaceGame = entry;
     }
   });
 
@@ -638,7 +645,7 @@ function classifyFtlm6TeamPlayoffs({
   const scoringChamp = [...standings].sort((a, b) => b.pointsFor - a.pointsFor)[0] || null;
   let championship = null;
 
-  if (championshipGame) {
+  if (championshipGame && championshipGame.winner && championshipGame.winner !== 'TBD') {
     const firstOwner = championshipGame.winner;
     const firstTeam = firstOwner === championshipGame.homeOwner ? championshipGame.homeTeam : championshipGame.awayTeam;
     const secondOwner = firstOwner === championshipGame.homeOwner ? championshipGame.awayOwner : championshipGame.homeOwner;
@@ -1454,16 +1461,18 @@ export function ingestFtlmHarvest(mergedHarvest, options = {}) {
       seasonYear: yr,
       regularSeasonWeeks,
       playoffTeamCount,
-      podiumHint: podiumByYear[yr] || null
+      podiumHint: podiumByYear[yr] || null,
+      includeScheduled: yr >= 2026
     });
 
     const isSeasonCompleted = Boolean(championship);
     const scoringChamp = [...standings].sort((a, b) => b.pointsFor - a.pointsFor)[0] || null;
+    const isCompletedPlayoffGame = pm => Boolean(pm.winner && pm.winner !== 'TBD' && (Number(pm.homeScore || 0) > 0 || Number(pm.awayScore || 0) > 0));
 
-    // Annotate standings playoff metadata & playoff record
+    // Annotate standings playoff metadata & playoff record (completed games only)
     const poWinMap = {};
     const poLossMap = {};
-    playoffMatchups.forEach(pm => {
+    playoffMatchups.filter(isCompletedPlayoffGame).forEach(pm => {
       poWinMap[pm.winner] = (poWinMap[pm.winner] || 0) + 1;
       const loser = pm.winner === pm.homeOwner ? pm.awayOwner : pm.homeOwner;
       poLossMap[loser] = (poLossMap[loser] || 0) + 1;
@@ -1549,7 +1558,7 @@ export function ingestFtlmHarvest(mergedHarvest, options = {}) {
       }
     });
 
-    // Save regular-season + classified championship playoff matchups to allMatchups
+    // Save regular-season + completed championship playoff matchups to allMatchups
     completedRegGames.forEach(m => {
       ftlmData.allMatchups.push({
         seasonYear: yr,
@@ -1566,7 +1575,7 @@ export function ingestFtlmHarvest(mergedHarvest, options = {}) {
         stage: 'Regular Season'
       });
     });
-    playoffMatchups.forEach(pm => {
+    playoffMatchups.filter(isCompletedPlayoffGame).forEach(pm => {
       ftlmData.allMatchups.push({
         seasonYear: yr,
         weekNumber: pm.weekNumber,

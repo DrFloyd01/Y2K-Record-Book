@@ -254,16 +254,19 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
       expect(champ).toMatchObject({ seasonYear: yr, ...expected });
     }
 
-    // 2026 Week 1-13 standings verified against Yahoo #standingstable
+    // 2026 Week 1-14 finalized regular-season standings & scheduled Week 15 Wild Card bracket
     expect(d.seasonData['2026'].standings).toHaveLength(12);
     expect(d.seasonData['2026'].standings[0]).toMatchObject({
       rank: 1,
       ownerName: 'John',
       teamName: 'Pork Chop Express',
       wins: 9,
-      losses: 4,
-      pointsFor: 1946.43
+      losses: 5,
+      pointsFor: 2036.82
     });
+    expect(d.seasonData['2026'].playoffMatchups).toHaveLength(2);
+    expect(d.seasonData['2026'].playoffMatchups.every(m => m.stage === 'Wild Card' && m.week === 15 && m.winner === 'TBD')).toBe(true);
+    expect(d.allMatchups.filter(m => m.seasonYear === 2026 && m.weekNumber > 14)).toHaveLength(0);
 
     // H2H, championship rosters, rings, and 21-year legacy podiums
     expect(d.h2hData.length).toBeGreaterThanOrEqual(66);
@@ -282,7 +285,7 @@ describe('FTLM Multi-Batch Harvest Ingestion Suite', () => {
       expect(p.hasFullSeasonData).toBe(p.seasonYear >= 2017);
     }
 
-    // Lineups volume (2017-2020 4*92 + 2021-2025 5*98 + 2026 78 = 936 matchups)
-    expect(lineups.length).toBeGreaterThanOrEqual(936);
+    // Lineups volume (2017-2020 4*92 + 2021-2025 5*98 + 2026 84 = 942 matchups)
+    expect(lineups.length).toBeGreaterThanOrEqual(942);
   });
 });

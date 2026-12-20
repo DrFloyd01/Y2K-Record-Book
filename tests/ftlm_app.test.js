@@ -109,7 +109,7 @@ describe('FTLM Site End-to-End DOM Integration (Phase 3)', () => {
     const standingsBody = document.getElementById('standings-table-body');
     expect(standingsBody.textContent).toContain('John');
     expect(standingsBody.textContent).toContain('Pork Chop Express');
-    expect(standingsBody.textContent).toContain('1,946.4');
+    expect(standingsBody.textContent).toContain('2,036.8');
 
     // Switch to 2025 season & Playoff Bracket subtab
     app.selectSeason(2025);
