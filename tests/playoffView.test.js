@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { buildPlayoffBracketHtml } from '../src/components/playoffView.js';
-import { CRT_THEME, PRIDE_THEME } from '../src/theme/theme.js';
+import { CRT_THEME, PRIDE_THEME, FTLM_THEME } from '../src/theme/theme.js';
 
 describe('Playoff View Component', () => {
   const mockPlayoffMatchups = [
@@ -143,6 +143,31 @@ describe('Playoff View Component', () => {
     expect(html).not.toContain('crt-glow-pink-pink');
     // Standings fallback assigns Pick #1 to #7 Aidan (home), not away team Brendan
     expect(html).toMatch(/Pick #1[\s\S]*?Aidan's Last Dance/);
+  });
+
+  it('should render upcoming 0-0 / TBD FTLM Week 15 Wild Card cards in pure broadsheet palette', () => {
+    const ftlmUpcoming = [
+      { seasonYear: 2026, weekNumber: 15, stage: 'Wild Card', homeOwner: 'Heather', homeTeam: 'The Lone Female', homeSeed: 6, homeScore: 0, awayOwner: 'Pat', awayTeam: 'Sam I Am Seeing Ghosts 👻', awaySeed: 3, awayScore: 0, winner: 'TBD', isPlayoff: true },
+      { seasonYear: 2026, weekNumber: 15, stage: 'Wild Card', homeOwner: 'Tony', homeTeam: 'TDs and Beer', homeSeed: 5, homeScore: 0, awayOwner: 'Joel', awayTeam: 'Touch of the Downs', awaySeed: 4, awayScore: 0, winner: 'TBD', isPlayoff: true }
+    ];
+
+    const html = buildPlayoffBracketHtml({
+      season: 2026,
+      playoffMatchups: ftlmUpcoming,
+      championship: null,
+      standings: [],
+      theme: FTLM_THEME
+    });
+
+    expect(html).toContain('UPCOMING');
+    expect(html).toContain('>TBD<');
+    expect(html).toContain('text-ftlm-ink');
+    expect(html).toContain('bg-ftlm-brassTint');
+    expect(html).not.toContain('crt-glow');
+    expect(html).not.toContain('bg-black');
+    expect(html).not.toContain('text-pink-');
+    expect(html).not.toContain('text-purple-');
+    expect(html).not.toContain('text-emerald-3');
   });
 });
 

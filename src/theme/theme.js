@@ -250,6 +250,7 @@ export const FTLM_THEME = {
     negativeBar: '#9b2626',
     scatterBg: '#16422c',
     scatterBorder: '#855a16',
+    barRadius: 2,
     font: 'JetBrains Mono'
   }
 };

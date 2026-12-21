@@ -13,25 +13,50 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-pink-100/90 selection:text-purple-900">
 
-      <!-- Navigation Header Bar -->
+  <!-- Navigation Header Bar -->
   <header class="sticky top-0 z-40 bg-white/95 border-b-2 border-pink-200 shadow-sm w-full">
-    <div class="max-w-[1600px] w-full mx-auto px-4 py-2.5 flex items-center justify-between">
+    <nav id="league-switcher" aria-label="Switch fantasy league" class="league-switcher-bar bg-gradient-to-r from-pink-50/95 via-purple-50/95 to-sky-50/95 border-b border-pink-200/90">
+      <div class="league-switcher-inner">
+        <span class="hidden sm:flex items-center text-[10px] font-fredoka font-bold tracking-wider uppercase text-purple-800/75 shrink-0">
+          ✨ League Network
+        </span>
+        <div class="league-switcher-track bg-white/95 p-0.5 border border-pink-200 rounded-full shadow-sm">
+          <a id="league-switch-y2k" href="index.html"
+            class="league-switcher-link rounded-full text-[11px] font-fredoka font-bold text-purple-800/80 hover:text-pink-700 hover:bg-pink-50">
+            <span class="sm:hidden">Y2K</span>
+            <span class="hidden sm:inline">Y2K Record Book</span>
+          </a>
+          <a id="league-switch-pride" href="pride_guys.html" aria-current="page" data-active="true"
+            class="league-switcher-link rounded-full text-[11px] font-fredoka font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>
+            <span>Pride Guys</span>
+          </a>
+          <a id="league-switch-ftlm" href="ftlm.html"
+            class="league-switcher-link rounded-full text-[11px] font-fredoka font-bold text-purple-800/80 hover:text-pink-700 hover:bg-pink-50">
+            <span class="md:hidden">FTLM</span>
+            <span class="hidden md:inline">For the Love of Money</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="max-w-[1600px] w-full mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2">
       
       <!-- Brand Identity -->
-      <div class="flex items-center gap-3">
-        <a href="index.html" class="flex items-center gap-2 group" title="Return to Y2K Home">
-          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-pink-400 via-purple-400 to-cyan-300 p-0.5 shadow-md shadow-pink-300/40 group-hover:scale-105 transition-all">
-            <div class="w-full h-full bg-white rounded-[14px] flex items-center justify-center">
-              <span class="text-xl">🏈</span>
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+        <a href="pride_guys.html" class="flex items-center gap-2 group shrink-0" title="Pride Guys Record Book Home">
+          <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-pink-400 via-purple-400 to-cyan-300 p-0.5 shadow-md shadow-pink-300/40 group-hover:scale-105 transition-all">
+            <div class="w-full h-full bg-white rounded-[10px] sm:rounded-[14px] flex items-center justify-center">
+              <span class="text-lg sm:text-xl">🏈</span>
             </div>
           </div>
         </a>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="font-fredoka font-extrabold text-pink-700 text-lg tracking-wide leading-none">PRIDE GUYS</span>
-            <span class="text-xs bg-pink-100 text-pink-700 font-bold px-1.5 py-0.5 rounded-full border border-pink-300">EST. 2017</span>
+            <span class="font-fredoka font-extrabold text-pink-700 text-base sm:text-lg tracking-wide leading-none truncate">PRIDE GUYS</span>
+            <span class="hidden sm:inline-block text-xs bg-pink-100 text-pink-700 font-bold px-1.5 py-0.5 rounded-full border border-pink-300 shrink-0">EST. 2017</span>
           </div>
-          <p class="text-[10px] text-purple-700 font-bold tracking-wider leading-tight">
+          <p class="text-[9px] sm:text-[10px] text-purple-700 font-bold tracking-wider leading-tight truncate">
             THE OFFICIAL LEAGUE RECORD BOOK
           </p>
         </div>
@@ -57,19 +82,14 @@
         <!-- Universal Modern Era Filter Toggle (2022+ / 10+ Teams) -->
         <div class="inline-flex items-center bg-pink-50 border-2 border-pink-200 rounded-full p-0.5 shadow-sm" id="era-toggle-container" title="Filter league records to Modern Era (2022+ / 10+ Teams) or All-Time">
           <button type="button" id="era-btn-modern" onclick="setModernEraFilter(true)"
-            class="px-2.5 py-0.5 text-[10px] font-bold font-fredoka transition-all rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white shadow-sm">
+            class="px-2 sm:px-2.5 py-0.5 text-[10px] font-bold font-fredoka transition-all rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 text-white shadow-sm whitespace-nowrap">
             ✨ 2022+ (10+)
           </button>
           <button type="button" id="era-btn-all" onclick="setModernEraFilter(false)"
-            class="px-2.5 py-0.5 text-[10px] font-bold font-fredoka transition-all rounded-full text-purple-800 hover:text-pink-600 bg-transparent">
+            class="px-2 sm:px-2.5 py-0.5 text-[10px] font-bold font-fredoka transition-all rounded-full text-purple-800 hover:text-pink-600 bg-transparent whitespace-nowrap">
             🌈 All-Time
           </button>
         </div>
-
-        <a href="index.html" class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 transition-all rounded-full">
-          <span>👾 Y2K</span>
-          <span class="text-[10px] opacity-70">↗</span>
-        </a>
 
         <!-- Status Pill -->
         <div id="header-era-badge" class="hidden sm:flex items-center gap-2 px-3 py-1 bg-pink-100/80 rounded-full border-2 border-pink-300 text-xs font-bold text-pink-700">

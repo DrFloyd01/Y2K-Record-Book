@@ -46,9 +46,16 @@ describe('FTLM Site End-to-End DOM Integration (Phase 3)', () => {
     };
   });
 
-  it('enforces standalone hygiene: zero cross-links, no era filter, no draft or bounties tabs', () => {
-    expect(ftlmHtmlRaw).not.toContain('index.html');
-    expect(ftlmHtmlRaw).not.toContain('pride_guys.html');
+  it('keeps FTLM tab scope clean and exposes the responsive 3-way league switcher', () => {
+    const switcher = document.getElementById('league-switcher');
+    expect(switcher).not.toBeNull();
+    expect(document.getElementById('league-switch-y2k')?.getAttribute('href')).toBe('index.html');
+    expect(document.getElementById('league-switch-pride')?.getAttribute('href')).toBe('pride_guys.html');
+    expect(document.getElementById('league-switch-ftlm')?.getAttribute('href')).toBe('ftlm.html');
+    expect(document.getElementById('league-switch-ftlm')?.getAttribute('aria-current')).toBe('page');
+    expect(document.getElementById('league-switch-y2k')?.getAttribute('aria-current')).toBeNull();
+    expect(document.getElementById('league-switch-pride')?.getAttribute('aria-current')).toBeNull();
+
     expect(document.getElementById('era-toggle-container')).toBeNull();
     expect(document.getElementById('tab-draft')).toBeNull();
     expect(document.getElementById('tab-challenges')).toBeNull();
