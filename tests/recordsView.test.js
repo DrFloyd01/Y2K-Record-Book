@@ -117,5 +117,88 @@ describe('Records View Component', () => {
     expect(prideHtml).toContain('MODERN ERA (2022+)');
     expect(prideHtml).toContain('text-pink-600');
     expect(prideHtml).toContain('border-pink-200');
+    expect(prideHtml).toContain('Top 100 Explorer');
+  });
+
+  it('should render Scope Switcher bar across CRT, Pride, and FTLM themes', async () => {
+    const { buildRecordsScopeBarHtml } = await import('../src/components/recordsView.js');
+    const { FTLM_THEME } = await import('../src/theme/theme.js');
+
+    const crtBar = buildRecordsScopeBarHtml({ season: 'playoffs', currentSeasonYear: 2026, isModernEra: false, theme: CRT_THEME });
+    expect(crtBar).toContain('2026 REG SEASON');
+    expect(crtBar).toContain('ALL-TIME REG');
+    expect(crtBar).toContain('ALL-TIME PLAYOFFS');
+    expect(crtBar).toContain('REG + PLAYOFFS');
+    expect(crtBar).toContain('bg-amber-400 text-black');
+
+    const prideBar = buildRecordsScopeBarHtml({ season: 'combined', currentSeasonYear: 2026, isModernEra: true, theme: PRIDE_THEME });
+    expect(prideBar).toContain('2022+ REG');
+    expect(prideBar).toContain('2022+ PLAYOFFS');
+    expect(prideBar).toContain('from-pink-500 to-purple-500');
+
+    const ftlmBar = buildRecordsScopeBarHtml({ season: 'playoffs', currentSeasonYear: 2026, isModernEra: false, theme: FTLM_THEME || { name: 'ftlm' } });
+    expect(ftlmBar).toContain('bg-ftlm-green');
+  });
+
+  it('should render Detail Explorer controls, depth buttons, filters, and sortable headers in single-category mode', () => {
+    const detailHtml = buildRecordsShowcaseHtml({
+      leagueData: {
+        allMatchups: [
+          ...mockMatchups,
+          { seasonYear: 2023, weekNumber: 15, homeOwner: 'Jasper', awayOwner: 'Casey', homeScore: 116.6, awayScore: 114.39, homeTeam: 'Blue', awayTeam: 'Awesome', isPlayoff: true, stage: 'Wild Card' },
+          { seasonYear: 2024, weekNumber: 16, homeOwner: 'Dustin', awayOwner: 'Boaz', homeScore: 150.0, awayScore: 149.42, homeTeam: 'Dusty', awayTeam: 'Bo', isPlayoff: true, stage: 'Semi-Finals' }
+        ]
+      },
+      season: 'combined',
+      currentSeasonYear: 2026,
+      selectedCategory: 'nailbiter',
+      isModernEra: false,
+      explorerState: { limit: 100, manager: 'all', seasonFilter: 'all', stageFilter: 'all', search: '', sortBy: 'rank', sortDir: 'asc' },
+      theme: CRT_THEME
+    });
+
+    expect(detailHtml).toContain('← All Categories');
+    expect(detailHtml).toContain('Top 10');
+    expect(detailHtml).toContain('Top 25');
+    expect(detailHtml).toContain('Top 50');
+    expect(detailHtml).toContain('Top 100');
+    expect(detailHtml).toContain('id="record-filter-manager"');
+    expect(detailHtml).toContain('id="record-filter-year"');
+    expect(detailHtml).toContain('id="record-filter-stage"');
+    expect(detailHtml).toContain('All Regular Season');
+    expect(detailHtml).toContain('All Playoffs');
+    expect(detailHtml).toContain('id="record-sort-select"');
+    expect(detailHtml).toContain('id="record-filter-search"');
+    expect(detailHtml).toContain("window.toggleRecordExplorerSort('year')");
+    expect(detailHtml).toContain('Round / Stage');
+    expect(detailHtml).toContain('Semi-Finals');
+  });
+
+  it('should collapse podium and preserve true #rank badges when filtered or showing empty state', () => {
+    const filteredHtml = buildRecordsShowcaseHtml({
+      leagueData: mockLeagueData,
+      season: 'allTime',
+      selectedCategory: 'juggernaut',
+      isModernEra: false,
+      explorerState: { limit: 100, manager: 'Trace', seasonFilter: 'all', stageFilter: 'all', search: '', sortBy: 'rank', sortDir: 'asc' },
+      theme: CRT_THEME
+    });
+
+    expect(filteredHtml).toContain('Showing filtered/sorted results');
+    expect(filteredHtml).toContain('true all-time');
+    expect(filteredHtml).toContain('🥉 #3');
+    expect(filteredHtml).not.toContain('1ST PLACE');
+
+    const emptyHtml = buildRecordsShowcaseHtml({
+      leagueData: mockLeagueData,
+      season: 'allTime',
+      selectedCategory: 'juggernaut',
+      isModernEra: false,
+      explorerState: { limit: 100, manager: 'all', seasonFilter: 'all', stageFilter: 'all', search: 'zzzznotfound', sortBy: 'rank', sortDir: 'asc' },
+      theme: PRIDE_THEME
+    });
+
+    expect(emptyHtml).toContain('No records match your current filters.');
+    expect(emptyHtml).toContain('Reset Filters');
   });
 });

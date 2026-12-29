@@ -2,10 +2,10 @@
  * Shared Popover & Tooltip UI Builders
  */
 
-import { getStatCardTop5 } from '../analytics/statRecords.js';
+import { getStatCardTop5, normalizeRecordMetricKey } from '../analytics/statRecords.js';
 import { getPlayerRingInfo } from '../analytics/rings.js';
 import { getPlayerLifetimeDraftHistory } from '../analytics/draft.js';
-import { CRT_THEME } from '../theme/theme.js';
+import { CRT_THEME, pickTheme, resolveThemeMode } from '../theme/theme.js';
 import { escapeHtml } from '../core/sanitizer.js';
 
 /**
@@ -21,7 +21,13 @@ export function buildStatCardTop5Popover({
   leagueData,
   theme = CRT_THEME
 }) {
-  const seasonLabel = season === 'allTime' ? 'ALL-TIME REGULAR' : (season === 'playoffs' ? 'ALL-TIME PLAYOFFS' : `${season} SEASON`);
+  const mode = resolveThemeMode(theme);
+  const canonicalKey = normalizeRecordMetricKey(metricKey);
+  const seasonLabel = season === 'allTime'
+    ? 'ALL-TIME REGULAR'
+    : (season === 'playoffs'
+      ? 'ALL-TIME PLAYOFFS'
+      : ((season === 'combined' || season === 'allGames') ? 'REG + PLAYOFFS' : `${season} SEASON`));
   const top5 = getStatCardTop5(leagueData, metricKey, season);
   const cfg = theme.statPopover;
 
@@ -32,12 +38,15 @@ export function buildStatCardTop5Popover({
     const clickAttr = hasMatchup
       ? `onclick="event.stopPropagation(); window.jumpToMatchup(${item.year}, ${item.week}, '${safeOwner}', '${safeOppOwner}')"`
       : '';
-    const isPride = theme.name === 'pride';
     const hoverClass = hasMatchup
-      ? (isPride ? 'cursor-pointer hover:bg-pink-50 hover:scale-[1.01] transition-all group' : 'cursor-pointer hover:bg-emerald-900/60 hover:scale-[1.01] transition-all group')
+      ? pickTheme(theme, {
+          crt: 'cursor-pointer hover:bg-emerald-900/60 hover:scale-[1.01] transition-all group',
+          pride: 'cursor-pointer hover:bg-pink-50 hover:scale-[1.01] transition-all group',
+          ftlm: 'cursor-pointer hover:bg-ftlm-greenTint transition-all group'
+        })
       : '';
     const jumpHint = hasMatchup
-      ? `<span class="text-[9px] opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono ${isPride ? 'text-pink-600' : 'text-amber-400'} font-bold">➔ Jump</span>`
+      ? `<span class="text-[9px] opacity-0 group-hover:opacity-100 transition-opacity ml-1 font-mono ${mode === 'pride' ? 'text-pink-600' : (mode === 'ftlm' ? 'text-ftlm-green' : 'text-amber-400')} font-bold">➔ Jump</span>`
       : '';
 
     return `
@@ -54,10 +63,26 @@ export function buildStatCardTop5Popover({
     `;
   }).join('');
 
+  const footerBorderCls = pickTheme(theme, {
+    crt: 'border-emerald-800/80',
+    pride: 'border-pink-200',
+    ftlm: 'border-ftlm-rule'
+  });
+  const exploreBtnCls = pickTheme(theme, {
+    crt: 'text-[10px] font-bold font-mono text-amber-300 hover:text-amber-200 cursor-pointer',
+    pride: 'text-[10px] font-bold font-fredoka text-pink-600 hover:text-purple-700 cursor-pointer',
+    ftlm: 'text-[10px] font-bold font-mono text-ftlm-green hover:underline cursor-pointer'
+  });
+
   return `
     <div class="tooltip-content${rowPopDir} ${cfg.containerClass}">
       <div class="${cfg.headerClass}">&gt; TOP 5: ${escapeHtml(cardTitle)} (${seasonLabel})</div>
       ${rowsHtml || `<div class="${cfg.emptyClass}">No data records found</div>`}
+      <div class="pt-1.5 mt-1 border-t ${footerBorderCls} flex justify-end">
+        <button type="button" onclick="event.stopPropagation(); window.openRecordExplorer && window.openRecordExplorer('${escapeHtml(canonicalKey)}', '${escapeHtml(String(season))}', 100)" class="${exploreBtnCls}">
+          🔍 Full Top 100 &amp; Filter ➔
+        </button>
+      </div>
     </div>
   `;
 }
