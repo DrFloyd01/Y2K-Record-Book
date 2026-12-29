@@ -28982,20 +28982,56 @@
       },
       "playoffMatchups": [
         {
-          "week": 16,
-          "weekNumber": 16,
+          "week": 17,
+          "weekNumber": 17,
           "seasonYear": 2026,
           "year": 2026,
-          "homeOwner": "Dylan",
-          "homeTeam": "Globo Gym",
+          "homeOwner": "Dustin",
+          "homeTeam": "Dusty’s Dingleberries",
           "homeScore": 0,
-          "homeSeed": 1,
+          "homeSeed": 2,
           "awayOwner": "Cooper",
           "awayTeam": "Trenches cooper",
           "awayScore": 0,
           "awaySeed": 4,
           "winner": "TBD",
           "margin": 0,
+          "stage": "Nebuchadnezzar Cup",
+          "isPlayoff": true
+        },
+        {
+          "week": 17,
+          "weekNumber": 17,
+          "seasonYear": 2026,
+          "year": 2026,
+          "homeOwner": "Dylan",
+          "homeTeam": "Globo Gym",
+          "homeScore": 0,
+          "homeSeed": 1,
+          "awayOwner": "Boaz",
+          "awayTeam": "Aaron codger",
+          "awayScore": 0,
+          "awaySeed": 3,
+          "winner": "TBD",
+          "margin": 0,
+          "stage": "3rd Place Game",
+          "isPlayoff": true
+        },
+        {
+          "week": 16,
+          "weekNumber": 16,
+          "seasonYear": 2026,
+          "year": 2026,
+          "homeOwner": "Dylan",
+          "homeTeam": "Globo Gym",
+          "homeScore": 100.6,
+          "homeSeed": 1,
+          "awayOwner": "Cooper",
+          "awayTeam": "Trenches cooper",
+          "awayScore": 114.8,
+          "awaySeed": 4,
+          "winner": "Cooper",
+          "margin": 14.2,
           "stage": "Semi-Finals",
           "isPlayoff": true
         },
@@ -29006,14 +29042,14 @@
           "year": 2026,
           "homeOwner": "Boaz",
           "homeTeam": "Aaron codger",
-          "homeScore": 0,
+          "homeScore": 132.24,
           "homeSeed": 3,
           "awayOwner": "Dustin",
           "awayTeam": "Dusty’s Dingleberries",
-          "awayScore": 0,
+          "awayScore": 132.82,
           "awaySeed": 2,
-          "winner": "TBD",
-          "margin": 0,
+          "winner": "Dustin",
+          "margin": 0.58,
           "stage": "Semi-Finals",
           "isPlayoff": true
         },
@@ -47156,10 +47192,10 @@
       "owner1": "Boaz",
       "owner2": "Dustin",
       "wins1": 2,
-      "wins2": 7,
+      "wins2": 8,
       "ties": 0,
-      "pf1": 1148.61,
-      "pf2": 1384.77,
+      "pf1": 1280.85,
+      "pf2": 1517.59,
       "games": [
         {
           "year": 2021,
@@ -47279,10 +47315,25 @@
           "owner1Score": 73.36,
           "owner2Score": 150.24,
           "winner": "Dustin"
+        },
+        {
+          "year": 2026,
+          "week": 16,
+          "isPlayoff": true,
+          "stage": "Semi-Finals",
+          "homeOwner": "Boaz",
+          "homeTeam": "Aaron codger",
+          "homeScore": 132.24,
+          "awayOwner": "Dustin",
+          "awayTeam": "Dusty’s Dingleberries",
+          "awayScore": 132.82,
+          "owner1Score": 132.24,
+          "owner2Score": 132.82,
+          "winner": "Dustin"
         }
       ],
       "owner1Wins": 2,
-      "owner2Wins": 7
+      "owner2Wins": 8
     },
     {
       "owner1": "Boaz",
@@ -49330,11 +49381,11 @@
     {
       "owner1": "Cooper",
       "owner2": "Dylan",
-      "wins1": 0,
+      "wins1": 1,
       "wins2": 3,
       "ties": 0,
-      "pf1": 363.52,
-      "pf2": 439.52,
+      "pf1": 478.32,
+      "pf2": 540.12,
       "games": [
         {
           "year": 2022,
@@ -49376,9 +49427,24 @@
           "owner1Score": 136.68,
           "owner2Score": 181.88,
           "winner": "Dylan"
+        },
+        {
+          "year": 2026,
+          "week": 16,
+          "isPlayoff": true,
+          "stage": "Semi-Finals",
+          "homeOwner": "Dylan",
+          "homeTeam": "Globo Gym",
+          "homeScore": 100.6,
+          "awayOwner": "Cooper",
+          "awayTeam": "Trenches cooper",
+          "awayScore": 114.8,
+          "owner1Score": 114.8,
+          "owner2Score": 100.6,
+          "winner": "Cooper"
         }
       ],
-      "owner1Wins": 0,
+      "owner1Wins": 1,
       "owner2Wins": 3
     },
     {
@@ -55646,60 +55712,6 @@
       "endYear": 2026,
       "endWeek": 9,
       "active": true,
-      "type": "overall",
-      "games": [
-        {
-          "year": 2022,
-          "week": 9,
-          "isPlayoff": false,
-          "stage": "Regular Season",
-          "homeOwner": "Dylan",
-          "homeTeam": "The Dawn of Man-Ape",
-          "homeScore": 134.36,
-          "awayOwner": "Cooper",
-          "awayTeam": "coop’s shit",
-          "awayScore": 119.85,
-          "winner": "Dylan"
-        },
-        {
-          "year": 2023,
-          "week": 11,
-          "isPlayoff": false,
-          "stage": "Regular Season",
-          "homeOwner": "Dylan",
-          "homeTeam": "Zaza Zealots",
-          "homeScore": 123.28,
-          "awayOwner": "Cooper",
-          "awayTeam": "coop’s shit",
-          "awayScore": 106.99,
-          "winner": "Dylan"
-        },
-        {
-          "year": 2026,
-          "week": 9,
-          "isPlayoff": false,
-          "stage": "Regular Season",
-          "homeOwner": "Dylan",
-          "homeTeam": "Globo Gym",
-          "homeScore": 181.88,
-          "awayOwner": "Cooper",
-          "awayTeam": "Trenches cooper",
-          "awayScore": 136.68,
-          "owner1Score": 136.68,
-          "owner2Score": 181.88,
-          "winner": "Dylan"
-        }
-      ]
-    },
-    {
-      "winner": "Dylan",
-      "loser": "Cooper",
-      "streak": 3,
-      "startYear": 2022,
-      "startWeek": 9,
-      "endYear": 2026,
-      "endWeek": 9,
-      "active": true,
       "type": "regular",
       "games": [
         {
@@ -59290,6 +59302,60 @@
       ]
     },
     {
+      "winner": "Dylan",
+      "loser": "Cooper",
+      "streak": 3,
+      "startYear": 2022,
+      "startWeek": 9,
+      "endYear": 2026,
+      "endWeek": 9,
+      "active": false,
+      "type": "overall",
+      "games": [
+        {
+          "year": 2022,
+          "week": 9,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Dylan",
+          "homeTeam": "The Dawn of Man-Ape",
+          "homeScore": 134.36,
+          "awayOwner": "Cooper",
+          "awayTeam": "coop’s shit",
+          "awayScore": 119.85,
+          "winner": "Dylan"
+        },
+        {
+          "year": 2023,
+          "week": 11,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Dylan",
+          "homeTeam": "Zaza Zealots",
+          "homeScore": 123.28,
+          "awayOwner": "Cooper",
+          "awayTeam": "coop’s shit",
+          "awayScore": 106.99,
+          "winner": "Dylan"
+        },
+        {
+          "year": 2026,
+          "week": 9,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Dylan",
+          "homeTeam": "Globo Gym",
+          "homeScore": 181.88,
+          "awayOwner": "Cooper",
+          "awayTeam": "Trenches cooper",
+          "awayScore": 136.68,
+          "owner1Score": 136.68,
+          "owner2Score": 181.88,
+          "winner": "Dylan"
+        }
+      ]
+    },
+    {
       "winner": "Tess",
       "loser": "Dustin",
       "streak": 3,
@@ -59770,6 +59836,49 @@
           "owner1Score": 117.84,
           "owner2Score": 126.48,
           "winner": "Trace"
+        }
+      ]
+    },
+    {
+      "winner": "Dustin",
+      "loser": "Boaz",
+      "streak": 2,
+      "startYear": 2026,
+      "startWeek": 3,
+      "endYear": 2026,
+      "endWeek": 16,
+      "active": true,
+      "type": "overall",
+      "games": [
+        {
+          "year": 2026,
+          "week": 3,
+          "isPlayoff": false,
+          "stage": "Regular Season",
+          "homeOwner": "Boaz",
+          "homeTeam": "Aaron codger",
+          "homeScore": 73.36,
+          "awayOwner": "Dustin",
+          "awayTeam": "Dusty’s Dingleberries",
+          "awayScore": 150.24,
+          "owner1Score": 73.36,
+          "owner2Score": 150.24,
+          "winner": "Dustin"
+        },
+        {
+          "year": 2026,
+          "week": 16,
+          "isPlayoff": true,
+          "stage": "Semi-Finals",
+          "homeOwner": "Boaz",
+          "homeTeam": "Aaron codger",
+          "homeScore": 132.24,
+          "awayOwner": "Dustin",
+          "awayTeam": "Dusty’s Dingleberries",
+          "awayScore": 132.82,
+          "owner1Score": 132.24,
+          "owner2Score": 132.82,
+          "winner": "Dustin"
         }
       ]
     },
@@ -72736,6 +72845,42 @@
       "winner": "Cooper",
       "margin": 37.58,
       "stage": "Wild Card",
+      "isPlayoff": true
+    },
+    {
+      "week": 16,
+      "weekNumber": 16,
+      "seasonYear": 2026,
+      "year": 2026,
+      "homeOwner": "Dylan",
+      "homeTeam": "Globo Gym",
+      "homeScore": 100.6,
+      "homeSeed": 1,
+      "awayOwner": "Cooper",
+      "awayTeam": "Trenches cooper",
+      "awayScore": 114.8,
+      "awaySeed": 4,
+      "winner": "Cooper",
+      "margin": 14.2,
+      "stage": "Semi-Finals",
+      "isPlayoff": true
+    },
+    {
+      "week": 16,
+      "weekNumber": 16,
+      "seasonYear": 2026,
+      "year": 2026,
+      "homeOwner": "Boaz",
+      "homeTeam": "Aaron codger",
+      "homeScore": 132.24,
+      "homeSeed": 3,
+      "awayOwner": "Dustin",
+      "awayTeam": "Dusty’s Dingleberries",
+      "awayScore": 132.82,
+      "awaySeed": 2,
+      "winner": "Dustin",
+      "margin": 0.58,
+      "stage": "Semi-Finals",
       "isPlayoff": true
     }
   ],
