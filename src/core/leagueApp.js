@@ -7,6 +7,9 @@ import {
   isOneYearManager,
   formatPlayoffStageTag,
   formatPlayoffWeek,
+  normalizeRecordMetricKey,
+  formatRecordScopeLabel,
+  RECORD_CATEGORY_METADATA,
   getStatCardTop5 as sharedGetStatCardTop5,
   getGlobalAllTimeStatRecords as sharedGetGlobalAllTimeStatRecords,
   getPlayoffMatchupResult as sharedGetPlayoffMatchupResult
@@ -72,6 +75,20 @@ export function createLeagueApp(config) {
     let pfPaChartInstance = null;
     let isModernEraFilter = localStorage.getItem('fantasy_era_filter_2022_plus') !== 'false';
     let currentRecordCategory = 'all';
+    let currentRecordScope = null;
+    let currentRecordExplorerState = {
+      limit: 25,
+      manager: 'all',
+      seasonFilter: 'all',
+      stageFilter: 'all',
+      search: '',
+      sortBy: 'rank',
+      sortDir: 'asc'
+    };
+
+    function getEffectiveRecordScope() {
+      return currentRecordScope || currentSeason;
+    }
 
     function updateEraToggleUI() {
       const btnModern = document.getElementById('era-btn-modern');
@@ -378,6 +395,9 @@ export function createLeagueApp(config) {
 
     function selectSeason(yr) {
       currentSeason = yr;
+      currentRecordScope = (currentSeasonsSubTab === 'playoff') ? 'playoffs' : null;
+      currentRecordExplorerState.seasonFilter = 'all';
+      currentRecordExplorerState.stageFilter = 'all';
       document.querySelectorAll('#season-selector-container button').forEach(btn => {
         btn.className = isCrt
           ? 'px-2.5 py-1 text-xs font-bold transition-all border bg-black text-emerald-600 border-emerald-900 hover:border-emerald-700'
@@ -421,6 +441,15 @@ export function createLeagueApp(config) {
 
     function switchSeasonsSubTab(subTab) {
       currentSeasonsSubTab = subTab;
+      if (subTab === 'playoff') {
+        currentRecordScope = 'playoffs';
+        currentRecordExplorerState.seasonFilter = 'all';
+        currentRecordExplorerState.stageFilter = 'all';
+      } else if (subTab === 'actual' || subTab === 'standings') {
+        currentRecordScope = null;
+        currentRecordExplorerState.seasonFilter = 'all';
+        currentRecordExplorerState.stageFilter = 'all';
+      }
       if (isCrt) {
         document.querySelectorAll('.subnav-btn').forEach(btn => {
           btn.classList.remove('bg-emerald-900', 'text-emerald-300', 'border', 'border-emerald-500');
@@ -441,6 +470,7 @@ export function createLeagueApp(config) {
         }
       }
       renderStandings();
+      renderStatRecords();
     }
 
     function sortStandings(field) {
@@ -1123,32 +1153,154 @@ export function createLeagueApp(config) {
       const badgesTbody = document.getElementById('weekly-badges-table-body');
       if (badgesTbody) badgesTbody.innerHTML = '';
 
+      const effectiveScope = getEffectiveRecordScope();
       if (label) {
-        if (currentSeason === 'allTime') {
-          label.innerText = isModernEraFilter ? 'MODERN_ERA_RECORDS (2022+)' : 'ALL_TIME_RECORDS';
-        } else if (currentSeason === 'playoffs') {
-          label.innerText = isModernEraFilter ? 'MODERN_PLAYOFF_RECORDS' : 'ALL_TIME_PLAYOFF_RECORDS';
-        } else {
-          label.innerText = `${currentSeason}_SEASON`;
-        }
+        label.innerText = isCrt
+          ? formatRecordScopeLabel(effectiveScope, isModernEraFilter).replace(/ /g, '_')
+          : formatRecordScopeLabel(effectiveScope, isModernEraFilter);
       }
 
       if (!container) return;
 
       container.innerHTML = buildRecordsShowcaseHtml({
         leagueData: window.LEAGUE_DATA,
-        season: currentSeason,
+        season: effectiveScope,
+        currentSeasonYear: typeof currentSeason === 'number' ? currentSeason : null,
         selectedCategory: currentRecordCategory,
         isModernEra: isModernEraFilter,
+        explorerState: currentRecordExplorerState,
         theme: theme
       });
     }
 
     function selectRecordCategory(catKey) {
       currentRecordCategory = catKey;
+      currentRecordExplorerState.sortBy = 'rank';
+      currentRecordExplorerState.sortDir = 'asc';
+      currentRecordExplorerState.stageFilter = 'all';
       renderStatRecords();
     }
     window.selectRecordCategory = selectRecordCategory;
+
+    function selectRecordScope(scope) {
+      currentRecordScope = (scope === 'season') ? null : scope;
+      currentRecordExplorerState.seasonFilter = 'all';
+      currentRecordExplorerState.stageFilter = 'all';
+      renderStatRecords();
+    }
+    window.selectRecordScope = selectRecordScope;
+
+    function openRecordExplorer(catKey, scope = null, limit = 100) {
+      const canonicalKey = normalizeRecordMetricKey(catKey) || 'juggernaut';
+      const seasonsTabEl = document.getElementById('tab-seasons');
+      if (currentTab !== 'seasons' || (seasonsTabEl && seasonsTabEl.classList.contains('hidden'))) {
+        switchTab('seasons');
+      }
+
+      currentRecordCategory = canonicalKey;
+      if (scope === 'playoffs' || scope === 'allTime' || scope === 'combined' || scope === 'allGames') {
+        currentRecordScope = scope === 'allGames' ? 'combined' : scope;
+      } else if (scope && /^\d{4}$/.test(String(scope))) {
+        const yr = parseInt(scope, 10);
+        if (currentSeason !== yr && window.LEAGUE_DATA && Array.isArray(window.LEAGUE_DATA.seasons) && window.LEAGUE_DATA.seasons.includes(yr)) {
+          selectSeason(yr);
+        }
+        currentRecordScope = null;
+      }
+
+      currentRecordExplorerState = {
+        limit: Number(limit) || 100,
+        manager: 'all',
+        seasonFilter: 'all',
+        stageFilter: 'all',
+        search: '',
+        sortBy: 'rank',
+        sortDir: 'asc'
+      };
+      renderStatRecords();
+
+      const section = document.getElementById('stat-records-section');
+      if (section && typeof section.scrollIntoView === 'function') {
+        setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+      }
+    }
+    window.openRecordExplorer = openRecordExplorer;
+
+    function updateRecordExplorer(patch = {}) {
+      const next = { ...currentRecordExplorerState, ...patch };
+      if (patch.limit !== undefined && Number.isFinite(Number(patch.limit))) {
+        next.limit = Number(patch.limit);
+      }
+      currentRecordExplorerState = next;
+      renderStatRecords();
+    }
+    window.updateRecordExplorer = updateRecordExplorer;
+
+    function updateRecordExplorerSearch(val) {
+      const prevInput = document.getElementById('record-filter-search');
+      const selStart = prevInput ? prevInput.selectionStart : null;
+      const selEnd = prevInput ? prevInput.selectionEnd : null;
+      currentRecordExplorerState.search = val;
+      renderStatRecords();
+      const nextInput = document.getElementById('record-filter-search');
+      if (nextInput) {
+        nextInput.focus();
+        if (selStart !== null && selEnd !== null && typeof nextInput.setSelectionRange === 'function') {
+          try {
+            nextInput.setSelectionRange(selStart, selEnd);
+          } catch (_) {
+            // ignore selection errors on unsupported input types
+          }
+        }
+      }
+    }
+    window.updateRecordExplorerSearch = updateRecordExplorerSearch;
+
+    function toggleRecordExplorerSort(column) {
+      if (currentRecordExplorerState.sortBy === column) {
+        currentRecordExplorerState.sortDir = currentRecordExplorerState.sortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentRecordExplorerState.sortBy = column;
+        if (column === 'rank') {
+          currentRecordExplorerState.sortDir = 'asc';
+        } else if (column === 'year') {
+          currentRecordExplorerState.sortDir = 'desc';
+        } else if (column === 'owner') {
+          currentRecordExplorerState.sortDir = 'asc';
+        } else if (column === 'margin') {
+          currentRecordExplorerState.sortDir = currentRecordCategory === 'nailbiter' ? 'asc' : 'desc';
+        } else if (column === 'value') {
+          const meta = RECORD_CATEGORY_METADATA[currentRecordCategory];
+          currentRecordExplorerState.sortDir = (meta && meta.higherIsBetter === false) ? 'asc' : 'desc';
+        } else {
+          currentRecordExplorerState.sortDir = 'asc';
+        }
+      }
+      renderStatRecords();
+    }
+    window.toggleRecordExplorerSort = toggleRecordExplorerSort;
+
+    function setRecordExplorerSortSelect(val) {
+      const parts = String(val || 'rank:asc').split(':');
+      currentRecordExplorerState.sortBy = parts[0] || 'rank';
+      currentRecordExplorerState.sortDir = parts[1] === 'desc' ? 'desc' : 'asc';
+      renderStatRecords();
+    }
+    window.setRecordExplorerSortSelect = setRecordExplorerSortSelect;
+
+    function resetRecordExplorerFilters() {
+      currentRecordExplorerState = {
+        ...currentRecordExplorerState,
+        manager: 'all',
+        seasonFilter: 'all',
+        stageFilter: 'all',
+        search: '',
+        sortBy: 'rank',
+        sortDir: 'asc'
+      };
+      renderStatRecords();
+    }
+    window.resetRecordExplorerFilters = resetRecordExplorerFilters;
 
         function getGlobalAllTimeStatRecords() {
       return sharedGetGlobalAllTimeStatRecords(window.LEAGUE_DATA);
@@ -2710,7 +2862,7 @@ export function createLeagueApp(config) {
 
           if (card.data && card.data.year && card.data.week) {
             div.onclick = (e) => {
-              if (e.target.closest('.tooltip-content')) return;
+              if (e.target.closest('.tooltip-content') || e.target.closest('button')) return;
               window.jumpToMatchup && window.jumpToMatchup(card.data.year, card.data.week, card.data.homeOwner, card.data.awayOwner);
             };
             div.title = `Click to jump to ${card.data.year} Week ${card.data.week} Playoff Matchup`;
@@ -2723,6 +2875,16 @@ export function createLeagueApp(config) {
             popoverHtml = popoverHtml.replace('tooltip-content', 'tooltip-content tooltip-content-left');
           }
 
+          const exploreBtnHtml = isCrt ? `
+            <button type="button" onclick="event.stopPropagation(); window.openRecordExplorer && window.openRecordExplorer('${card.key}', 'playoffs', 100)" class="mt-2 w-full py-1 px-2 rounded text-[10px] font-bold font-mono uppercase tracking-wider border border-emerald-700/80 bg-emerald-950/60 hover:bg-emerald-800 text-emerald-300 cursor-pointer transition-colors">
+              🔍 Explore Top 100 ➔
+            </button>
+          ` : `
+            <button type="button" onclick="event.stopPropagation(); window.openRecordExplorer && window.openRecordExplorer('${card.key}', 'playoffs', 100)" class="mt-2 w-full py-1 px-2 rounded-full text-[10px] font-bold font-fredoka uppercase tracking-wider border border-pink-300 bg-pink-50 hover:bg-pink-100 text-pink-700 cursor-pointer transition-colors">
+              🔍 Explore Top 100 ➔
+            </button>
+          `;
+
           div.innerHTML = isCrt ? `
             <div class="text-[11px] font-bold text-emerald-400 border-b border-emerald-900 pb-1 mb-2 flex items-center justify-between font-mono">
               <span>&gt; ${card.title}</span>
@@ -2731,6 +2893,7 @@ export function createLeagueApp(config) {
             <p class="text-xl font-black text-emerald-300 crt-glow">${val}</p>
             <p class="text-xs font-bold text-emerald-400 truncate mt-1">${team} <span class="text-[10px] text-emerald-600 font-normal">[${owner}]</span></p>
             <p class="text-[10px] text-emerald-500 italic mt-0.5 truncate">${sub}</p>
+            ${exploreBtnHtml}
             ${popoverHtml}
           ` : `
             <div class="text-[11px] font-bold text-pink-600 border-b border-pink-200 pb-1 mb-2 flex items-center justify-between">
@@ -2740,6 +2903,7 @@ export function createLeagueApp(config) {
             <p class="text-xl font-black text-pink-700 crt-glow-pink-pink">${val}</p>
             <p class="text-xs font-bold text-purple-900 truncate mt-1">${team} <span class="text-[10px] text-pink-600 font-normal">[${owner}]</span></p>
             <p class="text-[10px] text-pink-600 italic mt-0.5 truncate">${sub}</p>
+            ${exploreBtnHtml}
             ${popoverHtml}
           `;
           statGrid.appendChild(div);
@@ -3955,6 +4119,13 @@ if (typeof copyMatchupsReportText === "function") window.copyMatchupsReportText 
 if (typeof setModernEraFilter === "function") window.setModernEraFilter = setModernEraFilter;
 if (typeof toggleModernEra === "function") window.toggleModernEra = toggleModernEra;
 if (typeof selectRecordCategory === "function") window.selectRecordCategory = selectRecordCategory;
+if (typeof selectRecordScope === "function") window.selectRecordScope = selectRecordScope;
+if (typeof openRecordExplorer === "function") window.openRecordExplorer = openRecordExplorer;
+if (typeof updateRecordExplorer === "function") window.updateRecordExplorer = updateRecordExplorer;
+if (typeof updateRecordExplorerSearch === "function") window.updateRecordExplorerSearch = updateRecordExplorerSearch;
+if (typeof toggleRecordExplorerSort === "function") window.toggleRecordExplorerSort = toggleRecordExplorerSort;
+if (typeof setRecordExplorerSortSelect === "function") window.setRecordExplorerSortSelect = setRecordExplorerSortSelect;
+if (typeof resetRecordExplorerFilters === "function") window.resetRecordExplorerFilters = resetRecordExplorerFilters;
 
     // Bootstrap when ready
     if (typeof document !== 'undefined') {
